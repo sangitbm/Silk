@@ -1,0 +1,950 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+
+<style>
+    [x-cloak] { display: none !important; }
+
+    /* ---------- Page Container & Navigation ---------- */
+    .sp-page {
+        max-width: 1180px;
+        padding: 0 32px 32px 16px;
+        box-sizing: border-box;
+    }
+    .sp-page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-page-head { border-color: #374151; }
+    
+    .sp-page-title {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        color: #111827;
+        letter-spacing: -0.02em;
+    }
+    .dark .sp-page-title { color: #fff; }
+
+    .sp-layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+    }
+    @media (max-width: 900px) {
+        .sp-layout { flex-direction: column; }
+        .sp-nav { width: 100% !important; }
+    }
+
+    .sp-nav {
+        width: 260px;
+        flex-shrink: 0;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-sizing: border-box;
+    }
+    .dark .sp-nav { background: #111827; border-color: #374151; }
+    
+    .sp-nav-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        padding: 8px 12px 6px;
+        margin: 0;
+    }
+    .dark .sp-nav-title { color: #9ca3af; }
+
+    .sp-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .sp-nav-item:hover { background: #f3f4f6; }
+    .sp-nav-item:focus-visible { outline: 2px solid #7e22ce; outline-offset: 1px; }
+    .sp-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-nav-item { color: #9ca3af; }
+    .dark .sp-nav-item:hover { background: #1f2937; }
+    .dark .sp-nav-item.is-active { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+    .sp-nav-item .material-symbols-outlined { font-size: 20px; }
+    .sp-nav-chevron { margin-left: auto; opacity: .5; font-size: 18px !important; }
+
+    .sp-panel {
+        flex: 1;
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    /* ---------- Tab Header & Actions ---------- */
+    .sp-stack { display: flex; flex-direction: column; gap: 24px; }
+    .sp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-head { border-color: #374151; }
+    .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-title { color: #fff; }
+    .sp-sub { font-size: 13px; color: #6b7280; margin: 2px 0 0; }
+    .dark .sp-sub { color: #9ca3af; }
+
+    /* ---------- Form Inputs & Controls ---------- */
+    .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sp-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .sp-label { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: #1f2937; }
+    .dark .sp-label { color: #e5e7eb; }
+    .sp-help { font-size: 12px; line-height: 1.4; color: #6b7280; margin: 0; }
+    .dark .sp-help { color: #9ca3af; }
+
+    .sp-input, .sp-textarea, .sp-select {
+        width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.6;
+        color: #111827; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+        padding: 10px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-select { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-textarea { display: block; min-height: 100px; resize: vertical; }
+    .dark .sp-input, .dark .sp-textarea, .dark .sp-select {
+        background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .sp-input:focus, .sp-textarea:focus, .sp-select:focus {
+        border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+
+    /* ---------- Buttons ---------- */
+    .sp-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
+        transition: background .15s, transform .15s;
+    }
+    .sp-primary:hover { background: #6b21a8; transform: translateY(-1px); }
+    .sp-primary:active { transform: translateY(0); }
+    .sp-primary:focus-visible { outline: 2px solid #7e22ce; outline-offset: 2px; }
+    .sp-primary.is-sm { height: 34px; padding: 0 14px; }
+    .sp-primary .material-symbols-outlined { font-size: 18px; }
+
+    .sp-add-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7e22ce;
+        background: transparent;
+        border: 1px dashed #d8b4fe;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .sp-add-btn:hover { background: #faf5ff; border-color: #7e22ce; }
+    .dark .sp-add-btn { color: #d8b4fe; border-color: #7e22ce; }
+    .dark .sp-add-btn:hover { background: rgba(126, 34, 206, 0.15); }
+    .sp-add-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Delete / X Button ---------- */
+    .sp-item { position: relative; }
+    .sp-x-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color .15s, background .15s;
+        line-height: 1;
+        padding: 0;
+        z-index: 2;
+    }
+    .sp-x-btn:hover { color: #dc2626; background: #fee2e2; }
+    .dark .sp-x-btn:hover { color: #f87171; background: rgba(220, 38, 38, .2); }
+    .sp-x-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Cards & Layout ---------- */
+    .sp-cards-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 16px;
+    }
+    .sp-item {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #f9fafb;
+        min-width: 0;
+        transition: border-color .15s;
+    }
+    .dark .sp-item { background: rgba(31, 41, 55, .5); border-color: #374151; }
+    .sp-item.is-accent-maroon { border-left: 4px solid #79102C; }
+    .sp-item.is-accent-purple { border-left: 4px solid #7e22ce; }
+    .sp-item.is-removed { opacity: .5; background: #fef2f2; }
+    .dark .sp-item.is-removed { background: rgba(220, 38, 38, 0.1); }
+    .sp-item.is-removed .sp-input, .sp-item.is-removed .sp-textarea { text-decoration: line-through; }
+
+    .sp-grid-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 28px;
+        align-items: start;
+    }
+    @media (max-width: 1024px) {
+        .sp-grid-split { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Live Preview Mockup Card */
+    .sp-preview-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 20px;
+    }
+    .dark .sp-preview-card {
+        background: #111827;
+        border-color: #374151;
+    }
+
+    .sp-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .sp-toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        user-select: none;
+    }
+    .dark .sp-toggle-wrap { color: #d1d5db; }
+</style>
+
+<div class="sp-page"
+     x-data="businessPage('{{ active_tab }}')"
+     @keydown.window.prevent.ctrl.s="submitActiveForm()"
+     @keydown.window.prevent.cmd.s="submitActiveForm()">
+
+    <!-- Page Header -->
+    <header class="sp-page-head">
+        <div>
+            <h1 class="sp-page-title">Business Operations &amp; Strategy</h1>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" @click="submitActiveForm()" class="sp-primary">
+                <span class="material-symbols-outlined">save</span>
+                <span>Save Changes</span>
+                <span style="font-size: 11px; opacity: 0.8; font-weight: normal;">(Ctrl+S)</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="sp-layout">
+
+        <!-- Navigation Tabs -->
+        <nav class="sp-nav" aria-label="Business sections">
+            <h2 class="sp-nav-title">Business Sections</h2>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'overview' }"
+                    @click="currentTab = 'overview'; growAll()">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Overview &amp; Core</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'pillars' }"
+                    @click="currentTab = 'pillars'; growAll()">
+                <span class="material-symbols-outlined">flag</span>
+                <span>Strategic Pillars</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'areas' }"
+                    @click="currentTab = 'areas'; growAll()">
+                <span class="material-symbols-outlined">domain</span>
+                <span>Business Areas</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+        </nav>
+
+        <!-- Main Panel -->
+        <main class="sp-panel">
+
+            <!-- ============================================================== -->
+            <!-- TAB 1: OVERVIEW & CORE ACTIVITY                                -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'overview'"
+                     x-cloak
+                     x-data="overviewEngine({
+                         title: '{{ overview.title|default:"Building a Cleaner, Stronger Nepal"|escapejs }}',
+                         description: '{{ overview.description|default:""|escapejs }}',
+                         coreLabel: '{{ overview.core_business_label|default:"Our Core Business"|escapejs }}',
+                         coreTitle: '{{ overview.core_business_title|default:"Hydropower Development and Generation"|escapejs }}',
+                         coreDesc: '{{ overview.core_business_description|default:""|escapejs }}',
+                         imageUrl: '{{ overview.image_url|default:""|escapejs }}',
+                         uploadedUrl: '{% if overview.image %}{{ overview.image.url|escapejs }}{% endif %}'
+                     })">
+                
+                <form id="form-overview" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_overview">
+                    <input type="hidden" name="tab" value="overview">
+                    <input type="hidden" name="remove_image" :value="removeImage ? '1' : '0'">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Overview &amp; Core Business</h2>
+                                <p class="sp-sub">Main headline, narrative paragraphs, and primary business activity card.</p>
+                            </div>
+                        </div>
+
+                        <div class="sp-grid-split">
+                            <!-- Left: Form inputs -->
+                            <div style="display: flex; flex-direction: column; gap: 20px;">
+                                
+                                <div class="sp-field">
+                                    <label class="sp-label" for="overview_title">Section Headline</label>
+                                    <input id="overview_title"
+                                           type="text"
+                                           name="title"
+                                           x-model="title"
+                                           class="sp-input"
+                                           placeholder="e.g. Building a Cleaner, Stronger Nepal"
+                                           required>
+                                    <p class="sp-help">The primary headline displayed at the top of the Business page.</p>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label" for="overview_desc">Section Narrative Description</label>
+                                    <textarea id="overview_desc"
+                                              name="description"
+                                              x-model="description"
+                                              class="sp-textarea"
+                                              rows="4"
+                                              placeholder="Describe Silk Power's mission and scope in the national power sector..."
+                                              required></textarea>
+                                </div>
+
+                                <!-- Core Business Card Box -->
+                                <div style="padding: 18px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; display: flex; flex-direction: column; gap: 16px;" class="dark:bg-slate-800 dark:border-slate-700">
+                                    <div style="font-weight: 600; font-size: 14px; color: #79102C; display: flex; align-items: center; gap: 6px;">
+                                        <span class="material-symbols-outlined" style="font-size: 18px;">bolt</span>
+                                        Core Business Highlight Card
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="core_label">Card Category Label</label>
+                                        <input id="core_label"
+                                               type="text"
+                                               name="core_business_label"
+                                               x-model="coreLabel"
+                                               class="sp-input"
+                                               placeholder="e.g. Our Core Business">
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="core_title">Card Headline</label>
+                                        <input id="core_title"
+                                               type="text"
+                                               name="core_business_title"
+                                               x-model="coreTitle"
+                                               class="sp-input"
+                                               placeholder="e.g. Hydropower Development and Generation">
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="core_desc">Card Description</label>
+                                        <textarea id="core_desc"
+                                                  name="core_business_description"
+                                                  x-model="coreDesc"
+                                                  class="sp-textarea"
+                                                  rows="3"
+                                                  placeholder="Highlight specific generation activities and run-of-the-river projects..."></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Photo / Image Asset Manager -->
+                                <div style="padding: 18px; border: 1px solid #e5e7eb; border-radius: 10px; background: #ffffff;" class="dark:bg-slate-800 dark:border-slate-700">
+                                    <div style="font-weight: 600; font-size: 14px; color: #111827; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;" class="dark:text-white">
+                                        <span>Cover Image Asset</span>
+                                        <span style="font-size: 11px; color: #6b7280;">File upload takes priority</span>
+                                    </div>
+
+                                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                                        <div>
+                                            <input type="file"
+                                                   name="image"
+                                                   x-ref="fileInput"
+                                                   accept="image/*"
+                                                   style="display: none;"
+                                                   @change="handleFileChange($event)">
+                                            
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <button type="button" @click="$refs.fileInput.click()" class="sp-add-btn">
+                                                    <span class="material-symbols-outlined">upload_file</span>
+                                                    <span>Choose Image File</span>
+                                                </button>
+                                                <button type="button"
+                                                        x-show="previewUrl"
+                                                        x-cloak
+                                                        @click="clearImage()"
+                                                        style="font-size: 12px; color: #dc2626; background: none; border: none; cursor: pointer; padding: 4px;">
+                                                    Remove photo
+                                                </button>
+                                            </div>
+                                            <span x-show="fileName" x-cloak style="display: block; font-size: 12px; color: #059669; margin-top: 4px;" x-text="'Selected: ' + fileName"></span>
+                                        </div>
+
+                                        <div class="sp-field" style="margin-top: 6px;">
+                                            <label class="sp-label" for="image_url_input">OR External Image URL</label>
+                                            <input id="image_url_input"
+                                                   type="url"
+                                                   name="image_url"
+                                                   x-model="imageUrl"
+                                                   @input="if (!fileName) previewUrl = imageUrl"
+                                                   class="sp-input"
+                                                   placeholder="https://images.unsplash.com/...">
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Right: Real-time Website Simulation -->
+                            <div>
+                                <div class="sp-preview-card">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                        <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em;">
+                                            Website Component Simulation
+                                        </span>
+                                        <span class="sp-badge-pill">Live Preview</span>
+                                    </div>
+
+                                    <!-- Simulated Public Header -->
+                                    <div style="margin-bottom: 16px;">
+                                        <span style="font-size: 10px; color: #4d7c0f; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 4px;">
+                                            Our Business
+                                        </span>
+                                        <h3 style="font-size: 18px; font-weight: 700; color: #111827; margin: 0 0 8px 0; line-height: 1.3;" x-text="title || 'Section Headline'"></h3>
+                                        <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin: 0;" x-text="description || 'Narrative description will appear here...'"></p>
+                                    </div>
+
+                                    <!-- Simulated Core Card with Image -->
+                                    <div style="border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; background: #0f172a; position: relative;">
+                                        <div style="height: 160px; position: relative; background: #1e293b;">
+                                            <template x-if="previewUrl">
+                                                <img :src="previewUrl" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </template>
+                                            <template x-if="!previewUrl">
+                                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #64748b; font-size: 12px;">
+                                                    No cover image
+                                                </div>
+                                            </template>
+                                            <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);"></div>
+                                        </div>
+
+                                        <div style="padding: 16px; color: #ffffff;">
+                                            <span style="display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #a7f3d0; margin-bottom: 4px;" x-text="coreLabel || 'Core Business'"></span>
+                                            <h4 style="font-size: 14px; font-weight: 700; margin: 0 0 6px 0; color: #ffffff;" x-text="coreTitle || 'Hydropower Development'"></h4>
+                                            <p style="font-size: 11.5px; color: #cbd5e1; line-height: 1.4; margin: 0;" x-text="coreDesc || 'Activity description...'"></p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- TAB 2: STRATEGIC PILLARS                                       -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'pillars'"
+                     x-cloak
+                     x-data="listFormEngine()">
+                
+                <form id="form-pillars" method="POST" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_pillars_all">
+                    <input type="hidden" name="tab" value="pillars">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Strategic Pillars</h2>
+                                <p class="sp-sub">The 4 key execution disciplines: Develop, Build, Operate, and Create Value.</p>
+                            </div>
+                            <button type="button" @click="addRow()" class="sp-add-btn">
+                                <span class="material-symbols-outlined">add</span>
+                                <span>Add New Pillar</span>
+                            </button>
+                        </div>
+
+                        <div class="sp-cards-2">
+                            {% for pillar in pillars %}
+                            <div class="sp-item is-accent-maroon" :class="{ 'is-removed': isMarked('{{ pillar.id }}') }">
+                                <input type="hidden" name="row_id" value="{{ pillar.id }}">
+                                <input type="hidden" name="row_delete" :value="isMarked('{{ pillar.id }}') ? '1' : '0'">
+
+                                <!-- Remove Toggle Button -->
+                                <button type="button"
+                                        class="sp-x-btn"
+                                        @click="toggleMark('{{ pillar.id }}')"
+                                        :title="isMarked('{{ pillar.id }}') ? 'Undo removal' : 'Remove pillar'">
+                                    <span class="material-symbols-outlined" x-text="isMarked('{{ pillar.id }}') ? 'undo' : 'close'"></span>
+                                </button>
+
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase;">Pillar #{{ forloop.counter }}</span>
+                                    <input type="hidden" name="is_active_{{ pillar.id }}" value="1">
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Pillar Title</label>
+                                        <input type="text" name="title" value="{{ pillar.title }}" class="sp-input" placeholder="e.g. Develop" required>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Icon</label>
+                                        <select name="icon" class="sp-select">
+                                            <option value="develop" {% if pillar.icon == "develop" %}selected{% endif %}>Develop</option>
+                                            <option value="build" {% if pillar.icon == "build" %}selected{% endif %}>Build</option>
+                                            <option value="operate" {% if pillar.icon == "operate" %}selected{% endif %}>Operate</option>
+                                            <option value="value" {% if pillar.icon == "value" %}selected{% endif %}>Create Value</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Description</label>
+                                    <textarea name="description" class="sp-textarea" rows="3" placeholder="Pillar methodology and execution approach...">{{ pillar.description }}</textarea>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <!-- New Dynamically Added Pillar Cards -->
+                            <template x-for="(rowNum, idx) in newRows" :key="rowNum">
+                                <div class="sp-item is-accent-purple" style="border-style: dashed;">
+                                    <input type="hidden" name="row_id" value="">
+                                    <input type="hidden" name="row_delete" value="0">
+
+                                    <button type="button" class="sp-x-btn" @click="dropNew(rowNum)" title="Cancel new pillar">
+                                        <span class="material-symbols-outlined">close</span>
+                                    </button>
+
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
+                                        <span style="font-size: 12px; font-weight: 700; color: #7e22ce; text-transform: uppercase;">New Strategic Pillar</span>
+                                        <input type="hidden" :name="'is_active_new_' + idx" value="1">
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                        <div class="sp-field">
+                                            <label class="sp-label">Pillar Title</label>
+                                            <input type="text" name="title" class="sp-input" placeholder="e.g. Expand" required>
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label">Icon</label>
+                                            <select name="icon" class="sp-select">
+                                                <option value="develop">Develop</option>
+                                                <option value="build">Build</option>
+                                                <option value="operate">Operate</option>
+                                                <option value="value">Create Value</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Description</label>
+                                        <textarea name="description" class="sp-textarea" rows="3" placeholder="Description of this strategic pillar..."></textarea>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- TAB 3: BUSINESS AREAS                                          -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'areas'"
+                     x-cloak
+                     x-data="listFormEngine()">
+                
+                <form id="form-areas" method="POST" enctype="multipart/form-data" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_areas_all">
+                    <input type="hidden" name="tab" value="areas">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Business Areas</h2>
+                                <p class="sp-sub">Sectors and operational domains: Hydropower, Renewable Energy, Infrastructure, Community.</p>
+                            </div>
+                            <button type="button" @click="addRow()" class="sp-add-btn">
+                                <span class="material-symbols-outlined">add</span>
+                                <span>Add Business Area</span>
+                            </button>
+                        </div>
+
+                        <div class="sp-cards-2">
+                            {% for area in areas %}
+                            <div class="sp-item is-accent-maroon"
+                                 :class="{ 'is-removed': isMarked('{{ area.id }}') }"
+                                 x-data="{ preview: '{% if area.image %}{{ area.image.url }}{% elif area.image_url %}{{ area.image_url }}{% endif %}', urlInput: '{{ area.image_url|default:""|escapejs }}' }">
+                                <input type="hidden" name="row_id" value="{{ area.id }}">
+                                <input type="hidden" name="row_delete" :value="isMarked('{{ area.id }}') ? '1' : '0'">
+
+                                <button type="button"
+                                        class="sp-x-btn"
+                                        @click="toggleMark('{{ area.id }}')"
+                                        :title="isMarked('{{ area.id }}') ? 'Undo removal' : 'Remove area'">
+                                    <span class="material-symbols-outlined" x-text="isMarked('{{ area.id }}') ? 'undo' : 'close'"></span>
+                                </button>
+
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase;">Area #{{ forloop.counter }}</span>
+                                    <label class="sp-toggle-wrap">
+                                        <input type="checkbox" name="is_active_{{ area.id }}" value="1" {% if area.is_active %}checked{% endif %}>
+                                        <span>Active</span>
+                                    </label>
+                                </div>
+
+                                <!-- Image Thumbnail & Cover manager -->
+                                <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: center;">
+                                    <div style="width: 100px; height: 68px; border-radius: 6px; overflow: hidden; background: #1e293b; border: 1px solid #cbd5e1; position: relative;">
+                                        <template x-if="preview">
+                                            <img :src="preview" alt="Area Image" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </template>
+                                        <template x-if="!preview">
+                                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 10px;">
+                                                No Image
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <div>
+                                        <input type="file"
+                                               name="image_{{ area.id }}"
+                                               x-ref="fileInput_{{ area.id }}"
+                                               accept="image/*"
+                                               style="display: none;"
+                                               @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])">
+                                        
+                                        <button type="button"
+                                                @click="$refs['fileInput_{{ area.id }}'].click()"
+                                                class="sp-add-btn"
+                                                style="height: 30px; font-size: 12px; padding: 0 10px;">
+                                            <span class="material-symbols-outlined" style="font-size: 15px;">upload</span>
+                                            <span>Upload Photo</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Image URL (Optional)</label>
+                                    <input type="url"
+                                           name="image_url"
+                                           x-model="urlInput"
+                                           @input="preview = urlInput"
+                                           class="sp-input"
+                                           style="height: 36px; font-size: 13px;"
+                                           placeholder="https://images.unsplash.com/...">
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Area Title</label>
+                                        <input type="text" name="title" value="{{ area.title }}" class="sp-input" placeholder="e.g. Hydropower" required>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Icon</label>
+                                        <select name="icon" class="sp-select">
+                                            <option value="hydropower" {% if area.icon == "hydropower" %}selected{% endif %}>Hydropower</option>
+                                            <option value="renewable" {% if area.icon == "renewable" %}selected{% endif %}>Renewable Energy</option>
+                                            <option value="infrastructure" {% if area.icon == "infrastructure" %}selected{% endif %}>Power Infrastructure</option>
+                                            <option value="community" {% if area.icon == "community" %}selected{% endif %}>Community &amp; Shared Value</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Description</label>
+                                    <textarea name="description" class="sp-textarea" rows="3" placeholder="Scope and initiatives within this area...">{{ area.description }}</textarea>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <!-- New Dynamically Added Area Cards -->
+                            <template x-for="(rowNum, idx) in newRows" :key="rowNum">
+                                <div class="sp-item is-accent-purple"
+                                     style="border-style: dashed;"
+                                     x-data="{ preview: '', urlInput: '' }">
+                                    <input type="hidden" name="row_id" value="">
+                                    <input type="hidden" name="row_delete" value="0">
+
+                                    <button type="button" class="sp-x-btn" @click="dropNew(rowNum)" title="Cancel new area">
+                                        <span class="material-symbols-outlined">close</span>
+                                    </button>
+
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
+                                        <span style="font-size: 12px; font-weight: 700; color: #7e22ce; text-transform: uppercase;">New Business Area</span>
+                                        <label class="sp-toggle-wrap">
+                                            <input type="checkbox" :name="'is_active_new_' + idx" value="1" checked>
+                                            <span>Active</span>
+                                        </label>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: center;">
+                                        <div style="width: 100px; height: 68px; border-radius: 6px; overflow: hidden; background: #1e293b; border: 1px solid #cbd5e1; position: relative;">
+                                            <template x-if="preview">
+                                                <img :src="preview" alt="New Area" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </template>
+                                            <template x-if="!preview">
+                                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 10px;">
+                                                    No Image
+                                                </div>
+                                            </template>
+                                        </div>
+
+                                        <div>
+                                            <input type="file"
+                                                   :name="'image_new_' + idx"
+                                                   :x-ref="'fileInputNew_' + rowNum"
+                                                   accept="image/*"
+                                                   style="display: none;"
+                                                   @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])">
+                                            
+                                            <button type="button"
+                                                    @click="$refs['fileInputNew_' + rowNum].click()"
+                                                    class="sp-add-btn"
+                                                    style="height: 30px; font-size: 12px; padding: 0 10px;">
+                                                <span class="material-symbols-outlined" style="font-size: 15px;">upload</span>
+                                                <span>Upload Photo</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Image URL (Optional)</label>
+                                        <input type="url"
+                                               name="image_url"
+                                               x-model="urlInput"
+                                               @input="preview = urlInput"
+                                               class="sp-input"
+                                               style="height: 36px; font-size: 13px;"
+                                               placeholder="https://images.unsplash.com/...">
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                        <div class="sp-field">
+                                            <label class="sp-label">Area Title</label>
+                                            <input type="text" name="title" class="sp-input" placeholder="e.g. Solar Energy" required>
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label">Icon</label>
+                                            <select name="icon" class="sp-select">
+                                                <option value="hydropower">Hydropower</option>
+                                                <option value="renewable">Renewable Energy</option>
+                                                <option value="infrastructure">Power Infrastructure</option>
+                                                <option value="community">Community &amp; Shared Value</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Description</label>
+                                        <textarea name="description" class="sp-textarea" rows="3" placeholder="Scope and activities..."></textarea>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+</div>
+
+<script>
+    function businessPage(initialTab) {
+        return {
+            currentTab: initialTab || 'overview',
+            grow(el) {
+                if (!el || !el.offsetParent) return;
+                el.style.height = 'auto';
+                el.style.height = (el.scrollHeight + 2) + 'px';
+            },
+            growAll() {
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        document.querySelectorAll('.sp-page textarea').forEach(t => this.grow(t));
+                    }, 50);
+                });
+            },
+            submitActiveForm() {
+                const activeForm = document.getElementById('form-' + this.currentTab);
+                if (activeForm) {
+                    if (typeof activeForm.requestSubmit === 'function') {
+                        activeForm.requestSubmit();
+                    } else {
+                        activeForm.submit();
+                    }
+                }
+            }
+        };
+    }
+
+    function overviewEngine(init) {
+        return {
+            title: init.title,
+            description: init.description,
+            coreLabel: init.coreLabel,
+            coreTitle: init.coreTitle,
+            coreDesc: init.coreDesc,
+            imageUrl: init.imageUrl,
+            previewUrl: init.uploadedUrl || init.imageUrl || '',
+            fileName: '',
+            removeImage: false,
+
+            handleFileChange(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    this.fileName = file.name;
+                    this.removeImage = false;
+                    this.previewUrl = URL.createObjectURL(file);
+                }
+            },
+
+            clearImage() {
+                this.previewUrl = '';
+                this.fileName = '';
+                this.imageUrl = '';
+                this.removeImage = true;
+                if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+            }
+        };
+    }
+
+    function listFormEngine() {
+        return {
+            newRows: [],
+            seq: 0,
+            markedIds: {},
+
+            addRow() {
+                this.newRows.push(++this.seq);
+            },
+            dropNew(n) {
+                this.newRows = this.newRows.filter(x => x !== n);
+            },
+            toggleMark(id) {
+                this.markedIds[id] = !this.markedIds[id];
+            },
+            isMarked(id) {
+                return !!this.markedIds[id];
+            },
+            confirmSubmit(e) {
+                const deleteCount = Object.values(this.markedIds).filter(Boolean).length;
+                if (deleteCount > 0) {
+                    if (!confirm('Remove ' + deleteCount + (deleteCount === 1 ? ' item' : ' items') + '? This action is permanent once saved.')) {
+                        e.preventDefault();
+                    }
+                }
+            }
+        };
+    }
+</script>
+
+{% endblock %}

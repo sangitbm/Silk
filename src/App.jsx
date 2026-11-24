@@ -60,6 +60,7 @@ function App() {
             <Route path="/about" element={<AboutUsPage />} />
             <Route path="/business" element={<OurBusinessPage />} />
             <Route path="/projects" element={<OurProjectsPage />} />
+            <Route path="/projects/:slug" element={<OurProjectsPage />} />
             <Route path="/sustainability" element={<SustainabilityPage />} />
             <Route path="/investor-relations" element={<InvestorRelationsPage />} />
             

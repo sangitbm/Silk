@@ -1,0 +1,893 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+
+<style>
+    [x-cloak] { display: none !important; }
+
+    /* ---------- Page Container & Navigation ---------- */
+    .sp-page {
+        max-width: 1240px;
+        padding: 0 32px 32px 16px;
+        box-sizing: border-box;
+    }
+    .sp-page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-page-head { border-color: #374151; }
+    
+    .sp-page-title {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        color: #111827;
+        letter-spacing: -0.02em;
+    }
+    .dark .sp-page-title { color: #fff; }
+
+    .sp-layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+    }
+    @media (max-width: 900px) {
+        .sp-layout { flex-direction: column; }
+        .sp-nav { width: 100% !important; }
+    }
+
+    .sp-nav {
+        width: 260px;
+        flex-shrink: 0;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-sizing: border-box;
+    }
+    .dark .sp-nav { background: #111827; border-color: #374151; }
+    
+    .sp-nav-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        padding: 8px 12px 6px;
+        margin: 0;
+    }
+    .dark .sp-nav-title { color: #9ca3af; }
+
+    .sp-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .sp-nav-item:hover { background: #f3f4f6; }
+    .sp-nav-item:focus-visible { outline: 2px solid #059669; outline-offset: 1px; }
+    .sp-nav-item:focus-visible { outline: 2px solid #7e22ce; outline-offset: 1px; }
+    .sp-nav-item.is-active {
+        background: #ecfdf5;
+        color: #059669;
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-nav-item { color: #9ca3af; }
+    .dark .sp-nav-item:hover { background: #1f2937; }
+    .dark .sp-nav-item.is-active { background: rgba(5, 150, 105, 0.2); color: #6ee7b7; }
+    .dark .sp-nav-item.is-active { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+    .sp-nav-item .material-symbols-outlined { font-size: 20px; }
+    .sp-nav-chevron { margin-left: auto; opacity: .5; font-size: 18px !important; }
+
+    .sp-panel {
+        flex: 1;
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    /* ---------- Tab Header & Actions ---------- */
+    .sp-stack { display: flex; flex-direction: column; gap: 24px; }
+    .sp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-head { border-color: #374151; }
+    .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-title { color: #fff; }
+    .sp-sub { font-size: 13px; color: #6b7280; margin: 2px 0 0; }
+    .dark .sp-sub { color: #9ca3af; }
+
+    /* ---------- Form Inputs & Controls ---------- */
+    .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sp-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .sp-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: #1f2937; }
+    .dark .sp-label { color: #e5e7eb; }
+    .sp-help { font-size: 12px; line-height: 1.4; color: #6b7280; margin: 0; }
+    .dark .sp-help { color: #9ca3af; }
+
+    .sp-input, .sp-textarea, .sp-select {
+        width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.6;
+        color: #111827; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+        padding: 10px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-select { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-textarea { display: block; min-height: 90px; resize: vertical; }
+    .dark .sp-input, .dark .sp-textarea, .dark .sp-select {
+        background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .sp-input:focus, .sp-textarea:focus, .sp-select:focus {
+        border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+        border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+
+    /* ---------- Buttons ---------- */
+    .sp-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #059669;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(5, 150, 105, 0.3);
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
+        transition: background .15s, transform .15s;
+    }
+    .sp-primary:hover { background: #047857; transform: translateY(-1px); }
+    .sp-primary:hover { background: #6b21a8; transform: translateY(-1px); }
+    .sp-primary:active { transform: translateY(0); }
+    .sp-primary:focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
+    .sp-primary:focus-visible { outline: 2px solid #7e22ce; outline-offset: 2px; }
+    .sp-primary.is-sm { height: 34px; padding: 0 14px; }
+    .sp-primary .material-symbols-outlined { font-size: 18px; }
+
+    .sp-add-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #059669;
+        color: #7e22ce;
+        background: transparent;
+        border: 1px dashed #a7f3d0;
+        border: 1px dashed #d8b4fe;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .sp-add-btn:hover { background: #ecfdf5; border-color: #059669; }
+    .dark .sp-add-btn { color: #6ee7b7; border-color: #059669; }
+    .dark .sp-add-btn:hover { background: rgba(5, 150, 105, 0.15); }
+    .sp-add-btn:hover { background: #faf5ff; border-color: #7e22ce; }
+    .dark .sp-add-btn { color: #d8b4fe; border-color: #7e22ce; }
+    .dark .sp-add-btn:hover { background: rgba(126, 34, 206, 0.15); }
+    .sp-add-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Delete / X Button ---------- */
+    .sp-item { position: relative; }
+    .sp-x-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color .15s, background .15s;
+        line-height: 1;
+        padding: 0;
+        z-index: 2;
+    }
+    .sp-x-btn:hover { color: #dc2626; background: #fee2e2; }
+    .dark .sp-x-btn:hover { color: #f87171; background: rgba(220, 38, 38, .2); }
+    .sp-x-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Cards & Layout ---------- */
+    .sp-cards-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 16px;
+    }
+    .sp-item {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #f9fafb;
+        min-width: 0;
+        transition: border-color .15s;
+    }
+    .dark .sp-item { background: rgba(31, 41, 55, .5); border-color: #374151; }
+    .sp-item.is-accent-green { border-left: 4px solid #059669; }
+    .sp-item.is-accent-maroon { border-left: 4px solid #79102C; }
+    .sp-item.is-accent-purple { border-left: 4px solid #7e22ce; }
+    .sp-item.is-removed { opacity: .45; background: #fef2f2; }
+    .dark .sp-item.is-removed { background: rgba(220, 38, 38, 0.1); }
+    .sp-item.is-removed .sp-input, .sp-item.is-removed .sp-textarea { text-decoration: line-through; }
+
+    .sp-grid-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 28px;
+        align-items: start;
+    }
+    @media (max-width: 1024px) {
+        .sp-grid-split { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Live Preview Mockup Card */
+    .sp-preview-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 20px;
+    }
+    .dark .sp-preview-card {
+        background: #111827;
+        border-color: #374151;
+    }
+
+    .sp-toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        user-select: none;
+    }
+    .dark .sp-toggle-wrap { color: #d1d5db; }
+
+    /* Drag / Move Handles */
+    .sp-card-tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+    }
+    .sp-tool-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .dark .sp-tool-btn { background: #1f2937; border-color: #374151; color: #9ca3af; }
+    .sp-tool-btn:hover { background: #f3f4f6; color: #111827; }
+    .sp-tool-btn .material-symbols-outlined { font-size: 16px; }
+
+    /* Initiative Icon Circle Previews */
+    .sp-icon-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .sp-icon-badge.bg-env { background: #E3EEDC; color: #3F7A45; }
+    .sp-icon-badge.bg-water { background: #D2E6F3; color: #1F6FA8; }
+    .sp-icon-badge.bg-comm { background: #F3E1D3; color: #9A5B3C; }
+    .sp-icon-badge.bg-energy { background: #DDEBD6; color: #3F7A45; }
+</style>
+
+<div class="sp-page"
+     x-data="sustainabilityPage('{{ active_tab }}')"
+     @keydown.window.prevent.ctrl.s="submitActiveForm()"
+     @keydown.window.prevent.cmd.s="submitActiveForm()">
+
+    <!-- Page Header -->
+    <header class="sp-page-head">
+        <div>
+            <h1 class="sp-page-title">Sustainability Control Center</h1>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" @click="submitActiveForm()" class="sp-primary">
+                <span class="material-symbols-outlined">save</span>
+                <span>Save Changes</span>
+                <span style="font-size: 11px; opacity: 0.8; font-weight: normal;">(Ctrl+S)</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="sp-layout">
+
+        <!-- Navigation Tabs -->
+        <nav class="sp-nav" aria-label="Sustainability sections">
+            <h2 class="sp-nav-title">Sections</h2>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'initiatives' }"
+                    @click="setTab('initiatives')">
+                <span class="material-symbols-outlined">eco</span>
+                <span>Initiatives &amp; Commitments</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'gallery' }"
+                    @click="setTab('gallery')">
+                <span class="material-symbols-outlined">photo_library</span>
+                <span>Impact Photo Gallery</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'hero' }"
+                    @click="setTab('hero')">
+                <span class="material-symbols-outlined">format_quote</span>
+                <span>Hero Banner &amp; Quote</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+        </nav>
+
+        <!-- Main Panel -->
+        <main class="sp-panel">
+
+            <!-- ============================================================== -->
+            <!-- TAB 1: INITIATIVES & COMMITMENTS                               -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'initiatives'"
+                     x-cloak
+                     x-data="initiativesManager()">
+                
+                <form id="form-initiatives" method="post" action="?tab=initiatives">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_initiatives_all">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Initiatives &amp; Commitments</h2>
+                                <p class="sp-sub">Configure the 4 core sustainability pillars displayed on the live website.</p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <button type="button" @click="addItem()" class="sp-add-btn">
+                                    <span class="material-symbols-outlined">add</span>
+                                    <span>Add Initiative</span>
+                                </button>
+                                <button type="submit" class="sp-primary is-sm">
+                                    <span class="material-symbols-outlined">save</span>
+                                    <span>Save Initiatives</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sp-cards-2">
+                            <template x-for="(item, index) in items" :key="item.key">
+                                <div class="sp-item is-accent-green" :class="{ 'is-removed': item.deleted }">
+                                <div class="sp-item is-accent-purple" :class="{ 'is-removed': item.deleted }">
+                                    <input type="hidden" name="row_id" :value="item.id">
+                                    <input type="hidden" name="row_delete" :value="item.deleted ? '1' : '0'">
+                                    <input type="hidden" name="is_active" :value="item.is_active ? '1' : '0'">
+
+                                    <!-- Card toolbar -->
+                                    <div class="sp-card-tools">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="font-size: 11px; font-weight: 700; color: #059669; text-transform: uppercase;" x-text="'Pillar #' + (index + 1)"></span>
+                                            <span style="font-size: 11px; font-weight: 700; color: #7e22ce; text-transform: uppercase;" x-text="'Pillar #' + (index + 1)"></span>
+                                            <label class="sp-toggle-wrap" style="font-size: 12px; margin-left: 6px;">
+                                                <input type="checkbox" x-model="item.is_active" :disabled="item.deleted" style="accent-color: #059669;">
+                                                <input type="checkbox" x-model="item.is_active" :disabled="item.deleted" style="accent-color: #7e22ce;">
+                                                <span style="color: #6b7280;">Visible</span>
+                                            </label>
+                                        </div>
+
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button type="button" class="sp-tool-btn" @click="moveUp(index)" :disabled="index === 0" title="Move Up">
+                                                <span class="material-symbols-outlined">arrow_upward</span>
+                                            </button>
+                                            <button type="button" class="sp-tool-btn" @click="moveDown(index)" :disabled="index === items.length - 1" title="Move Down">
+                                                <span class="material-symbols-outlined">arrow_downward</span>
+                                            </button>
+                                            <button type="button" class="sp-tool-btn" @click="toggleDelete(index)" :title="item.deleted ? 'Restore' : 'Delete'" style="color: #dc2626;">
+                                                <span class="material-symbols-outlined" x-text="item.deleted ? 'undo' : 'delete'"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pillar Fields -->
+                                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px;">
+                                        <div class="sp-field">
+                                            <label class="sp-label">Icon Theme</label>
+                                            <select name="icon" x-model="item.icon" class="sp-select" :disabled="item.deleted">
+                                                <option value="environment">Environment (Leaf)</option>
+                                                <option value="water">Water (Hydro Drop)</option>
+                                                <option value="community">Community (People)</option>
+                                                <option value="energy">Renewable Energy (Sun)</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label">Title</label>
+                                            <input type="text" name="title" x-model="item.title" class="sp-input" placeholder="e.g. Environmental Stewardship" :disabled="item.deleted" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Description</label>
+                                        <textarea name="description" x-model="item.description" class="sp-textarea" rows="3" placeholder="Detailed commitment description..." :disabled="item.deleted"></textarea>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+
+            <!-- ============================================================== -->
+            <!-- TAB 2: PHOTO IMPACT GALLERY                                   -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'gallery'"
+                     x-cloak
+                     x-data="galleryManager()">
+                
+                <form id="form-gallery" method="post" action="?tab=gallery" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_gallery_all">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Photo Impact Gallery</h2>
+                                <p class="sp-sub">Curate visual proof of watershed conservation, local empowerment, and sustainable clean energy.</p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <button type="button" @click="addItem()" class="sp-add-btn">
+                                    <span class="material-symbols-outlined">add_photo_alternate</span>
+                                    <span>Add Photo</span>
+                                </button>
+                                <button type="submit" class="sp-primary is-sm">
+                                    <span class="material-symbols-outlined">save</span>
+                                    <span>Save Gallery</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sp-cards-2">
+                            <template x-for="(item, index) in items" :key="item.key">
+                                <div class="sp-item is-accent-purple" :class="{ 'is-removed': item.deleted }">
+                                    <input type="hidden" name="row_id" :value="item.id">
+                                    <input type="hidden" name="row_delete" :value="item.deleted ? '1' : '0'">
+                                    <input type="hidden" name="is_active" :value="item.is_active ? '1' : '0'">
+
+                                    <div class="sp-card-tools">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="font-size: 11px; font-weight: 700; color: #7e22ce; text-transform: uppercase;" x-text="'Photo Tile #' + (index + 1)"></span>
+                                            <label class="sp-toggle-wrap" style="font-size: 12px; margin-left: 6px;">
+                                                <input type="checkbox" x-model="item.is_active" :disabled="item.deleted" style="accent-color: #7e22ce;">
+                                                <span style="color: #6b7280;">Visible</span>
+                                            </label>
+                                        </div>
+
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button type="button" class="sp-tool-btn" @click="moveUp(index)" :disabled="index === 0" title="Move Up">
+                                                <span class="material-symbols-outlined">arrow_upward</span>
+                                            </button>
+                                            <button type="button" class="sp-tool-btn" @click="moveDown(index)" :disabled="index === items.length - 1" title="Move Down">
+                                                <span class="material-symbols-outlined">arrow_downward</span>
+                                            </button>
+                                            <button type="button" class="sp-tool-btn" @click="toggleDelete(index)" :title="item.deleted ? 'Restore' : 'Delete'" style="color: #dc2626;">
+                                                <span class="material-symbols-outlined" x-text="item.deleted ? 'undo' : 'delete'"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                        <div class="sp-field">
+                                            <label class="sp-label">Tile Title (Heading)</label>
+                                            <input type="text" name="title" x-model="item.title" class="sp-input" placeholder="e.g. Khumbu Watershed" :disabled="item.deleted" required>
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label">Subtitle (Category)</label>
+                                            <input type="text" name="subtitle" x-model="item.subtitle" class="sp-input" placeholder="e.g. High Altitude Hydrology" :disabled="item.deleted">
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Image Source</label>
+                                        <div style="display: flex; gap: 12px; align-items: center;">
+                                            <template x-if="item.preview_url">
+                                                <img :src="item.preview_url" style="width: 72px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1;">
+                                            </template>
+                                            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                                                <input type="text" name="image_url" x-model="item.image_url" class="sp-input" placeholder="https://images.unsplash.com/..." :disabled="item.deleted">
+                                                <div style="display: flex; align-items: center; gap: 8px;">
+                                                    <input type="file" :name="item.id ? 'image_' + item.id : 'image_new_' + index" @change="onFileSelected($event, item)" style="font-size: 11px;" :disabled="item.deleted">
+                                                    <template x-if="item.has_image_file">
+                                                        <label style="font-size: 11px; color: #dc2626; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                                                            <input type="checkbox" :name="'remove_image_' + item.id" value="1"> Remove uploaded
+                                                        </label>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Alt Text (Accessibility)</label>
+                                        <input type="text" name="alt_text" x-model="item.alt_text" class="sp-input" placeholder="Descriptive image text" :disabled="item.deleted">
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+
+            <!-- ============================================================== -->
+            <!-- TAB 3: HERO BANNER & QUOTE                                    -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'hero'"
+                     x-cloak
+                     x-data="heroManager({
+                         title: '{{ hero.title|default:"Sustainability at Silk Power."|escapejs }}',
+                         subtitle: '{{ hero.subtitle|default:"Healthy rivers. Thriving communities.\nA brighter Nepal."|escapejs }}',
+                         tagline: '{{ hero.tagline|default:"PEOPLE  NATURE  PROGRESS"|escapejs }}',
+                         side_tagline: '{{ hero.side_tagline|default:"CLEAN ENERGY STRONGER NEPAL"|escapejs }}',
+                         quote_text: '{{ hero.quote_text|default:"Every project we build starts with the river it depends on."|escapejs }}',
+                         bgUrl: '{{ hero.background_image_url|default:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop"|escapejs }}',
+                         currentFileUrl: '{% if hero.background_image %}{{ hero.background_image.url }}{% endif %}'
+                     })">
+                
+                <form id="form-hero" method="post" action="?tab=hero" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_hero">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Hero Banner &amp; Corporate Quote</h2>
+                                <p class="sp-sub">Manage the introductory visual banner and the centerpiece Silk Power corporate river quote.</p>
+                            </div>
+                            <div>
+                                <button type="submit" class="sp-primary is-sm">
+                                    <span class="material-symbols-outlined">save</span>
+                                    <span>Save Hero &amp; Quote</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sp-grid-split">
+                            <!-- Left: Form Fields -->
+                            <div style="display: flex; flex-direction: column; gap: 18px;">
+                                <div class="sp-item is-accent-green">
+                                <div class="sp-item is-accent-purple">
+                                    <h3 style="font-size: 14px; font-weight: 700; color: #111827; margin: 0 0 6px 0;">Hero Banner Settings</h3>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Banner Title</label>
+                                        <input type="text" name="title" x-model="title" class="sp-input" required>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Banner Subtitle (Multi-line supported)</label>
+                                        <textarea name="subtitle" x-model="subtitle" class="sp-textarea" rows="2"></textarea>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                        <div class="sp-field">
+                                            <label class="sp-label">Top Tagline</label>
+                                            <input type="text" name="tagline" x-model="tagline" class="sp-input">
+                                        </div>
+                                        <div class="sp-field">
+                                            <label class="sp-label">Side Tagline (Vertical)</label>
+                                            <input type="text" name="side_tagline" x-model="side_tagline" class="sp-input">
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Hero Background Image</label>
+                                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                                            <input type="text" name="background_image_url" x-model="bgUrl" class="sp-input" placeholder="https://images.unsplash.com/...">
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <input type="file" name="background_image" @change="onBgSelected($event)" style="font-size: 11px;">
+                                                {% if hero.background_image %}
+                                                <label style="font-size: 11px; color: #dc2626; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                                                    <input type="checkbox" name="remove_background_image" value="1"> Remove current upload
+                                                </label>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="sp-item is-accent-green">
+                                <div class="sp-item is-accent-purple">
+                                    <h3 style="font-size: 14px; font-weight: 700; color: #111827; margin: 0 0 6px 0;">Corporate Mission Quote</h3>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Quote Statement</label>
+                                        <textarea name="quote_text" x-model="quote_text" class="sp-textarea" rows="3" placeholder="Every project we build starts with the river it depends on."></textarea>
+                                        <p class="sp-help">Rendered in the distinctive green gradient section beneath the initiatives with Silk Power seal.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Live Preview -->
+                            <div>
+                                <div class="sp-preview-card">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span class="material-symbols-outlined" style="color: #059669; font-size: 20px;">preview</span>
+                                            <span class="material-symbols-outlined" style="color: #7e22ce; font-size: 20px;">preview</span>
+                                            <h3 style="font-size: 13px; font-weight: 700; color: #111827; text-transform: uppercase; letter-spacing: 0.05em; margin: 0;">Live Hero &amp; Quote Simulation</h3>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hero Banner Simulation -->
+                                    <div style="position: relative; overflow: hidden; border-radius: 8px; min-height: 180px; background: #1c3a24; margin-bottom: 16px;">
+                                        <img :src="previewBgUrl" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">
+                                        <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(15,42,23,0.92) 0%, rgba(15,42,23,0.5) 60%, transparent 100%);"></div>
+                                        <div style="position: relative; z-index: 2; padding: 20px; color: #fff;">
+                                            <div style="display: flex; align-items: center; gap: 6px; font-size: 8px; letter-spacing: 0.15em; color: rgba(255,255,255,0.85); margin-bottom: 8px;">
+                                                <span x-text="tagline"></span>
+                                                <span style="width: 24px; height: 1px; background: #9ADB6B;"></span>
+                                            </div>
+                                            <h2 style="font-family: serif; font-size: 22px; font-weight: 700; line-height: 1.1; margin: 0 0 6px 0;" x-text="title"></h2>
+                                            <p style="font-size: 11px; line-height: 1.4; opacity: 0.9; margin: 0; white-space: pre-line;" x-text="subtitle"></p>
+                                        </div>
+                                        <div style="position: absolute; right: 12px; top: 16px; z-index: 2; border-left: 1px solid rgba(255,255,255,0.6); padding-left: 6px; color: #fff; font-size: 7px; letter-spacing: 0.15em; line-height: 1.4; text-transform: uppercase;" x-text="side_tagline"></div>
+                                    </div>
+
+                                    <!-- Corporate Quote Simulation -->
+                                    <div style="position: relative; overflow: hidden; border-radius: 8px; background: linear-gradient(to bottom, #E6F1E1, #F4F9F1); padding: 24px 16px; text-align: center;">
+                                        <blockquote style="font-family: serif; font-style: italic; font-size: 14px; line-height: 1.5; color: #1F4A2A; margin: 0 auto 12px auto; max-width: 320px;" x-text="'“' + quote_text + '”'"></blockquote>
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                            <span style="font-size: 12px; font-weight: 800; color: #7A1230; letter-spacing: 0.05em;">SILK POWER LTD.</span>
+                                        </div>
+                                        <div style="position: absolute; right: 10px; bottom: 8px; font-size: 7px; letter-spacing: 0.15em; color: #6b7280; border-left: 1px solid #9ca3af; padding-left: 4px; text-align: left;">
+                                            RIVERS<br>PEOPLE<br>PROGRESS
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function sustainabilityPage(defaultTab) {
+        return {
+            currentTab: defaultTab || 'initiatives',
+            setTab(tab) {
+                this.currentTab = tab;
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', tab);
+                window.history.replaceState({}, '', url.toString());
+            },
+            submitActiveForm() {
+                const activeForm = document.getElementById('form-' + this.currentTab);
+                if (activeForm) {
+                    if (activeForm.reportValidity()) {
+                        activeForm.submit();
+                    }
+                }
+            }
+        };
+    }
+
+    function initiativesManager() {
+        return {
+            items: [
+                {% for item in initiatives %}
+                {
+                    key: 'init_{{ item.id }}',
+                    id: '{{ item.id }}',
+                    title: '{{ item.title|escapejs }}',
+                    description: '{{ item.description|escapejs }}',
+                    icon: '{{ item.icon|escapejs }}',
+                    is_active: {{ item.is_active|yesno:"true,false" }},
+                    deleted: false
+                },
+                {% empty %}
+                {
+                    key: 'init_new_0',
+                    id: '',
+                    title: 'Environmental Stewardship',
+                    description: 'Protecting alpine river ecosystems, catchment areas, and pristine natural waterways.',
+                    icon: 'environment',
+                    is_active: true,
+                    deleted: false
+                }
+                {% endfor %}
+            ],
+            addItem() {
+                this.items.push({
+                    key: 'init_new_' + Date.now(),
+                    id: '',
+                    title: '',
+                    description: '',
+                    icon: 'environment',
+                    is_active: true,
+                    deleted: false
+                });
+            },
+            toggleDelete(idx) {
+                this.items[idx].deleted = !this.items[idx].deleted;
+            },
+            moveUp(idx) {
+                if (idx > 0) {
+                    const temp = this.items[idx];
+                    this.items[idx] = this.items[idx - 1];
+                    this.items[idx - 1] = temp;
+                }
+            },
+            moveDown(idx) {
+                if (idx < this.items.length - 1) {
+                    const temp = this.items[idx];
+                    this.items[idx] = this.items[idx + 1];
+                    this.items[idx + 1] = temp;
+                }
+            }
+        };
+    }
+
+    function galleryManager() {
+        return {
+            items: [
+                {% for item in gallery %}
+                {
+                    key: 'gal_{{ item.id }}',
+                    id: '{{ item.id }}',
+                    title: '{{ item.title|escapejs }}',
+                    subtitle: '{{ item.subtitle|escapejs }}',
+                    alt_text: '{{ item.alt_text|escapejs }}',
+                    image_url: '{{ item.image_url|escapejs }}',
+                    preview_url: '{% if item.image %}{{ item.image.url }}{% else %}{{ item.image_url|escapejs }}{% endif %}',
+                    has_image_file: {% if item.image %}true{% else %}false{% endif %},
+                    is_active: {{ item.is_active|yesno:"true,false" }},
+                    deleted: false
+                },
+                {% empty %}
+                {
+                    key: 'gal_new_0',
+                    id: '',
+                    title: 'Khumbu Watershed',
+                    subtitle: 'High-Altitude Hydrology',
+                    alt_text: 'Clean river stream in Himalayas',
+                    image_url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600',
+                    preview_url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600',
+                    has_image_file: false,
+                    is_active: true,
+                    deleted: false
+                }
+                {% endfor %}
+            ],
+            addItem() {
+                this.items.push({
+                    key: 'gal_new_' + Date.now(),
+                    id: '',
+                    title: '',
+                    subtitle: '',
+                    alt_text: '',
+                    image_url: '',
+                    preview_url: '',
+                    has_image_file: false,
+                    is_active: true,
+                    deleted: false
+                });
+            },
+            toggleDelete(idx) {
+                this.items[idx].deleted = !this.items[idx].deleted;
+            },
+            moveUp(idx) {
+                if (idx > 0) {
+                    const temp = this.items[idx];
+                    this.items[idx] = this.items[idx - 1];
+                    this.items[idx - 1] = temp;
+                }
+            },
+            moveDown(idx) {
+                if (idx < this.items.length - 1) {
+                    const temp = this.items[idx];
+                    this.items[idx] = this.items[idx + 1];
+                    this.items[idx + 1] = temp;
+                }
+            },
+            onFileSelected(event, item) {
+                const file = event.target.files[0];
+                if (file) {
+                    item.preview_url = URL.createObjectURL(file);
+                }
+            }
+        };
+    }
+
+    function heroManager(initial) {
+        return {
+            title: initial.title,
+            subtitle: initial.subtitle,
+            tagline: initial.tagline,
+            side_tagline: initial.side_tagline,
+            quote_text: initial.quote_text,
+            bgUrl: initial.bgUrl,
+            currentFileUrl: initial.currentFileUrl,
+            selectedFileUrl: '',
+            onBgSelected(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    this.selectedFileUrl = URL.createObjectURL(file);
+                }
+            },
+            get previewBgUrl() {
+                return this.selectedFileUrl || this.currentFileUrl || this.bgUrl || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop';
+            }
+        };
+    }
+</script>
+
+{% endblock %}

@@ -1,7 +1,16 @@
 from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
-from .models import Project
-from .serializers import ProjectSerializer
+from .models import Project, ProjectHero
+from .serializers import ProjectSerializer, ProjectHeroSerializer
+
+
+class ProjectHeroAPIView(APIView):
+    def get(self, request):
+        hero, _ = ProjectHero.objects.get_or_create(pk=1)
+        serializer = ProjectHeroSerializer(hero, context={'request': request})
+        return Response(serializer.data)
 
 
 class ProjectListAPIView(ListAPIView):
@@ -12,7 +21,8 @@ class ProjectListAPIView(ListAPIView):
             is_active=True
         ).prefetch_related(
             'specifications',
-            'gallery'
+            'gallery',
+            'flow_steps'
         )
 
 
@@ -25,5 +35,6 @@ class ProjectDetailAPIView(RetrieveAPIView):
             is_active=True
         ).prefetch_related(
             'specifications',
-            'gallery'
+            'gallery',
+            'flow_steps'
         )

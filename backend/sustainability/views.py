@@ -1,14 +1,25 @@
 from rest_framework import generics
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from .models import (
     SustainabilityInitiative,
     SustainabilityGalleryItem,
+    SustainabilityHero,
 )
 
 from .serializers import (
     SustainabilityInitiativeSerializer,
     SustainabilityGalleryItemSerializer,
+    SustainabilityHeroSerializer,
 )
+
+
+class SustainabilityHeroAPIView(APIView):
+    def get(self, request):
+        hero, _ = SustainabilityHero.objects.get_or_create(pk=1)
+        serializer = SustainabilityHeroSerializer(hero, context={"request": request})
+        return Response(serializer.data)
 
 
 class SustainabilityInitiativeListAPIView(generics.ListAPIView):

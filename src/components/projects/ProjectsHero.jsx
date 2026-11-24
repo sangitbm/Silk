@@ -1,13 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 const ProjectsHero = () => {
+  const [hero, setHero] = useState({
+    title: 'Our Projects',
+    subtitle: 'Developing sustainable hydropower\nfor a stronger Nepal.',
+    background_image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop',
+    tagline: 'Clean Energy Brighter Nepal',
+  });
+
+  useEffect(() => {
+    const fetchHero = async () => {
+      try {
+        const response = await fetch('http://127.0.0.1:8000/api/projects/hero/');
+        if (response.ok) {
+          const data = await response.json();
+          setHero((prev) => ({
+            title: data.title || prev.title,
+            subtitle: data.subtitle || prev.subtitle,
+            background_image: data.background_image || prev.background_image,
+            tagline: data.tagline || prev.tagline,
+          }));
+        }
+      } catch (err) {
+        // Fallback to initial state gracefully
+      }
+    };
+    fetchHero();
+  }, []);
+
+  const taglineWords = hero.tagline ? hero.tagline.split(' ') : ['Clean', 'Energy', 'Brighter', 'Nepal'];
+
   return (
     <section className="relative w-full h-[350px] lg:h-[400px] overflow-hidden flex items-center bg-[#0A1929]">
       {/* Background Image */}
       <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700"
         style={{ 
-          backgroundImage: "url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop')" 
+          backgroundImage: `url('${hero.background_image}')`
         }}
       ></div>
       
@@ -19,18 +48,17 @@ const ProjectsHero = () => {
           
           {/* Breadcrumbs */}
           <div className="flex items-center gap-2 text-xs text-gray-300 mb-6 font-medium tracking-wide">
-            <a href="#home" className="hover:text-white transition-colors">Home</a>
+            <a href="/" className="hover:text-white transition-colors">Home</a>
             <span className="text-gray-400">/</span>
             <span className="text-white">Projects</span>
           </div>
 
           {/* Main Title */}
-          <h1 className="text-5xl lg:text-7xl font-serif font-bold mb-4 tracking-tight">Our Projects</h1>
+          <h1 className="text-5xl lg:text-7xl font-serif font-bold mb-4 tracking-tight">{hero.title}</h1>
           
           {/* Subtitle */}
-          <p className="text-sm lg:text-base text-gray-200 max-w-md leading-relaxed font-light">
-            Developing sustainable hydropower<br />
-            for a stronger Nepal.
+          <p className="text-sm lg:text-base text-gray-200 max-w-md leading-relaxed font-light whitespace-pre-line">
+            {hero.subtitle}
           </p>
         </div>
 
@@ -40,10 +68,9 @@ const ProjectsHero = () => {
             className="flex flex-col gap-1 text-[10px] tracking-[0.2em] font-bold text-white uppercase leading-tight" 
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
-            <span>Clean</span>
-            <span>Energy</span>
-            <span>Brighter</span>
-            <span>Nepal</span>
+            {taglineWords.map((word, idx) => (
+              <span key={idx}>{word}</span>
+            ))}
           </div>
         </div>
       </div>

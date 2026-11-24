@@ -112,3 +112,52 @@ class ProjectGalleryImage(models.Model):
 
     def __str__(self):
         return f'{self.project.name} - Gallery {self.order}'
+
+
+class ProjectHero(models.Model):
+    title = models.CharField(max_length=255, default="Our Projects")
+    subtitle = models.CharField(
+        max_length=500,
+        default="Developing sustainable hydropower\nfor a stronger Nepal.",
+    )
+    background_image = models.ImageField(
+        upload_to="projects/hero/",
+        blank=True,
+        null=True,
+    )
+    background_image_url = models.URLField(
+        blank=True,
+        default="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop",
+    )
+    tagline = models.CharField(
+        max_length=100,
+        default="Clean Energy Brighter Nepal",
+    )
+
+    class Meta:
+        db_table = "core_projecthero"
+        verbose_name = "Projects Hero"
+        verbose_name_plural = "Projects Hero"
+
+    def __str__(self):
+        return self.title
+
+
+class ProjectFlowStep(models.Model):
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="flow_steps",
+    )
+    step_number = models.PositiveIntegerField(default=1)
+    title = models.CharField(max_length=100)
+    line_one = models.CharField(max_length=255)
+    line_two = models.CharField(max_length=255, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "step_number"]
+        db_table = "core_projectflowstep"
+
+    def __str__(self):
+        return f"{self.project.name} - Step {self.step_number}: {self.title}"

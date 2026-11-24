@@ -1,0 +1,1046 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+
+<style>
+    [x-cloak] { display: none !important; }
+
+    /* ---------- page + navigation ---------- */
+    .sp-page { max-width: 1160px; padding: 0 32px 32px 16px; box-sizing: border-box; }
+    .sp-page-head { padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid #e5e7eb; }
+    .dark .sp-page-head { border-color: #374151; }
+    .sp-page-title { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0; color: #111827; }
+    .dark .sp-page-title { color: #fff; }
+    .sp-layout { display: flex; gap: 24px; align-items: flex-start; }
+    @media (max-width: 900px) { .sp-layout { flex-direction: column; } .sp-nav { width: 100% !important; } }
+
+    .sp-nav { width: 260px; flex-shrink: 0; padding: 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; }
+    .dark .sp-nav { background: #111827; border-color: #374151; }
+    .sp-nav-title { font-size: 13px; font-weight: 600; color: #6b7280; padding: 8px 12px 6px; margin: 0; }
+    .sp-nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; font-size: 14px; font-weight: 500; text-align: left; color: #4b5563; background: transparent; border: 0; border-radius: 8px; cursor: pointer; transition: background .15s, color .15s; }
+    .sp-nav-item:hover { background: #f3f4f6; }
+    .sp-nav-item:focus-visible { outline: 2px solid #9333ea; outline-offset: 1px; }
+    .sp-nav-item.is-active { background: #faf5ff; color: #7e22ce; font-weight: 600; }
+    .dark .sp-nav-item { color: #9ca3af; }
+    .dark .sp-nav-item:hover { background: #1f2937; }
+    .dark .sp-nav-item.is-active { background: rgba(255,255,255,.08); color: #d8b4fe; }
+    .sp-nav-item .material-symbols-outlined { font-size: 20px; }
+    .sp-nav-chevron { margin-left: auto; opacity: .5; font-size: 18px !important; }
+
+    .sp-panel { flex: 1; min-width: 0; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; box-sizing: border-box; }
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    /* ---------- tab header ---------- */
+    .sp-stack { display: flex; flex-direction: column; gap: 24px; }
+    .sp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+    .dark .sp-head { border-color: #374151; }
+    .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-title { color: #fff; }
+    .sp-sub { font-size: 13px; color: #6b7280; margin: 2px 0 0; }
+    .dark .sp-sub { color: #9ca3af; }
+    .sp-badge { font-size: 12px; font-weight: 600; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; padding: 2px 10px; border-radius: 999px; }
+    .dark .sp-badge { color: #fcd34d; background: rgba(120,53,15,.35); border-color: #92400e; }
+
+    /* ---------- fields ---------- */
+    .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sp-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .sp-label { font-size: 14px; font-weight: 500; line-height: 1.3; color: #1f2937; }
+    .dark .sp-label { color: #e5e7eb; }
+    .sp-help { font-size: 12px; line-height: 1.4; color: #6b7280; margin: 0; }
+    .dark .sp-help { color: #9ca3af; }
+    .sp-error { font-size: 12px; color: #dc2626; margin: 0; }
+
+    .sp-input, .sp-textarea {
+        width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.6;
+        color: #111827; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+        padding: 10px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-textarea { display: block; min-height: 110px; resize: vertical; overflow: hidden; }
+    .sp-textarea.is-sm { min-height: 84px; }
+    .dark .sp-input, .dark .sp-textarea { background: #1f2937; border-color: #4b5563; color: #f9fafb; }
+    .sp-input:focus, .sp-textarea:focus { border-color: #9333ea; box-shadow: 0 0 0 3px rgba(147, 51, 234, .2); }
+
+    /* ---------- buttons ---------- */
+    .sp-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 16px; font-size: 13px; font-weight: 600; color: #fff; background: #9333ea; border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: background .15s; }
+    .sp-primary:hover { background: #7e22ce; }
+    .sp-primary:focus-visible { outline: 2px solid #9333ea; outline-offset: 2px; }
+    .sp-primary.is-sm { height: 34px; padding: 0 14px; }
+    .sp-primary .material-symbols-outlined { font-size: 18px; }
+    .sp-link { font-size: 13px; color: #6b7280; background: none; border: 0; cursor: pointer; padding: 0; }
+    .sp-link:hover { text-decoration: underline; }
+    .sp-link-danger { font-size: 13px; color: #dc2626; background: none; border: 0; cursor: pointer; padding: 0; }
+    .sp-link-danger:hover { text-decoration: underline; }
+
+    /* ---------- X close button (top-right of card) ---------- */
+    .sp-item { position: relative; }
+    .sp-x-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color .15s, background .15s;
+        line-height: 1;
+        padding: 0;
+        z-index: 1;
+    }
+    .sp-x-btn:hover { color: #dc2626; background: #fee2e2; }
+    .dark .sp-x-btn:hover { color: #f87171; background: rgba(220,38,38,.2); }
+    .sp-x-btn:focus-visible { outline: 2px solid #9333ea; outline-offset: 2px; }
+    .sp-x-btn .material-symbols-outlined { font-size: 17px; }
+
+    /* X button on row items (Our History) */
+    .sp-row-x {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color .15s, background .15s;
+        padding: 0;
+        flex-shrink: 0;
+    }
+    .sp-row-x:hover { color: #dc2626; background: #fee2e2; }
+    .dark .sp-row-x:hover { color: #f87171; background: rgba(220,38,38,.2); }
+    .sp-row-x:focus-visible { outline: 2px solid #9333ea; outline-offset: 2px; }
+    .sp-row-x .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- cards, rows, grids ---------- */
+    .sp-cards-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .sp-cards-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .sp-item { display: flex; flex-direction: column; gap: 14px; padding: 16px; padding-top: 20px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; min-width: 0; }
+    .dark .sp-item { background: rgba(31,41,55,.5); border-color: #374151; }
+    .sp-item-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+    .dark .sp-item-foot { border-color: #374151; }
+    .sp-item.is-accent-purple { border-left: 4px solid #9333ea; }
+    .sp-item.is-accent-green { border-left: 4px solid #16a34a; }
+
+    .sp-add { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px dashed #cbd5e1; border-radius: 10px; background: transparent; }
+    .dark .sp-add { border-color: #4b5563; }
+    .sp-add-title { font-size: 14px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-add-title { color: #fff; }
+    .sp-two { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; }
+    .sp-empty-note { grid-column: 1 / -1; margin: 0; padding: 20px; text-align: center; font-size: 13px; color: #6b7280; border: 1px dashed #cbd5e1; border-radius: 10px; }
+    .dark .sp-empty-note { border-color: #4b5563; color: #9ca3af; }
+
+    .sp-rows { display: flex; flex-direction: column; gap: 10px; }
+    .sp-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+    .sp-row.is-head { padding: 0 16px; }
+    .sp-row.is-card { padding: 12px 16px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; }
+    .dark .sp-row.is-card { background: rgba(31,41,55,.5); border-color: #374151; }
+    .sp-row.is-add { grid-template-columns: 110px minmax(0, 1fr) auto; align-items: end; }
+    .sp-row.is-add-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+    @media (max-width: 640px) { .sp-row, .sp-row.is-add, .sp-row.is-add-2 { grid-template-columns: minmax(0, 1fr); } .sp-row.is-head { display: none; } }
+
+    .sp-add-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; color: #6b21a8; background: transparent; border: 1px dashed #d8b4fe; border-radius: 8px; cursor: pointer; }
+    .sp-add-btn:hover { background: #faf5ff; }
+    .sp-add-btn:focus-visible { outline: 2px solid #9333ea; outline-offset: 2px; }
+    .sp-add-btn .material-symbols-outlined { font-size: 18px; }
+    .dark .sp-add-btn { color: #e9d5ff; border-color: #7e22ce; }
+    .dark .sp-add-btn:hover { background: rgba(255,255,255,.06); }
+    .sp-item.is-removed, .sp-row.is-removed { opacity: .55; }
+    .sp-item.is-removed .sp-input, .sp-item.is-removed .sp-textarea, .sp-row.is-removed .sp-input { text-decoration: line-through; }
+
+    /* ---------- ownership ---------- */
+    .sp-percent { position: relative; }
+    .sp-percent .sp-input { height: 52px; font-size: 22px; font-weight: 700; padding-right: 44px; }
+    .sp-percent span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 600; color: #6b7280; }
+    .sp-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #e5e7eb; }
+    .dark .sp-bar { background: #374151; }
+    .sp-bar-a { background: #9333ea; transition: width .2s; }
+    .sp-bar-b { background: #16a34a; transition: width .2s; }
+    .sp-total { font-size: 13px; font-weight: 500; margin: 0; }
+    .sp-total.is-ok { color: #15803d; }
+    .sp-total.is-bad { color: #b45309; }
+    .dark .sp-total.is-ok { color: #4ade80; }
+    .dark .sp-total.is-bad { color: #fcd34d; }
+
+    /* ---------- Who We Are: photo card ---------- */
+    .sp-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 32px; align-items: start; }
+    @media (max-width: 1023px) { .sp-grid { grid-template-columns: minmax(0, 1fr); } }
+    .sp-col { display: flex; flex-direction: column; gap: 24px; }
+    .sp-card { display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f9fafb; }
+    .dark .sp-card { background: rgba(31,41,55,.5); border-color: #374151; }
+    @media (min-width: 1024px) { .sp-card { position: sticky; top: 16px; } }
+    .sp-card-title { font-size: 15px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-card-title { color: #fff; }
+    .sp-preview { position: relative; height: 220px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .sp-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .sp-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 34px; color: rgba(255,255,255,.5); font-size: 13px; }
+    .sp-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.35) 55%, rgba(0,0,0,0)); }
+    .sp-overlay { position: absolute; left: 20px; right: 20px; bottom: 20px; color: #fff; }
+    .sp-overlay-tag { font-size: 12px; color: #d8b4fe; margin-bottom: 6px; }
+    .sp-overlay-line { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .sp-overlay-line.is-soft { font-weight: 400; color: #e5e7eb; }
+    .sp-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sp-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .sp-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; color: #6b21a8; background: #fff; border: 1px solid #d8b4fe; border-radius: 8px; cursor: pointer; }
+    .sp-btn:hover { background: #faf5ff; }
+    .sp-file:focus-visible + .sp-btn { outline: 2px solid #9333ea; outline-offset: 2px; }
+    .dark .sp-btn { background: transparent; color: #e9d5ff; border-color: #7e22ce; }
+    .sp-lines { display: flex; flex-direction: column; gap: 10px; }
+    .sp-line { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; }
+    .sp-line .sp-label { font-size: 13px; }
+</style>
+
+<script>
+    function aboutPage(initialTab) {
+        return {
+            currentTab: initialTab,
+            grow(el) {
+                if (!el || !el.offsetParent) return;
+                el.style.height = 'auto';
+                el.style.height = el.scrollHeight + 2 + 'px';
+            },
+            growAll() {
+                this.$nextTick(() => setTimeout(() => {
+                    document.querySelectorAll('.sp-page .sp-textarea').forEach(t => this.grow(t));
+                }, 0));
+            }
+        };
+    }
+
+    function ownership(p, g) {
+        return {
+            isDirty: false, p: p, g: g,
+            get total() { return (Number(this.p) || 0) + (Number(this.g) || 0); },
+            w(v) { return Math.min(100, Math.max(0, Number(v) || 0)); }
+        };
+    }
+
+    function listForm() {
+        return {
+            isDirty: false, newRows: [], seq: 0,
+            addRow() { this.newRows.push(++this.seq); this.isDirty = true; },
+            dropNew(n) { this.newRows = this.newRows.filter(x => x !== n); },
+            confirmSubmit(e) {
+                const n = [...e.target.querySelectorAll('input[name="row_delete"]')].filter(i => i.value === '1').length;
+                if (n && !confirm('Remove ' + n + (n === 1 ? ' item' : ' items') + '? This cannot be undone.')) e.preventDefault();
+            }
+        };
+    }
+
+    function whoWeAre(init) {
+        return {
+            isDirty: false,
+            p1Length: init.p1Length,
+            bannerTag: init.bannerTag,
+            lineOne: init.lineOne,
+            lineTwo: init.lineTwo,
+            lineThree: init.lineThree,
+            initialImageUrl: init.imageUrl,
+            previewUrl: init.imageUrl,
+            fileName: '',
+            fileError: '',
+            removeImage: false,
+
+            pickFile(e) {
+                const f = e.target.files[0];
+                if (!f) return;
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) {
+                    this.fileError = 'Choose a JPG, PNG or WebP image.';
+                    e.target.value = '';
+                    return;
+                }
+                if (f.size > 5 * 1024 * 1024) {
+                    this.fileError = 'The image is larger than 5 MB. Choose a smaller one.';
+                    e.target.value = '';
+                    return;
+                }
+                this.fileError = '';
+                this.fileName = f.name;
+                this.removeImage = false;
+                this.previewUrl = URL.createObjectURL(f);
+                this.isDirty = true;
+            },
+            clearImage() {
+                this.$refs.file.value = '';
+                this.fileName = '';
+                this.fileError = '';
+                this.previewUrl = '';
+                this.removeImage = true;
+                this.isDirty = true;
+            },
+            afterReset() {
+                setTimeout(() => {
+                    const v = id => document.getElementById(id).value;
+                    this.bannerTag = v('field-slogan-tag');
+                    this.lineOne = v('field-slogan-1');
+                    this.lineTwo = v('field-slogan-2');
+                    this.lineThree = v('field-slogan-3');
+                    this.p1Length = v('field-p1').length;
+                    this.previewUrl = this.initialImageUrl;
+                    this.fileName = '';
+                    this.fileError = '';
+                    this.removeImage = false;
+                    this.isDirty = false;
+                    this.growAll();
+                }, 0);
+            }
+        };
+    }
+</script>
+
+<div class="sp-page" x-data="aboutPage('{{ active_tab|default:'about-hero'|escapejs }}')" x-init="growAll(); $watch('currentTab', () => growAll())">
+
+    <!-- Page header -->
+    <div class="sp-page-head">
+        <h1 class="sp-page-title">About Us Management</h1>
+        <p class="sp-sub" style="margin-top: 4px;">Manage all content for the website's About Us page and homepage summary.</p>
+    </div>
+
+    <div class="sp-layout">
+
+        <!-- Navigation -->
+        <nav class="sp-nav" role="tablist" aria-label="About Us sections">
+            <p class="sp-nav-title">About Us</p>
+
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'about-hero' }" :aria-selected="currentTab === 'about-hero'" @click="currentTab = 'about-hero'">
+                <span class="material-symbols-outlined">image</span><span>About Hero</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'who-we-are' }" :aria-selected="currentTab === 'who-we-are'" @click="currentTab = 'who-we-are'">
+                <span class="material-symbols-outlined">info</span><span>Who We Are</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'founding-principles' }" :aria-selected="currentTab === 'founding-principles'" @click="currentTab = 'founding-principles'">
+                <span class="material-symbols-outlined">lightbulb</span><span>Founding Principles</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'vision-mission' }" :aria-selected="currentTab === 'vision-mission'" @click="currentTab = 'vision-mission'">
+                <span class="material-symbols-outlined">visibility</span><span>Vision &amp; Mission</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'our-history' }" :aria-selected="currentTab === 'our-history'" @click="currentTab = 'our-history'">
+                <span class="material-symbols-outlined">timeline</span><span>Our History</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'board-of-directors' }" :aria-selected="currentTab === 'board-of-directors'" @click="currentTab = 'board-of-directors'">
+                <span class="material-symbols-outlined">groups</span><span>Board of Directors</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'leadership' }" :aria-selected="currentTab === 'leadership'" @click="currentTab = 'leadership'">
+                <span class="material-symbols-outlined">badge</span><span>Leadership</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'ownership' }" :aria-selected="currentTab === 'ownership'" @click="currentTab = 'ownership'">
+                <span class="material-symbols-outlined">pie_chart</span><span>Ownership</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'governance' }" :aria-selected="currentTab === 'governance'" @click="currentTab = 'governance'">
+                <span class="material-symbols-outlined">shield</span><span>Governance</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+            <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'our-presence' }" :aria-selected="currentTab === 'our-presence'" @click="currentTab = 'our-presence'">
+                <span class="material-symbols-outlined">place</span><span>Our Presence</span><span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+        </nav>
+
+        <!-- Detail panel -->
+        <div class="sp-panel">
+
+            <!-- ============ Tab: About Hero ============ -->
+            <div x-show="currentTab === 'about-hero'" role="tabpanel">
+                <form method="POST" enctype="multipart/form-data" class="sp-stack" x-data="{ isDirty: false }" @input="isDirty = true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_hero">
+                    <input type="hidden" name="tab" value="about-hero">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">About Hero (Banner Header)</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Controls the full-width banner at the top of the About Us page.</p>
+                        </div>
+                        <button type="submit" class="sp-primary">
+                            <span class="material-symbols-outlined">save</span><span>Save changes</span>
+                        </button>
+                    </div>
+
+                    <!-- Top Taglines -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="sp-field">
+                            <label class="sp-label">Tagline Left (Green)</label>
+                            <input type="text" name="hero_tagline_left" value="{{ company.hero_tagline_left|default:'Clean Energy' }}" class="sp-input" placeholder="Clean Energy">
+                            <p class="sp-help">Small green text above the heading.</p>
+                        </div>
+                        <div class="sp-field">
+                            <label class="sp-label">Tagline Right (White)</label>
+                            <input type="text" name="hero_tagline_right" value="{{ company.hero_tagline_right|default:'For a Brighter Nepal' }}" class="sp-input" placeholder="For a Brighter Nepal">
+                            <p class="sp-help">Small white text next to tagline left.</p>
+                        </div>
+                    </div>
+
+                    <!-- Subtitle -->
+                    <div class="sp-field">
+                        <label class="sp-label">Subtitle</label>
+                        <textarea name="hero_subtitle" class="sp-textarea is-sm" placeholder="Harnessing Nepal's rivers...">{{ company.hero_subtitle|default:"Harnessing Nepal's rivers for a cleaner, stronger and brighter tomorrow." }}</textarea>
+                        <p class="sp-help">Descriptive sentence displayed below 'About Us'.</p>
+                    </div>
+
+                    <!-- Background Image -->
+                    <div class="sp-field">
+                        <label class="sp-label">Hero Background Image</label>
+                        {% if company.hero_background_image %}
+                            <div style="margin-bottom: 8px;">
+                                <img src="{{ company.hero_background_image.url }}" alt="Hero Background" style="max-height: 140px; border-radius: 8px; border: 1px solid #e5e7eb; object-fit: cover; width: 100%;">
+                            </div>
+                        {% endif %}
+                        <input type="file" name="hero_background_image" accept="image/*" class="sp-input" style="padding-top: 6px;">
+                        <p class="sp-help">Landscape banner image (recommended: 1400x500px or larger).</p>
+                    </div>
+
+                    <!-- Bottom Right Project Info -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                        <div class="sp-field">
+                            <label class="sp-label">Project Name</label>
+                            <input type="text" name="hero_project_name" value="{{ company.hero_project_name|default:'Luja Khola' }}" class="sp-input" placeholder="Luja Khola">
+                        </div>
+                        <div class="sp-field">
+                            <label class="sp-label">Project Label</label>
+                            <input type="text" name="hero_project_label" value="{{ company.hero_project_label|default:'Hydropower Project' }}" class="sp-input" placeholder="Hydropower Project">
+                        </div>
+                        <div class="sp-field">
+                            <label class="sp-label">Location</label>
+                            <input type="text" name="hero_project_location" value="{{ company.hero_project_location|default:'Solukhumbu' }}" class="sp-input" placeholder="Solukhumbu">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Who We Are ============ -->
+            <div x-show="currentTab === 'who-we-are'" role="tabpanel">
+                <form id="sp-who-form" method="POST" enctype="multipart/form-data" class="sp-stack"
+                      x-data="whoWeAre({
+                          p1Length: {{ company.paragraph_one|length|default:0 }},
+                          bannerTag: '{{ company.commitment_label|default:'Our Commitment'|escapejs }}',
+                          lineOne: '{{ company.commitment_line_one|default:'BUILDING'|escapejs }}',
+                          lineTwo: '{{ company.commitment_line_two|default:'A SUSTAINABLE'|escapejs }}',
+                          lineThree: '{{ company.commitment_line_three|default:'TOMORROW'|escapejs }}',
+                          imageUrl: '{% if company.image %}{{ company.image.url|escapejs }}{% endif %}'
+                      })"
+                      @input="isDirty = true"
+                      @reset="afterReset()">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_company">
+                    <input type="hidden" name="tab" value="who-we-are">
+                    <input type="hidden" name="remove_image" :value="removeImage ? '1' : ''">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Who We Are (Company Story)</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit the three story paragraphs on the left and the banner photo on the right.</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="reset" x-show="isDirty" x-cloak class="sp-link">Discard changes</button>
+                            <button type="submit" class="sp-primary">
+                                <span class="material-symbols-outlined">save</span><span>Save changes</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sp-grid">
+                        <div class="sp-col">
+                            <div class="sp-field">
+                                <label for="field-title" class="sp-label">Section title</label>
+                                <input id="field-title" type="text" name="title" value="{{ company.title|default:'Who We Are' }}" class="sp-input">
+                            </div>
+
+                            <div class="sp-field">
+                                <div class="sp-label-row">
+                                    <label for="field-p1" class="sp-label">Paragraph 1</label>
+                                    <span class="sp-help"><span x-text="p1Length"></span> characters</span>
+                                </div>
+                                <textarea id="field-p1" name="paragraph_one" class="sp-textarea" @input="p1Length = $el.value.length; grow($el)">{{ company.paragraph_one }}</textarea>
+                                <p class="sp-help">Also used as the company summary on the homepage.</p>
+                            </div>
+
+                            <div class="sp-field">
+                                <label for="field-p2" class="sp-label">Paragraph 2</label>
+                                <textarea id="field-p2" name="paragraph_two" class="sp-textarea" @input="grow($el)">{{ company.paragraph_two }}</textarea>
+                            </div>
+
+                            <div class="sp-field">
+                                <label for="field-p3" class="sp-label">Paragraph 3</label>
+                                <textarea id="field-p3" name="paragraph_three" class="sp-textarea" @input="grow($el)">{{ company.paragraph_three }}</textarea>
+                            </div>
+                        </div>
+
+                        <aside class="sp-card">
+                            <div>
+                                <h3 class="sp-card-title">Banner photo</h3>
+                                <p class="sp-help" style="margin-top: 2px;">Shown beside the story on the About Us page.</p>
+                            </div>
+
+                            <div class="sp-preview">
+                                <img x-show="previewUrl" x-cloak :src="previewUrl" alt="Banner photo preview">
+                                <div class="sp-empty" x-show="!previewUrl" x-cloak>
+                                    <span class="material-symbols-outlined" style="font-size: 32px;">image</span>
+                                    <span>No photo yet</span>
+                                </div>
+                                <div class="sp-scrim"></div>
+                                <div class="sp-overlay">
+                                    <div class="sp-overlay-tag" x-text="bannerTag"></div>
+                                    <div class="sp-overlay-line" x-text="lineOne"></div>
+                                    <div class="sp-overlay-line is-soft" x-text="lineTwo"></div>
+                                    <div class="sp-overlay-line" x-text="lineThree"></div>
+                                </div>
+                            </div>
+
+                            <div class="sp-field">
+                                <div class="sp-upload">
+                                    <input id="field-image" type="file" name="image" accept="image/jpeg,image/png,image/webp" class="sp-file" x-ref="file" @change="pickFile($event)">
+                                    <label for="field-image" class="sp-btn">
+                                        <span class="material-symbols-outlined" style="font-size: 18px;">upload</span>
+                                        <span x-text="previewUrl ? 'Replace photo' : 'Upload photo'"></span>
+                                    </label>
+                                    <button type="button" class="sp-link-danger" x-show="previewUrl" x-cloak @click="clearImage()">Remove photo</button>
+                                </div>
+                                <p class="sp-help" x-show="fileName" x-cloak>Selected: <span x-text="fileName"></span> (saved when you click Save changes)</p>
+                                <p class="sp-help">Recommended size 1200 × 800 px. JPG, PNG or WebP, up to 5 MB.</p>
+                                <p class="sp-error" role="alert" x-show="fileError" x-cloak x-text="fileError"></p>
+                            </div>
+
+                            <div class="sp-field">
+                                <label for="field-slogan-tag" class="sp-label">Banner tag</label>
+                                <input id="field-slogan-tag" type="text" name="commitment_label" x-model="bannerTag" class="sp-input">
+                            </div>
+
+                            <div class="sp-lines">
+                                <span class="sp-label">Slogan lines</span>
+                                <div class="sp-line">
+                                    <label for="field-slogan-1" class="sp-label">Line 1</label>
+                                    <input id="field-slogan-1" type="text" name="commitment_line_one" x-model="lineOne" class="sp-input">
+                                </div>
+                                <div class="sp-line">
+                                    <label for="field-slogan-2" class="sp-label">Line 2</label>
+                                    <input id="field-slogan-2" type="text" name="commitment_line_two" x-model="lineTwo" class="sp-input">
+                                </div>
+                                <div class="sp-line">
+                                    <label for="field-slogan-3" class="sp-label">Line 3</label>
+                                    <input id="field-slogan-3" type="text" name="commitment_line_three" x-model="lineThree" class="sp-input">
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Founding Principles ============ -->
+            <div x-show="currentTab === 'founding-principles'" role="tabpanel">
+                <form method="POST" class="sp-stack" x-data="listForm()" @input="isDirty = true" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_principles_all">
+                    <input type="hidden" name="tab" value="founding-principles">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Founding Principles ({{ principles|length }})</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit, add or remove principles, then save them all with one click.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-cards-2">
+                        {% for item in principles %}
+                            <div class="sp-item" x-data="{ removed: false }" :class="{ 'is-removed': removed }">
+                                <input type="hidden" name="row_id" value="{{ item.id }}">
+                                <input type="hidden" name="row_delete" :value="removed ? '1' : '0'">
+
+                                <button type="button" class="sp-x-btn"
+                                    @click="removed = !removed; isDirty = true"
+                                    :title="removed ? 'Undo remove' : 'Remove this principle'"
+                                    :style="removed ? 'color:#9333ea;' : ''">
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                </button>
+
+                                <div class="sp-two">
+                                    <div class="sp-field">
+                                        <label for="pr-title-{{ item.id }}" class="sp-label">Title</label>
+                                        <input id="pr-title-{{ item.id }}" type="text" name="title" value="{{ item.title }}" required class="sp-input">
+                                    </div>
+                                    <div class="sp-field">
+                                        <label for="pr-order-{{ item.id }}" class="sp-label">Order</label>
+                                        <input id="pr-order-{{ item.id }}" type="number" name="order" value="{{ item.order }}" class="sp-input">
+                                    </div>
+                                </div>
+                                <div class="sp-field">
+                                    <label for="pr-desc-{{ item.id }}" class="sp-label">Description</label>
+                                    <textarea id="pr-desc-{{ item.id }}" name="description" class="sp-textarea is-sm" @input="grow($el)">{{ item.description }}</textarea>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="sp-empty-note" x-show="newRows.length === 0">No principles yet. Use "Add principle" below.</p>
+                        {% endfor %}
+
+                        <template x-for="n in newRows" :key="n">
+                            <div class="sp-item">
+                                <input type="hidden" name="row_id" value="">
+                                <input type="hidden" name="row_delete" value="0">
+
+                                <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
+                                    <span class="material-symbols-outlined">close</span>
+                                </button>
+
+                                <div class="sp-two">
+                                    <div class="sp-field">
+                                        <label :for="'pr-new-title-' + n" class="sp-label">Title</label>
+                                        <input :id="'pr-new-title-' + n" type="text" name="title" class="sp-input">
+                                    </div>
+                                    <div class="sp-field">
+                                        <label :for="'pr-new-order-' + n" class="sp-label">Order</label>
+                                        <input :id="'pr-new-order-' + n" type="number" name="order" placeholder="0" class="sp-input">
+                                    </div>
+                                </div>
+                                <div class="sp-field">
+                                    <label :for="'pr-new-desc-' + n" class="sp-label">Description</label>
+                                    <textarea :id="'pr-new-desc-' + n" name="description" class="sp-textarea is-sm" @input="grow($el)">{{ item.description }}</textarea>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div><button type="button" class="sp-add-btn" @click="addRow()"><span class="material-symbols-outlined">add</span><span>Add principle</span></button></div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Vision & Mission ============ -->
+            <div x-show="currentTab === 'vision-mission'" role="tabpanel">
+                <form method="POST" class="sp-stack" x-data="{ isDirty: false }" @input="isDirty = true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_vision_mission">
+                    <input type="hidden" name="tab" value="vision-mission">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Vision &amp; Mission</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit the vision and mission statements shown on the website.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-cards-2">
+                        <div class="sp-item is-accent-purple">
+                            <div class="sp-field">
+                                <label for="vm-vision-title" class="sp-label">Vision heading</label>
+                                <input id="vm-vision-title" type="text" name="vision_title" value="{{ company.vision_title|default:'Our Vision' }}" class="sp-input">
+                            </div>
+                            <div class="sp-field">
+                                <label for="vm-vision-text" class="sp-label">Vision statement</label>
+                                <textarea id="vm-vision-text" name="vision_text" class="sp-textarea" @input="grow($el)">{{ company.vision_text }}</textarea>
+                            </div>
+                        </div>
+                        <div class="sp-item is-accent-green">
+                            <div class="sp-field">
+                                <label for="vm-mission-title" class="sp-label">Mission heading</label>
+                                <input id="vm-mission-title" type="text" name="mission_title" value="{{ company.mission_title|default:'Our Mission' }}" class="sp-input">
+                            </div>
+                            <div class="sp-field">
+                                <label for="vm-mission-text" class="sp-label">Mission statement</label>
+                                <textarea id="vm-mission-text" name="mission_text" class="sp-textarea" @input="grow($el)">{{ company.mission_text }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Our History ============ -->
+            <div x-show="currentTab === 'our-history'" role="tabpanel">
+                <form method="POST" class="sp-stack" x-data="listForm()" @input="isDirty = true" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_milestones_all">
+                    <input type="hidden" name="tab" value="our-history">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Company Milestones ({{ milestones|length }})</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit, add or remove milestones, then save them all with one click.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-rows">
+                        <div class="sp-row is-head">
+                            <span class="sp-label">Year</span>
+                            <span class="sp-label">Milestone</span>
+                            <span style="width: 36px;"></span>
+                        </div>
+                        {% for m in milestones %}
+                            <div class="sp-row is-card" x-data="{ removed: false }" :class="{ 'is-removed': removed }">
+                                <input type="hidden" name="row_id" value="{{ m.id }}">
+                                <input type="hidden" name="row_delete" :value="removed ? '1' : '0'">
+                                <input type="text" name="year" value="{{ m.year }}" required aria-label="Year" class="sp-input" style="font-weight: 700;">
+                                <input type="text" name="title" value="{{ m.title }}" required aria-label="Milestone" class="sp-input">
+                                <button type="button" class="sp-row-x"
+                                    @click="removed = !removed; isDirty = true"
+                                    :title="removed ? 'Undo remove' : 'Remove this milestone'"
+                                    :style="removed ? 'color:#9333ea;' : ''">
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                </button>
+                            </div>
+                        {% empty %}
+                            <p class="sp-empty-note" x-show="newRows.length === 0">No milestones yet. Use "Add milestone" below.</p>
+                        {% endfor %}
+
+                        <template x-for="n in newRows" :key="n">
+                            <div class="sp-row is-card">
+                                <input type="hidden" name="row_id" value="">
+                                <input type="hidden" name="row_delete" value="0">
+                                <input type="text" name="year" placeholder="2024" aria-label="Year" class="sp-input" style="font-weight: 700;">
+                                <input type="text" name="title" placeholder="What happened?" aria-label="Milestone" class="sp-input">
+                                <button type="button" class="sp-row-x" title="Remove" @click="dropNew(n)">
+                                    <span class="material-symbols-outlined">close</span>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                    <div><button type="button" class="sp-add-btn" @click="addRow()"><span class="material-symbols-outlined">add</span><span>Add milestone</span></button></div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Board of Directors ============ -->
+            <div x-show="currentTab === 'board-of-directors'" role="tabpanel">
+                <form method="POST" enctype="multipart/form-data" class="sp-stack" x-data="listForm()" @input="isDirty = true" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_directors_all">
+                    <input type="hidden" name="tab" value="board-of-directors">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Board of Directors ({{ directors|length }})</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit details, upload photos, add or remove directors, then save all with one click.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-cards-3">
+                        {% for d in directors %}
+                            <div class="sp-item" x-data="{ removed: false, preview: '{% if d.photo %}{{ d.photo.url|escapejs }}{% endif %}' }" :class="{ 'is-removed': removed }">
+                                <input type="hidden" name="row_id" value="{{ d.id }}">
+                                <input type="hidden" name="row_delete" :value="removed ? '1' : '0'">
+
+                                <!-- ✕ corner button -->
+                                <button type="button" class="sp-x-btn"
+                                    @click="removed = !removed; isDirty = true"
+                                    :title="removed ? 'Undo remove' : 'Remove this director'"
+                                    :style="removed ? 'color:#9333ea;' : ''">
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                </button>
+
+                                <!-- Photo upload with circular avatar preview -->
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+                                    <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #e5e7eb; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #cbd5e1;">
+                                        <img x-show="preview" :src="preview" alt="{{ d.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <span x-show="!preview" class="material-symbols-outlined" style="font-size: 28px; color: #9ca3af;">person</span>
+                                    </div>
+                                    <div class="sp-field" style="flex: 1;">
+                                        <label for="dir-photo-{{ d.id }}" class="sp-btn" style="height: 32px; font-size: 12px; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; width: fit-content;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">photo_camera</span>
+                                            <span x-text="preview ? 'Change photo' : 'Upload photo'"></span>
+                                        </label>
+                                        <input id="dir-photo-{{ d.id }}" type="file" name="photo_{{ d.id }}" accept="image/jpeg,image/png,image/webp" class="sp-file" @change="preview = URL.createObjectURL($event.target.files[0]); isDirty = true">
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label for="dir-name-{{ d.id }}" class="sp-label">Name</label>
+                                    <input id="dir-name-{{ d.id }}" type="text" name="name" value="{{ d.name }}" required class="sp-input" style="font-weight: 600;">
+                                </div>
+                                <div class="sp-field">
+                                    <label for="dir-role-{{ d.id }}" class="sp-label">Role</label>
+                                    <input id="dir-role-{{ d.id }}" type="text" name="role" value="{{ d.role }}" class="sp-input">
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="sp-empty-note" x-show="newRows.length === 0">No directors yet. Use "Add director" below.</p>
+                        {% endfor %}
+
+                        <template x-for="n in newRows" :key="n">
+                            <div class="sp-item" x-data="{ preview: '' }">
+                                <input type="hidden" name="row_id" value="">
+                                <input type="hidden" name="row_delete" value="0">
+                                <input type="hidden" name="new_key" :value="n">
+
+                                <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
+                                    <span class="material-symbols-outlined">close</span>
+                                </button>
+
+                                <!-- Photo upload for new director -->
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+                                    <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #e5e7eb; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #cbd5e1;">
+                                        <img x-show="preview" :src="preview" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <span x-show="!preview" class="material-symbols-outlined" style="font-size: 28px; color: #9ca3af;">person</span>
+                                    </div>
+                                    <div class="sp-field" style="flex: 1;">
+                                        <label :for="'dir-new-photo-' + n" class="sp-btn" style="height: 32px; font-size: 12px; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; width: fit-content;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">photo_camera</span>
+                                            <span x-text="preview ? 'Change photo' : 'Upload photo'"></span>
+                                        </label>
+                                        <input :id="'dir-new-photo-' + n" type="file" :name="'photo_new_' + n" accept="image/jpeg,image/png,image/webp" class="sp-file" @change="preview = URL.createObjectURL($event.target.files[0]); isDirty = true">
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label :for="'dir-new-name-' + n" class="sp-label">Name</label>
+                                    <input :id="'dir-new-name-' + n" type="text" name="name" class="sp-input">
+                                </div>
+                                <div class="sp-field">
+                                    <label :for="'dir-new-role-' + n" class="sp-label">Role</label>
+                                    <input :id="'dir-new-role-' + n" type="text" name="role" placeholder="Director" class="sp-input">
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div><button type="button" class="sp-add-btn" @click="addRow()"><span class="material-symbols-outlined">add</span><span>Add director</span></button></div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Leadership ============ -->
+            <div x-show="currentTab === 'leadership'" role="tabpanel">
+                <form method="POST" class="sp-stack" x-data="listForm()" @input="isDirty = true" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_leadership_all">
+                    <input type="hidden" name="tab" value="leadership">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Leadership &amp; Management</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit, add or remove teams, then save them all with one click.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-cards-2">
+                        {% for lead in leadership %}
+                            <div class="sp-item" x-data="{ removed: false }" :class="{ 'is-removed': removed }">
+                                <input type="hidden" name="row_id" value="{{ lead.id }}">
+                                <input type="hidden" name="row_delete" :value="removed ? '1' : '0'">
+
+                                <button type="button" class="sp-x-btn"
+                                    @click="removed = !removed; isDirty = true"
+                                    :title="removed ? 'Undo remove' : 'Remove this team'"
+                                    :style="removed ? 'color:#9333ea;' : ''">
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                </button>
+
+                                <div class="sp-field">
+                                    <label for="ld-title-{{ lead.id }}" class="sp-label">Team title</label>
+                                    <input id="ld-title-{{ lead.id }}" type="text" name="title" value="{{ lead.title }}" required class="sp-input" style="font-weight: 600;">
+                                </div>
+                                <div class="sp-field">
+                                    <label for="ld-desc-{{ lead.id }}" class="sp-label">Description</label>
+                                    <textarea id="ld-desc-{{ lead.id }}" name="description" class="sp-textarea is-sm" @input="grow($el)">{{ lead.description }}</textarea>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="sp-empty-note" x-show="newRows.length === 0">No teams yet. Use "Add team" below.</p>
+                        {% endfor %}
+
+                        <template x-for="n in newRows" :key="n">
+                            <div class="sp-item">
+                                <input type="hidden" name="row_id" value="">
+                                <input type="hidden" name="row_delete" value="0">
+
+                                <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
+                                    <span class="material-symbols-outlined">close</span>
+                                </button>
+
+                                <div class="sp-field">
+                                    <label :for="'ld-new-title-' + n" class="sp-label">Team title</label>
+                                    <input :id="'ld-new-title-' + n" type="text" name="title" placeholder="Technical team" class="sp-input">
+                                </div>
+                                <div class="sp-field">
+                                    <label :for="'ld-new-desc-' + n" class="sp-label">Description</label>
+                                    <textarea :id="'ld-new-desc-' + n" name="description" class="sp-textarea is-sm" @input="grow($el)"></textarea>
+                                    <p class="sp-help">Describe what this team is responsible for.</p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div><button type="button" class="sp-add-btn" @click="addRow()"><span class="material-symbols-outlined">add</span><span>Add team</span></button></div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Ownership ============ -->
+            <div x-show="currentTab === 'ownership'" role="tabpanel">
+                <form method="POST" class="sp-stack"
+                      x-data="ownership({{ company.ownership_promoter_percent|default_if_none:80|unlocalize }}, {{ company.ownership_public_percent|default_if_none:20|unlocalize }})"
+                      @input="isDirty = true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_ownership">
+                    <input type="hidden" name="tab" value="ownership">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Ownership Structure</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Set each group's share and describe the ownership.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-cards-2">
+                        <div class="sp-item">
+                            <label for="own-promoter" class="sp-label">Promoter group</label>
+                            <div class="sp-percent">
+                                <input id="own-promoter" type="number" name="ownership_promoter_percent" min="0" max="100" step="any" x-model="p" class="sp-input">
+                                <span>%</span>
+                            </div>
+                        </div>
+                        <div class="sp-item">
+                            <label for="own-public" class="sp-label">General public and locals</label>
+                            <div class="sp-percent">
+                                <input id="own-public" type="number" name="ownership_public_percent" min="0" max="100" step="any" x-model="g" class="sp-input">
+                                <span>%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sp-field" style="gap: 10px;">
+                        <div class="sp-bar" aria-hidden="true">
+                            <span class="sp-bar-a" :style="'width:' + w(p) + '%'"></span>
+                            <span class="sp-bar-b" :style="'width:' + w(g) + '%'"></span>
+                        </div>
+                        <p class="sp-total" :class="total === 100 ? 'is-ok' : 'is-bad'" role="status">
+                            <span x-show="total === 100">Shares add up to 100%.</span>
+                            <span x-show="total !== 100" x-cloak>Shares add up to <span x-text="total"></span>%. They should total 100%.</span>
+                        </p>
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="own-desc" class="sp-label">Description</label>
+                        <textarea id="own-desc" name="ownership_description" class="sp-textarea" @input="grow($el)">{{ company.ownership_description }}</textarea>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ============ Tab: Governance ============ -->
+            <div x-show="currentTab === 'governance'" role="tabpanel">
+                <form method="POST" class="sp-stack" x-data="listForm()" @input="isDirty = true" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_governance_all">
+                    <input type="hidden" name="tab" value="governance">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Corporate Governance</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit, add or remove compliance pillars, then save them all with one click.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-cards-3">
+                        {% for gov in governance %}
+                            <div class="sp-item" x-data="{ removed: false }" :class="{ 'is-removed': removed }">
+                                <input type="hidden" name="row_id" value="{{ gov.id }}">
+                                <input type="hidden" name="row_delete" :value="removed ? '1' : '0'">
+
+                                <button type="button" class="sp-x-btn"
+                                    @click="removed = !removed; isDirty = true"
+                                    :title="removed ? 'Undo remove' : 'Remove this pillar'"
+                                    :style="removed ? 'color:#9333ea;' : ''">
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                </button>
+
+                                <div class="sp-field">
+                                    <label for="gv-title-{{ gov.id }}" class="sp-label">Pillar title</label>
+                                    <input id="gv-title-{{ gov.id }}" type="text" name="title" value="{{ gov.title }}" required class="sp-input" style="font-weight: 600;">
+                                </div>
+                                <div class="sp-field">
+                                    <label for="gv-desc-{{ gov.id }}" class="sp-label">Description</label>
+                                    <textarea id="gv-desc-{{ gov.id }}" name="description" class="sp-textarea is-sm" @input="grow($el)">{{ gov.description }}</textarea>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="sp-empty-note" x-show="newRows.length === 0">No governance pillars yet. Use "Add pillar" below.</p>
+                        {% endfor %}
+
+                        <template x-for="n in newRows" :key="n">
+                            <div class="sp-item">
+                                <input type="hidden" name="row_id" value="">
+                                <input type="hidden" name="row_delete" value="0">
+
+                                <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
+                                    <span class="material-symbols-outlined">close</span>
+                                </button>
+
+                                <div class="sp-field">
+                                    <label :for="'gv-new-title-' + n" class="sp-label">Pillar title</label>
+                                    <input :id="'gv-new-title-' + n" type="text" name="title" class="sp-input">
+                                </div>
+                                <div class="sp-field">
+                                    <label :for="'gv-new-desc-' + n" class="sp-label">Description</label>
+                                    <textarea :id="'gv-new-desc-' + n" name="description" class="sp-textarea is-sm" @input="grow($el)"></textarea>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div><button type="button" class="sp-add-btn" @click="addRow()"><span class="material-symbols-outlined">add</span><span>Add pillar</span></button></div>
+                </form>
+            </div>
+
+            <div x-show="currentTab === 'our-presence'" role="tabpanel">
+                <form method="POST" class="sp-stack" x-data="{ isDirty: false }" @input="isDirty = true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_presence">
+                    <input type="hidden" name="tab" value="our-presence">
+
+                    <div class="sp-head">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h2 class="sp-title">Our Presence &amp; Locations</h2>
+                                <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
+                            </div>
+                            <p class="sp-sub">Edit the head office and project site details shown on the website.</p>
+                        </div>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="pres-office" class="sp-label">Registered office</label>
+                        <textarea id="pres-office" name="registered_office" class="sp-textarea is-sm" @input="grow($el)">{{ site_settings.registered_office }}</textarea>
+                        <p class="sp-help">Full address of the head office.</p>
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="pres-site" class="sp-label">Project site</label>
+                        <textarea id="pres-site" name="project_site" class="sp-textarea is-sm" @input="grow($el)">{{ site_settings.project_site }}</textarea>
+                        <p class="sp-help">Location of the main project site.</p>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

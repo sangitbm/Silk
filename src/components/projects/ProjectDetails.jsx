@@ -107,9 +107,29 @@ const Tower = ({ x, top, base }) => {
 };
 
 // --- Project Overview Diagram ---
-const ProjectOverview = () => {
+const ProjectOverview = ({ flowSteps = [] }) => {
+  const defaultSteps = [
+    { title: "1. Intake", lines: ["Water is diverted", "from Luja Khola"] },
+    { title: "2. Headrace & Penstock", lines: ["Water is carried through", "underground/tunnelled penstock to the powerhouse"] },
+    { title: "3. Powerhouse", lines: ["Water drives turbines", "to generate electricity"] },
+    { title: "4. Transmission Line", lines: ["Electricity is transmitted", "via 132kV line (35 km)"] },
+    { title: "5. National Grid", lines: ["Clean energy", "for a stronger Nepal"] }
+  ];
+
+  const getStep = (idx) => {
+    const step = flowSteps[idx] || defaultSteps[idx];
+    const lines = step.lines || [step.line_one, step.line_two].filter(Boolean);
+    return { title: step.title, lines };
+  };
+
+  const s1 = getStep(0);
+  const s2 = getStep(1);
+  const s3 = getStep(2);
+  const s4 = getStep(3);
+  const s5 = getStep(4);
+
   return (
-    <section className="w-full bg-white mt-4">
+    <section id="schematic-overview" className="w-full bg-white mt-4 scroll-mt-24">
       <h2 className="text-2xl font-serif text-brand-maroon mb-6">
         Project Overview
       </h2>
@@ -425,51 +445,36 @@ const ProjectOverview = () => {
           <Label
             x={18}
             y={86}
-            title="1. Intake"
-            lines={[
-              "Water is diverted",
-              "from Luja Khola",
-            ]}
+            title={s1.title}
+            lines={s1.lines}
           />
 
           <Label
             x={196}
             y={29}
-            title="2. Headrace & Penstock"
-            lines={[
-              "Water is carried through",
-              "underground/tunnelled penstock to the powerhouse",
-            ]}
+            title={s2.title}
+            lines={s2.lines}
           />
 
           <Label
             x={367}
             y={60}
-            title="3. Powerhouse"
-            lines={[
-              "Water drives turbines",
-              "to generate electricity",
-            ]}
+            title={s3.title}
+            lines={s3.lines}
           />
 
           <Label
             x={505}
             y={58}
-            title="4. Transmission Line"
-            lines={[
-              "Electricity is transmitted",
-              "via 132kV line (35 km)",
-            ]}
+            title={s4.title}
+            lines={s4.lines}
           />
 
           <Label
             x={665}
             y={58}
-            title="5. National Grid"
-            lines={[
-              "Clean energy",
-              "for a stronger Nepal",
-            ]}
+            title={s5.title}
+            lines={s5.lines}
           />
         </svg>
       </div>
@@ -478,16 +483,18 @@ const ProjectOverview = () => {
 };
 
 // --- Main Project Details Component ---
-const ProjectDetails = () => {
+const ProjectDetails = ({ slug }) => {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProject = async () => {
+      setLoading(true);
       try {
+        const targetSlug = slug || 'luja-khola-hydropower-project';
         const response = await fetch(
-          'http://127.0.0.1:8000/api/projects/luja-khola-hydropower-project/'
+          `http://127.0.0.1:8000/api/projects/${targetSlug}/`
         );
 
         if (!response.ok) {
@@ -496,6 +503,7 @@ const ProjectDetails = () => {
 
         const data = await response.json();
         setProject(data);
+        setError('');
       } catch (err) {
         console.error('Project API error:', err);
         setError('Unable to load project information.');
@@ -505,7 +513,7 @@ const ProjectDetails = () => {
     };
 
     fetchProject();
-  }, []);
+  }, [slug]);
 
   if (loading) {
     return (
@@ -575,7 +583,7 @@ const ProjectDetails = () => {
       </div>
 
       {/* Project Specifications */}
-      <div>
+      <div id="specifications" className="scroll-mt-24">
         <h2 className="text-2xl font-serif text-brand-maroon mb-4">
           Project Specifications
         </h2>
@@ -626,7 +634,7 @@ const ProjectDetails = () => {
       </div>
 
       {/* Keep existing SVG overview */}
-      <ProjectOverview />
+      <ProjectOverview flowSteps={project.flow_steps || []} />
 
       {/* Project Gallery */}
       <div>

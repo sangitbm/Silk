@@ -1,0 +1,1221 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+
+<style>
+    [x-cloak] { display: none !important; }
+
+    /* ---------- Page Container & Navigation ---------- */
+    .sp-page {
+        max-width: 1200px;
+        padding: 0 32px 32px 16px;
+        box-sizing: border-box;
+    }
+    .sp-page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-page-head { border-color: #374151; }
+    
+    .sp-page-title {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        color: #111827;
+        letter-spacing: -0.02em;
+    }
+    .dark .sp-page-title { color: #fff; }
+
+    .sp-layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+    }
+    @media (max-width: 900px) {
+        .sp-layout { flex-direction: column; }
+        .sp-nav { width: 100% !important; }
+    }
+
+    .sp-nav {
+        width: 260px;
+        flex-shrink: 0;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-sizing: border-box;
+    }
+    .dark .sp-nav { background: #111827; border-color: #374151; }
+    
+    .sp-nav-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        padding: 8px 12px 6px;
+        margin: 0;
+    }
+    .dark .sp-nav-title { color: #9ca3af; }
+
+    .sp-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .sp-nav-item:hover { background: #f3f4f6; }
+    .sp-nav-item:focus-visible { outline: 2px solid #7e22ce; outline-offset: 1px; }
+    .sp-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-nav-item { color: #9ca3af; }
+    .dark .sp-nav-item:hover { background: #1f2937; }
+    .dark .sp-nav-item.is-active { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+    .sp-nav-item .material-symbols-outlined { font-size: 20px; }
+    .sp-nav-chevron { margin-left: auto; opacity: .5; font-size: 18px !important; }
+
+    .sp-panel {
+        flex: 1;
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    /* ---------- Tab Header & Actions ---------- */
+    .sp-stack { display: flex; flex-direction: column; gap: 24px; }
+    .sp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-head { border-color: #374151; }
+    .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-title { color: #fff; }
+    .sp-sub { font-size: 13px; color: #6b7280; margin: 2px 0 0; }
+    .dark .sp-sub { color: #9ca3af; }
+
+    /* ---------- Form Inputs & Controls ---------- */
+    .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sp-label { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: #1f2937; }
+    .dark .sp-label { color: #e5e7eb; }
+    .sp-help { font-size: 12px; line-height: 1.4; color: #6b7280; margin: 0; }
+    .dark .sp-help { color: #9ca3af; }
+
+    .sp-input, .sp-textarea, .sp-select {
+        width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.6;
+        color: #111827; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+        padding: 10px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-select { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-textarea { display: block; min-height: 100px; resize: vertical; }
+    .dark .sp-input, .dark .sp-textarea, .dark .sp-select {
+        background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .sp-input:focus, .sp-textarea:focus, .sp-select:focus {
+        border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+
+    /* ---------- Buttons ---------- */
+    .sp-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
+        transition: background .15s, transform .15s;
+    }
+    .sp-primary:hover { background: #6b21a8; transform: translateY(-1px); }
+    .sp-primary:active { transform: translateY(0); }
+    .sp-primary:focus-visible { outline: 2px solid #7e22ce; outline-offset: 2px; }
+
+    .sp-add-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7e22ce;
+        background: transparent;
+        border: 1px dashed #d8b4fe;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .sp-add-btn:hover { background: #faf5ff; border-color: #7e22ce; }
+    .dark .sp-add-btn { color: #d8b4fe; border-color: #7e22ce; }
+    .dark .sp-add-btn:hover { background: rgba(126, 34, 206, 0.15); }
+    .sp-add-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Delete / X Button ---------- */
+    .sp-item { position: relative; }
+    .sp-x-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color .15s, background .15s;
+        line-height: 1;
+        padding: 0;
+        z-index: 2;
+    }
+    .sp-x-btn:hover { color: #dc2626; background: #fee2e2; }
+    .dark .sp-x-btn:hover { color: #f87171; background: rgba(220, 38, 38, .2); }
+    .sp-x-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Cards & Layout ---------- */
+    .sp-cards-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 16px;
+    }
+    .sp-item {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #f9fafb;
+        min-width: 0;
+        transition: border-color .15s;
+    }
+    .dark .sp-item { background: rgba(31, 41, 55, .5); border-color: #374151; }
+    .sp-item.is-accent-maroon { border-left: 4px solid #79102C; }
+    .sp-item.is-accent-purple { border-left: 4px solid #7e22ce; }
+    .sp-item.is-removed { opacity: .5; background: #fef2f2; }
+    .dark .sp-item.is-removed { background: rgba(220, 38, 38, 0.1); }
+    .sp-item.is-removed .sp-input, .sp-item.is-removed .sp-textarea { text-decoration: line-through; }
+
+    .sp-grid-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 28px;
+        align-items: start;
+    }
+    @media (max-width: 1024px) {
+        .sp-grid-split { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Live Preview Card */
+    .sp-preview-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 20px;
+    }
+    .dark .sp-preview-card {
+        background: #111827;
+        border-color: #374151;
+    }
+
+    .sp-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    /* Specifications Table Simulator */
+    .sp-spec-row {
+        display: grid;
+        grid-template-columns: 140px minmax(0, 1fr) 110px 40px;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 12px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+    }
+    .dark .sp-spec-row {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    .sp-spec-row.is-removed {
+        opacity: 0.5;
+        background: #fef2f2;
+    }
+    .dark .sp-spec-row.is-removed {
+        background: rgba(220, 38, 38, 0.15);
+    }
+</style>
+
+<div class="sp-page"
+     x-data="projectsPage('{{ active_tab }}')"
+     @keydown.window.prevent.ctrl.s="submitActiveForm()"
+     @keydown.window.prevent.cmd.s="submitActiveForm()">
+
+    <!-- Page Header with Project Selector -->
+    <header class="sp-page-head">
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <div>
+                <h1 class="sp-page-title">Projects Portfolio &amp; Technical Specs</h1>
+            </div>
+            
+            {% if all_projects.count > 1 %}
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="project_select" style="font-size: 13px; font-weight: 600; color: #6b7280;">Project:</label>
+                <select id="project_select"
+                        class="sp-select"
+                        style="height: 36px; padding: 0 10px; font-size: 13px; width: auto;"
+                        onchange="window.location.href='/dashboard/projects/?project_id=' + this.value + '&tab={{ active_tab }}'">
+                    {% for p in all_projects %}
+                    <option value="{{ p.id }}" {% if p.id == project.id %}selected{% endif %}>
+                        {{ p.name }} ({{ p.capacity|default:"Hydro" }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" @click="submitActiveForm()" class="sp-primary">
+                <span class="material-symbols-outlined">save</span>
+                <span>Save Changes</span>
+                <span style="font-size: 11px; opacity: 0.8; font-weight: normal;">(Ctrl+S)</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="sp-layout">
+
+        <!-- Navigation Tabs -->
+        <nav class="sp-nav" aria-label="Project sections">
+            <h2 class="sp-nav-title">Project Sections</h2>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'hero' }"
+                    @click="currentTab = 'hero'; growAll()">
+                <span class="material-symbols-outlined">web_stories</span>
+                <span>Hero Banner</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'details' }"
+                    @click="currentTab = 'details'; growAll()">
+                <span class="material-symbols-outlined">info</span>
+                <span>Core Details</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'specs' }"
+                    @click="currentTab = 'specs'; growAll()">
+                <span class="material-symbols-outlined">tune</span>
+                <span>Specifications &amp; Flow</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button"
+                    class="sp-nav-item"
+                    :class="{ 'is-active': currentTab === 'gallery' }"
+                    @click="currentTab = 'gallery'; growAll()">
+                <span class="material-symbols-outlined">photo_library</span>
+                <span>Visual Gallery</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+        </nav>
+
+        <!-- Main Panel -->
+        <main class="sp-panel">
+
+            <!-- ============================================================== -->
+            <!-- TAB 0: PROJECTS HERO BANNER                                    -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'hero'"
+                     x-cloak
+                     x-data="heroEngine({
+                         title: '{{ hero.title|escapejs }}',
+                         subtitle: '{{ hero.subtitle|escapejs }}',
+                         tagline: '{{ hero.tagline|escapejs }}',
+                         imageUrl: '{{ hero.background_image_url|default:""|escapejs }}',
+                         uploadedUrl: '{% if hero.background_image %}{{ hero.background_image.url|escapejs }}{% endif %}'
+                     })">
+                
+                <form id="form-hero" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_hero">
+                    <input type="hidden" name="tab" value="hero">
+                    <input type="hidden" name="project_id" value="{{ project.id }}">
+                    <input type="hidden" name="remove_image" :value="removeImage ? '1' : '0'">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Projects Page Hero Banner</h2>
+                                <p class="sp-sub">Controls the top header banner, background photograph, and headings for the public /projects page.</p>
+                            </div>
+                        </div>
+
+                        <div class="sp-grid-split">
+                            <div style="display: flex; flex-direction: column; gap: 20px;">
+                                <div class="sp-field">
+                                    <label class="sp-label" for="hero_title">Banner Main Heading</label>
+                                    <input id="hero_title"
+                                           type="text"
+                                           name="title"
+                                           x-model="title"
+                                           class="sp-input"
+                                           placeholder="e.g. Our Projects"
+                                           required>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label" for="hero_sub">Banner Subtitle</label>
+                                    <textarea id="hero_sub"
+                                              name="subtitle"
+                                              x-model="subtitle"
+                                              class="sp-textarea"
+                                              rows="3"
+                                              placeholder="Developing sustainable hydropower for a stronger Nepal..."></textarea>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label" for="hero_tag">Right Side Tagline</label>
+                                    <input id="hero_tag"
+                                           type="text"
+                                           name="tagline"
+                                           x-model="tagline"
+                                           class="sp-input"
+                                           placeholder="e.g. Clean Energy Brighter Nepal">
+                                </div>
+
+                                <!-- Background Photo -->
+                                <div style="padding: 18px; border: 1px solid #e5e7eb; border-radius: 10px; background: #ffffff;" class="dark:bg-slate-800 dark:border-slate-700">
+                                    <div style="font-weight: 600; font-size: 14px; color: #111827; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;" class="dark:text-white">
+                                        <span>Hero Background Photograph</span>
+                                        <span style="font-size: 11px; color: #6b7280;">Upload takes priority</span>
+                                    </div>
+
+                                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                                        <div>
+                                            <input type="file"
+                                                   name="background_image"
+                                                   x-ref="heroFileInput"
+                                                   accept="image/*"
+                                                   style="display: none;"
+                                                   @change="handleFileChange($event)">
+                                            
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <button type="button" @click="$refs.heroFileInput.click()" class="sp-add-btn">
+                                                    <span class="material-symbols-outlined">upload_file</span>
+                                                    <span>Choose Photo</span>
+                                                </button>
+                                                <button type="button"
+                                                        x-show="previewUrl"
+                                                        x-cloak
+                                                        @click="clearImage()"
+                                                        style="font-size: 12px; color: #dc2626; background: none; border: none; cursor: pointer; padding: 4px;">
+                                                    Reset photo
+                                                </button>
+                                            </div>
+                                            <span x-show="fileName" x-cloak style="display: block; font-size: 12px; color: #059669; margin-top: 4px;" x-text="'Selected: ' + fileName"></span>
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label" for="hero_img_url">OR External Image URL</label>
+                                            <input id="hero_img_url"
+                                                   type="url"
+                                                   name="background_image_url"
+                                                   x-model="imageUrl"
+                                                   @input="if (!fileName) previewUrl = imageUrl"
+                                                   class="sp-input"
+                                                   placeholder="https://images.unsplash.com/...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Hero Preview -->
+                            <div>
+                                <div class="sp-preview-card" style="padding: 0; overflow: hidden; background: #0A1929;">
+                                    <div style="position: relative; height: 260px; padding: 24px; color: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                                        <!-- Background Image with Gradient -->
+                                        <div style="position: absolute; inset: 0; z-index: 0;">
+                                            <template x-if="previewUrl">
+                                                <img :src="previewUrl" alt="Hero Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </template>
+                                            <div style="position: absolute; inset: 0; background: linear-gradient(to right, #0A1929 0%, rgba(10,25,41,0.8) 60%, transparent 100%);"></div>
+                                        </div>
+
+                                        <!-- Content -->
+                                        <div style="position: relative; z-index: 1;">
+                                            <div style="font-size: 11px; color: #cbd5e1; margin-bottom: 12px;">Home / Projects</div>
+                                            <h2 style="font-size: 28px; font-weight: 700; color: #ffffff; margin: 0 0 10px 0; line-height: 1.2;" x-text="title || 'Our Projects'"></h2>
+                                            <p style="font-size: 12px; color: #e2e8f0; line-height: 1.5; margin: 0; max-width: 280px;" x-text="subtitle || 'Developing sustainable hydropower...'"></p>
+                                        </div>
+
+                                        <div style="position: relative; z-index: 1; align-self: flex-end; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #ffffff; opacity: 0.8;" x-text="tagline"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- TAB 1: CORE PROJECT DETAILS                                    -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'details'"
+                     x-cloak
+                     x-data="detailsEngine({
+                         name: '{{ project.name|escapejs }}',
+                         slug: '{{ project.slug|escapejs }}',
+                         status: '{{ project.status|escapejs }}',
+                         capacity: '{{ project.capacity|default:""|escapejs }}',
+                         location: '{{ project.location|default:""|escapejs }}',
+                         description: '{{ project.description|default:""|escapejs }}',
+                         caption: '{{ project.image_caption|default:""|escapejs }}',
+                         imageUrl: '{{ project.featured_image_url|default:""|escapejs }}',
+                         uploadedUrl: '{% if project.featured_image %}{{ project.featured_image.url|escapejs }}{% endif %}'
+                     })">
+                
+                <form id="form-details" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_details">
+                    <input type="hidden" name="tab" value="details">
+                    <input type="hidden" name="project_id" value="{{ project.id }}">
+                    <input type="hidden" name="remove_image" :value="removeImage ? '1' : '0'">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">{{ project.name }}</h2>
+                                <p class="sp-sub">General identity, installed generation capacity, location coordinates, and cover media.</p>
+                            </div>
+                        </div>
+
+                        <div class="sp-grid-split">
+                            <!-- Left: Form Inputs -->
+                            <div style="display: flex; flex-direction: column; gap: 20px;">
+                                
+                                <div class="sp-field">
+                                    <label class="sp-label" for="proj_name">Project Name</label>
+                                    <input id="proj_name"
+                                           type="text"
+                                           name="name"
+                                           x-model="name"
+                                           class="sp-input"
+                                           placeholder="e.g. Luja Khola Hydropower Project"
+                                           required>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;">
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="proj_capacity">Installed Capacity</label>
+                                        <input id="proj_capacity"
+                                               type="text"
+                                               name="capacity"
+                                               x-model="capacity"
+                                               class="sp-input"
+                                               placeholder="e.g. 24.824 MW"
+                                               required>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="proj_status">Project Status</label>
+                                        <select id="proj_status" name="status" x-model="status" class="sp-select">
+                                            <option value="Planning">Planning</option>
+                                            <option value="Under Construction">Under Construction</option>
+                                            <option value="Operational">Operational</option>
+                                            <option value="Completed">Completed</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 14px;">
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="proj_location">Location / District</label>
+                                        <input id="proj_location"
+                                               type="text"
+                                               name="location"
+                                               x-model="location"
+                                               class="sp-input"
+                                               placeholder="e.g. Solukhumbu District, Nepal">
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label" for="proj_slug">URL Slug</label>
+                                        <input id="proj_slug"
+                                               type="text"
+                                               name="slug"
+                                               x-model="slug"
+                                               class="sp-input"
+                                               placeholder="e.g. luja-khola-hydropower-project">
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label" for="proj_desc">Project Overview &amp; Narrative</label>
+                                    <textarea id="proj_desc"
+                                              name="description"
+                                              x-model="description"
+                                              class="sp-textarea"
+                                              rows="5"
+                                              placeholder="Comprehensive technical and geographical overview of the project..."
+                                              required></textarea>
+                                </div>
+
+                                <!-- Cover Image Asset Manager -->
+                                <div style="padding: 18px; border: 1px solid #e5e7eb; border-radius: 10px; background: #ffffff;" class="dark:bg-slate-800 dark:border-slate-700">
+                                    <div style="font-weight: 600; font-size: 14px; color: #111827; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;" class="dark:text-white">
+                                        <span>Cover / Hero Photo</span>
+                                        <span style="font-size: 11px; color: #6b7280;">File upload takes priority</span>
+                                    </div>
+
+                                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                                        <div>
+                                            <input type="file"
+                                                   name="featured_image"
+                                                   x-ref="fileInput"
+                                                   accept="image/*"
+                                                   style="display: none;"
+                                                   @change="handleFileChange($event)">
+                                            
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <button type="button" @click="$refs.fileInput.click()" class="sp-add-btn">
+                                                    <span class="material-symbols-outlined">upload_file</span>
+                                                    <span>Choose Photo</span>
+                                                </button>
+                                                <button type="button"
+                                                        x-show="previewUrl"
+                                                        x-cloak
+                                                        @click="clearImage()"
+                                                        style="font-size: 12px; color: #dc2626; background: none; border: none; cursor: pointer; padding: 4px;">
+                                                    Remove photo
+                                                </button>
+                                            </div>
+                                            <span x-show="fileName" x-cloak style="display: block; font-size: 12px; color: #059669; margin-top: 4px;" x-text="'Selected: ' + fileName"></span>
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label" for="img_url_input">OR Image URL</label>
+                                            <input id="img_url_input"
+                                                   type="url"
+                                                   name="featured_image_url"
+                                                   x-model="imageUrl"
+                                                   @input="if (!fileName) previewUrl = imageUrl"
+                                                   class="sp-input"
+                                                   placeholder="https://images.unsplash.com/...">
+                                        </div>
+
+                                        <div class="sp-field">
+                                            <label class="sp-label" for="img_caption_input">Image Caption</label>
+                                            <input id="img_caption_input"
+                                                   type="text"
+                                                   name="image_caption"
+                                                   x-model="caption"
+                                                   class="sp-input"
+                                                   placeholder="e.g. Luja Khola Dam Site, Solukhumbu">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <input type="hidden" name="is_active" value="1">
+                            </div>
+
+                            <!-- Right: Live Website Component Simulation -->
+                            <div>
+                                <div class="sp-preview-card">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                        <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em;">
+                                            Project Card Preview
+                                        </span>
+                                        <span class="sp-badge-pill" x-text="status"></span>
+                                    </div>
+
+                                    <!-- Simulated Card -->
+                                    <div style="border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; background: #ffffff;" class="dark:bg-slate-800 dark:border-slate-700">
+                                        <div style="height: 180px; position: relative; background: #0f172a;">
+                                            <template x-if="previewUrl">
+                                                <img :src="previewUrl" alt="Project Cover" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </template>
+                                            <template x-if="!previewUrl">
+                                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #64748b; font-size: 13px;">
+                                                    No cover image
+                                                </div>
+                                            </template>
+                                            <div style="position: absolute; bottom: 8px; right: 12px; background: rgba(0,0,0,0.7); color: #ffffff; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700;" x-text="capacity || 'Hydro'"></div>
+                                        </div>
+
+                                        <div style="padding: 18px;">
+                                            <h3 style="font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 6px 0;" class="dark:text-white" x-text="name || 'Project Name'"></h3>
+                                            <div style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #6b7280; margin-bottom: 12px;">
+                                                <span class="material-symbols-outlined" style="font-size: 15px;">location_on</span>
+                                                <span x-text="location || 'Location details'"></span>
+                                            </div>
+                                            <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin: 0;" class="dark:text-slate-300" x-text="description.substring(0, 160) + (description.length > 160 ? '...' : '')"></p>
+                                        </div>
+                                    </div>
+
+                                    <div style="margin-top: 14px; font-size: 11.5px; color: #64748b; line-height: 1.4;">
+                                        Endpoint: <code>/api/projects/<span x-text="slug || 'slug'"></span>/</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- TAB 2: TECHNICAL SPECIFICATIONS & FLOW                         -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'specs'"
+                     x-cloak
+                     x-data="specsEngine()">
+                
+                <form id="form-specs" method="POST" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_specs_all">
+                    <input type="hidden" name="tab" value="specs">
+                    <input type="hidden" name="project_id" value="{{ project.id }}">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Technical Specifications Matrix</h2>
+                                <p class="sp-sub">Organize parameters into Left Column and Right Column tables as displayed on the public site.</p>
+                            </div>
+                            <button type="button" @click="addRow()" class="sp-add-btn">
+                                <span class="material-symbols-outlined">add</span>
+                                <span>Add Parameter</span>
+                            </button>
+                        </div>
+
+                        <!-- Specifications List -->
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 110px 40px; gap: 10px; padding: 0 12px; font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase;">
+                                <span>Parameter</span>
+                                <span>Value / Details</span>
+                                <span>Column</span>
+                                <span></span>
+                            </div>
+
+                            {% for spec in all_specs %}
+                            <div class="sp-spec-row" :class="{ 'is-removed': isMarked('{{ spec.id }}') }">
+                                <input type="hidden" name="row_id" value="{{ spec.id }}">
+                                <input type="hidden" name="row_delete" :value="isMarked('{{ spec.id }}') ? '1' : '0'">
+
+                                <div>
+                                    <input type="text"
+                                           name="parameter"
+                                           value="{{ spec.parameter }}"
+                                           class="sp-input"
+                                           style="height: 36px; font-size: 13px;"
+                                           placeholder="e.g. Gross Head"
+                                           required>
+                                </div>
+
+                                <div>
+                                    <input type="text"
+                                           name="details"
+                                           value="{{ spec.details }}"
+                                           class="sp-input"
+                                           style="height: 36px; font-size: 13px;"
+                                           placeholder="e.g. 950 m"
+                                           required>
+                                </div>
+
+                                <div>
+                                    <select name="column" class="sp-select" style="height: 36px; font-size: 12px;">
+                                        <option value="left" {% if spec.column == 'left' %}selected{% endif %}>Left Col</option>
+                                        <option value="right" {% if spec.column == 'right' %}selected{% endif %}>Right Col</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <button type="button"
+                                            @click="toggleMark('{{ spec.id }}')"
+                                            class="sp-x-btn"
+                                            style="position: static;"
+                                            :title="isMarked('{{ spec.id }}') ? 'Undo removal' : 'Remove specification'">
+                                        <span class="material-symbols-outlined" x-text="isMarked('{{ spec.id }}') ? 'undo' : 'close'"></span>
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <!-- Dynamically Added Spec Rows -->
+                            <template x-for="(rowNum, idx) in newRows" :key="rowNum">
+                                <div class="sp-spec-row" style="border-style: dashed; border-color: #7e22ce;">
+                                    <input type="hidden" name="row_id" value="">
+                                    <input type="hidden" name="row_delete" value="0">
+
+                                    <div>
+                                        <input type="text"
+                                               name="parameter"
+                                               class="sp-input"
+                                               style="height: 36px; font-size: 13px;"
+                                               placeholder="e.g. River"
+                                               required>
+                                    </div>
+
+                                    <div>
+                                        <input type="text"
+                                               name="details"
+                                               class="sp-input"
+                                               style="height: 36px; font-size: 13px;"
+                                               placeholder="e.g. Luja Khola"
+                                               required>
+                                    </div>
+
+                                    <div>
+                                        <select name="column" class="sp-select" style="height: 36px; font-size: 12px;">
+                                            <option value="left">Left Col</option>
+                                            <option value="right">Right Col</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <button type="button"
+                                                @click="dropNew(rowNum)"
+                                                class="sp-x-btn"
+                                                style="position: static;"
+                                                title="Cancel new specification">
+                                            <span class="material-symbols-outlined">close</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- Flow Diagram Steps Section -->
+                <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid #e5e7eb;" class="dark:border-slate-700">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_flow_steps">
+                        <input type="hidden" name="tab" value="specs">
+                        <input type="hidden" name="project_id" value="{{ project.id }}">
+
+                        <div class="sp-head" style="margin-bottom: 16px;">
+                            <div>
+                                <h3 class="sp-title" style="font-size: 16px;">Run-of-the-River Flow Schematic Steps</h3>
+                                <p class="sp-sub">Controls the 5 technical milestone callouts in the interactive vector diagram on the website.</p>
+                            </div>
+                            <button type="submit" class="sp-primary" style="height: 34px; font-size: 12px;">
+                                <span>Save Flow Steps</span>
+                            </button>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            {% for step in flow_steps %}
+                            <div style="display: grid; grid-template-columns: 160px 1fr 1fr; gap: 12px; align-items: center; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;" class="dark:bg-slate-800 dark:border-slate-700">
+                                <input type="hidden" name="step_id" value="{{ step.id }}">
+                                <div>
+                                    <label class="sp-label" style="font-size: 12px;">Step {{ step.step_number }} Title</label>
+                                    <input type="text" name="step_title" value="{{ step.title }}" class="sp-input" style="height: 36px; font-size: 13px;" required>
+                                </div>
+                                <div>
+                                    <label class="sp-label" style="font-size: 12px;">Line 1 (Description)</label>
+                                    <input type="text" name="line_one" value="{{ step.line_one }}" class="sp-input" style="height: 36px; font-size: 13px;" required>
+                                </div>
+                                <div>
+                                    <label class="sp-label" style="font-size: 12px;">Line 2 (Subtext / Details)</label>
+                                    <input type="text" name="line_two" value="{{ step.line_two }}" class="sp-input" style="height: 36px; font-size: 13px;">
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </form>
+                </div>
+
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- TAB 3: PROJECT GALLERY                                         -->
+            <!-- ============================================================== -->
+            <section x-show="currentTab === 'gallery'"
+                     x-cloak
+                     x-data="galleryEngine()">
+                
+                <form id="form-gallery" method="POST" enctype="multipart/form-data" @submit="confirmSubmit($event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_gallery_all">
+                    <input type="hidden" name="tab" value="gallery">
+                    <input type="hidden" name="project_id" value="{{ project.id }}">
+
+                    <div class="sp-stack">
+                        <div class="sp-head">
+                            <div>
+                                <h2 class="sp-title">Project Gallery Images</h2>
+                                <p class="sp-sub">High-resolution construction and field photos displayed in the project overview slideshow.</p>
+                            </div>
+                            <button type="button" @click="addRow()" class="sp-add-btn">
+                                <span class="material-symbols-outlined">add_photo_alternate</span>
+                                <span>Add Gallery Image</span>
+                            </button>
+                        </div>
+
+                        <div class="sp-cards-2">
+                            {% for item in gallery %}
+                            <div class="sp-item is-accent-maroon"
+                                 :class="{ 'is-removed': isMarked('{{ item.id }}') }"
+                                 x-data="{ preview: '{% if item.image %}{{ item.image.url }}{% elif item.image_url %}{{ item.image_url }}{% endif %}', urlInput: '{{ item.image_url|default:""|escapejs }}' }">
+                                <input type="hidden" name="row_id" value="{{ item.id }}">
+                                <input type="hidden" name="row_delete" :value="isMarked('{{ item.id }}') ? '1' : '0'">
+
+                                <button type="button"
+                                        class="sp-x-btn"
+                                        @click="toggleMark('{{ item.id }}')"
+                                        :title="isMarked('{{ item.id }}') ? 'Undo removal' : 'Remove photo'">
+                                    <span class="material-symbols-outlined" x-text="isMarked('{{ item.id }}') ? 'undo' : 'close'"></span>
+                                </button>
+
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase;">Image #{{ forloop.counter }}</span>
+                                </div>
+
+                                <!-- Thumbnail & Upload -->
+                                <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: center;">
+                                    <div style="width: 120px; height: 80px; border-radius: 6px; overflow: hidden; background: #1e293b; border: 1px solid #cbd5e1; position: relative;">
+                                        <template x-if="preview">
+                                            <img :src="preview" alt="Gallery Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </template>
+                                        <template x-if="!preview">
+                                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 10px;">
+                                                No Image
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <div>
+                                        <input type="file"
+                                               name="image_{{ item.id }}"
+                                               x-ref="fileInput_{{ item.id }}"
+                                               accept="image/*"
+                                               style="display: none;"
+                                               @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])">
+                                        
+                                        <button type="button"
+                                                @click="$refs['fileInput_{{ item.id }}'].click()"
+                                                class="sp-add-btn"
+                                                style="height: 32px; font-size: 12px; padding: 0 10px;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">upload</span>
+                                            <span>Upload Photo</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Image URL (Optional)</label>
+                                    <input type="url"
+                                           name="image_url"
+                                           x-model="urlInput"
+                                           @input="preview = urlInput"
+                                           class="sp-input"
+                                           style="height: 36px; font-size: 13px;"
+                                           placeholder="https://images.unsplash.com/...">
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Caption / Description</label>
+                                    <input type="text"
+                                           name="caption"
+                                           value="{{ item.caption }}"
+                                           class="sp-input"
+                                           placeholder="e.g. Headrace Tunnel Construction">
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <!-- New Dynamically Added Gallery Cards -->
+                            <template x-for="(rowNum, idx) in newRows" :key="rowNum">
+                                <div class="sp-item is-accent-purple"
+                                     style="border-style: dashed;"
+                                     x-data="{ preview: '', urlInput: '' }">
+                                    <input type="hidden" name="row_id" value="">
+                                    <input type="hidden" name="row_delete" value="0">
+
+                                    <button type="button" class="sp-x-btn" @click="dropNew(rowNum)" title="Cancel new photo">
+                                        <span class="material-symbols-outlined">close</span>
+                                    </button>
+
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
+                                        <span style="font-size: 12px; font-weight: 700; color: #7e22ce; text-transform: uppercase;">New Gallery Image</span>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: center;">
+                                        <div style="width: 120px; height: 80px; border-radius: 6px; overflow: hidden; background: #1e293b; border: 1px solid #cbd5e1; position: relative;">
+                                            <template x-if="preview">
+                                                <img :src="preview" alt="New Gallery Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </template>
+                                            <template x-if="!preview">
+                                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 10px;">
+                                                    No Image
+                                                </div>
+                                            </template>
+                                        </div>
+
+                                        <div>
+                                            <input type="file"
+                                                   :name="'image_new_' + idx"
+                                                   :x-ref="'fileInputNew_' + rowNum"
+                                                   accept="image/*"
+                                                   style="display: none;"
+                                                   @change="if ($event.target.files[0]) preview = URL.createObjectURL($event.target.files[0])">
+                                            
+                                            <button type="button"
+                                                    @click="$refs['fileInputNew_' + rowNum].click()"
+                                                    class="sp-add-btn"
+                                                    style="height: 32px; font-size: 12px; padding: 0 10px;">
+                                                <span class="material-symbols-outlined" style="font-size: 16px;">upload</span>
+                                                <span>Upload Photo</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Image URL (Optional)</label>
+                                        <input type="url"
+                                               name="image_url"
+                                               x-model="urlInput"
+                                               @input="preview = urlInput"
+                                               class="sp-input"
+                                               style="height: 36px; font-size: 13px;"
+                                               placeholder="https://images.unsplash.com/...">
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Caption / Description</label>
+                                        <input type="text"
+                                               name="caption"
+                                               class="sp-input"
+                                               placeholder="e.g. Penstock Pipe Alignment">
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+</div>
+
+<script>
+    function projectsPage(initialTab) {
+        return {
+            currentTab: initialTab || 'details',
+            grow(el) {
+                if (!el || !el.offsetParent) return;
+                el.style.height = 'auto';
+                el.style.height = (el.scrollHeight + 2) + 'px';
+            },
+            growAll() {
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        document.querySelectorAll('.sp-page textarea').forEach(t => this.grow(t));
+                    }, 50);
+                });
+            },
+            submitActiveForm() {
+                const activeForm = document.getElementById('form-' + this.currentTab);
+                if (activeForm) {
+                    if (typeof activeForm.requestSubmit === 'function') {
+                        activeForm.requestSubmit();
+                    } else {
+                        activeForm.submit();
+                    }
+                }
+            }
+        };
+    }
+
+    function heroEngine(init) {
+        return {
+            title: init.title,
+            subtitle: init.subtitle,
+            tagline: init.tagline,
+            imageUrl: init.imageUrl,
+            previewUrl: init.uploadedUrl || init.imageUrl || '',
+            fileName: '',
+            removeImage: false,
+
+            handleFileChange(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    this.fileName = file.name;
+                    this.removeImage = false;
+                    this.previewUrl = URL.createObjectURL(file);
+                }
+            },
+
+            clearImage() {
+                this.previewUrl = '';
+                this.fileName = '';
+                this.imageUrl = '';
+                this.removeImage = true;
+                if (this.$refs.heroFileInput) this.$refs.heroFileInput.value = '';
+            }
+        };
+    }
+
+    function detailsEngine(init) {
+        return {
+            name: init.name,
+            slug: init.slug,
+            status: init.status,
+            capacity: init.capacity,
+            location: init.location,
+            description: init.description,
+            caption: init.caption,
+            imageUrl: init.imageUrl,
+            previewUrl: init.uploadedUrl || init.imageUrl || '',
+            fileName: '',
+            removeImage: false,
+
+            handleFileChange(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    this.fileName = file.name;
+                    this.removeImage = false;
+                    this.previewUrl = URL.createObjectURL(file);
+                }
+            },
+
+            clearImage() {
+                this.previewUrl = '';
+                this.fileName = '';
+                this.imageUrl = '';
+                this.removeImage = true;
+                if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+            }
+        };
+    }
+
+    function specsEngine() {
+        return {
+            newRows: [],
+            seq: 0,
+            markedIds: {},
+
+            addRow() {
+                this.newRows.push(++this.seq);
+            },
+            dropNew(n) {
+                this.newRows = this.newRows.filter(x => x !== n);
+            },
+            toggleMark(id) {
+                this.markedIds[id] = !this.markedIds[id];
+            },
+            isMarked(id) {
+                return !!this.markedIds[id];
+            },
+            confirmSubmit(e) {
+                const deleteCount = Object.values(this.markedIds).filter(Boolean).length;
+                if (deleteCount > 0) {
+                    if (!confirm('Remove ' + deleteCount + (deleteCount === 1 ? ' specification' : ' specifications') + '?')) {
+                        e.preventDefault();
+                    }
+                }
+            }
+        };
+    }
+
+    function galleryEngine() {
+        return {
+            newRows: [],
+            seq: 0,
+            markedIds: {},
+
+            addRow() {
+                this.newRows.push(++this.seq);
+            },
+            dropNew(n) {
+                this.newRows = this.newRows.filter(x => x !== n);
+            },
+            toggleMark(id) {
+                this.markedIds[id] = !this.markedIds[id];
+            },
+            isMarked(id) {
+                return !!this.markedIds[id];
+            },
+            confirmSubmit(e) {
+                const deleteCount = Object.values(this.markedIds).filter(Boolean).length;
+                if (deleteCount > 0) {
+                    if (!confirm('Remove ' + deleteCount + (deleteCount === 1 ? ' photo' : ' photos') + '?')) {
+                        e.preventDefault();
+                    }
+                }
+            }
+        };
+    }
+</script>
+
+{% endblock %}

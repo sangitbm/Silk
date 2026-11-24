@@ -21,7 +21,14 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
 from django.conf.urls.static import static
 
-from core.dashboard import dashboard_view
+from core.dashboard import (
+    dashboard_view,
+    about_view,
+    site_settings_view,
+    business_view,
+    projects_view,
+    sustainability_view,
+)
 
 def admin_index_redirect(request, extra_context=None):
     return redirect("management-dashboard")
@@ -40,6 +47,31 @@ urlpatterns = [
         "dashboard/",
         staff_member_required(dashboard_view),
         name="management-dashboard",
+    ),
+    path(
+        "dashboard/site-settings/",
+        staff_member_required(site_settings_view),
+        name="site-settings-view",
+    ),
+    path(
+        "dashboard/about-us/",
+        staff_member_required(about_view),
+        name="about-view",
+    ),
+    path(
+        "dashboard/business/",
+        staff_member_required(business_view),
+        name="business-view",
+    ),
+    path(
+        "dashboard/projects/",
+        staff_member_required(projects_view),
+        name="projects-view",
+    ),
+    path(
+        "dashboard/sustainability/",
+        staff_member_required(sustainability_view),
+        name="sustainability-view",
     ),
 
     path(

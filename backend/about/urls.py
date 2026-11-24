@@ -5,6 +5,8 @@ from .views import (
     FoundingPrincipleListAPIView,
     CompanyMilestoneListAPIView,
     BoardMemberListAPIView,
+    LeadershipMemberListAPIView,
+    GovernancePillarListAPIView,
 )
 
 
@@ -28,5 +30,15 @@ urlpatterns = [
         "board/",
         BoardMemberListAPIView.as_view(),
         name="about-board",
+    ),
+    path(
+        "leadership/",
+        LeadershipMemberListAPIView.as_view(),
+        name="about-leadership",
+    ),
+    path(
+        "governance/",
+        GovernancePillarListAPIView.as_view(),
+        name="about-governance",
     ),
 ]

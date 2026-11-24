@@ -1,25 +1,61 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-const IMG = {
-  hero: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop',
+const DEFAULT_HERO = {
+  title: 'Sustainability\nat Silk Power.',
+  subtitle: 'Healthy rivers. Thriving communities.\nA brighter Nepal.',
+  tagline: 'PEOPLE  NATURE  PROGRESS &',
+  side_tagline: 'CLEAN\nENERGY\nSTRONGER\nNEPAL',
+  background_image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop',
 };
 
 const SustainabilityHero = () => {
+  const [hero, setHero] = useState(DEFAULT_HERO);
+
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/sustainability/hero/')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load sustainability hero');
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setHero({
+            title: data.title || DEFAULT_HERO.title,
+            subtitle: data.subtitle || DEFAULT_HERO.subtitle,
+            tagline: data.tagline || DEFAULT_HERO.tagline,
+            side_tagline: data.side_tagline || DEFAULT_HERO.side_tagline,
+            background_image: data.background_image || DEFAULT_HERO.background_image,
+          });
+        }
+      })
+      .catch((err) => {
+        console.error('Sustainability hero fetch error:', err);
+      });
+  }, []);
+
+  const sideTaglineLines = (hero.side_tagline || 'CLEAN\nENERGY\nSTRONGER\nNEPAL')
+    .split(/[\n\s]+/)
+    .filter(Boolean);
+
   return (
     <section className="relative overflow-hidden min-h-[250px] bg-[#1c3a24]">
-      <img src={IMG.hero} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <img
+        src={hero.background_image}
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover"
+      />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0f2a17]/90 via-[#0f2a17]/45 to-transparent" />
 
       <div className="relative z-10 px-8 md:px-14 py-10 max-w-3xl">
-        <div className="flex items-center gap-3 text-white/85 text-[10px] tracking-[0.22em] mb-5">
-          <span>PEOPLE&nbsp; NATURE&nbsp; PROGRESS &amp;</span>
+        <div className="flex items-center gap-3 text-white/85 text-[10px] tracking-[0.22em] mb-5 uppercase">
+          <span>{hero.tagline}</span>
           <span className="w-10 h-px bg-[#9ADB6B]" />
         </div>
-        <h1 className="font-serif text-white text-5xl md:text-[56px] leading-[1.05] font-semibold mb-4">
-          Sustainability<br />at Silk Power.
+        <h1 className="font-serif text-white text-5xl md:text-[56px] leading-[1.05] font-semibold mb-4 whitespace-pre-line">
+          {hero.title}
         </h1>
-        <p className="text-white text-[17px] leading-snug mb-5">
-          Healthy rivers. Thriving communities.<br />A brighter Nepal.
+        <p className="text-white text-[17px] leading-snug mb-5 whitespace-pre-line">
+          {hero.subtitle}
         </p>
         <a
           href="#commitment"
@@ -33,7 +69,12 @@ const SustainabilityHero = () => {
       </div>
 
       <div className="hidden md:block absolute right-8 top-9 z-10 border-l border-white/60 pl-3 text-white text-[10px] tracking-[0.2em] leading-[1.7]">
-        CLEAN<br />ENERGY<br />STRONGER<br />NEPAL
+        {sideTaglineLines.map((word, i) => (
+          <React.Fragment key={i}>
+            {word}
+            {i < sideTaglineLines.length - 1 && <br />}
+          </React.Fragment>
+        ))}
       </div>
     </section>
   );

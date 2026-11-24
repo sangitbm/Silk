@@ -191,44 +191,29 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {
-                        "title": "Home Settings",
-                        "icon": "home",
-                        "link": reverse_lazy("admin:home_sitesettings_changelist"),
+                        "title": "Site Settings",
+                        "icon": "settings",
+                        "link": reverse_lazy("site-settings-view"),
                     },
                     {
                         "title": "About Us",
                         "icon": "info",
-                        "link": reverse_lazy("admin:about_aboutcompany_changelist"),
-                    },
-                    {
-                        "title": "Founding Principles",
-                        "icon": "lightbulb",
-                        "link": reverse_lazy("admin:about_foundingprinciple_changelist"),
-                    },
-                    {
-                        "title": "Milestones",
-                        "icon": "timeline",
-                        "link": reverse_lazy("admin:about_companymilestone_changelist"),
-                    },
-                    {
-                        "title": "Board Members",
-                        "icon": "groups",
-                        "link": reverse_lazy("admin:about_boardmember_changelist"),
+                        "link": reverse_lazy("about-view"),
                     },
                     {
                         "title": "Business",
                         "icon": "business",
-                        "link": reverse_lazy("admin:business_businessoverview_changelist"),
+                        "link": reverse_lazy("business-view"),
                     },
                     {
                         "title": "Projects",
                         "icon": "engineering",
-                        "link": reverse_lazy("admin:projects_project_changelist"),
+                        "link": reverse_lazy("projects-view"),
                     },
                     {
                         "title": "Sustainability",
                         "icon": "eco",
-                        "link": reverse_lazy("admin:sustainability_sustainabilityinitiative_changelist"),
+                        "link": reverse_lazy("sustainability-view"),
                     },
                 ],
             },

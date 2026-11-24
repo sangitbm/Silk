@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 const MAROON = '#7A1230';
 const GREEN_DARK = '#1F4A2A';
@@ -26,6 +26,24 @@ const Logo = () => (
 );
 
 const SustainabilityQuote = () => {
+  const [quote, setQuote] = useState('Every project we build starts with the river it depends on.');
+
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/sustainability/hero/')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load sustainability quote');
+        return res.json();
+      })
+      .then((data) => {
+        if (data && data.quote_text) {
+          setQuote(data.quote_text);
+        }
+      })
+      .catch((err) => {
+        console.error('Sustainability quote fetch error:', err);
+      });
+  }, []);
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#E6F1E1] to-[#F4F9F1] px-8 py-6 text-center">
       {/* Smaller Background Leaves */}
@@ -38,7 +56,7 @@ const SustainabilityQuote = () => {
         className="relative font-serif italic text-xl md:text-2xl leading-snug max-w-lg mx-auto mb-3"
         style={{ color: GREEN_DARK }}
       >
-        “Every project we build starts with the river it depends on.”
+        “{quote}”
       </blockquote>
       <div className="relative flex justify-center">
         <Logo />
