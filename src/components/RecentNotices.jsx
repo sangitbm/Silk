@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 const RecentNotices = () => {
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -8,9 +10,7 @@ const RecentNotices = () => {
   useEffect(() => {
     const fetchNotices = async () => {
       try {
-        const response = await fetch(
-          'http://127.0.0.1:8000/api/notices/'
-        );
+        const response = await fetch(`${API_BASE}/api/notices/`);
 
         if (!response.ok) {
           throw new Error('Failed to load recent notices');
@@ -18,8 +18,9 @@ const RecentNotices = () => {
 
         const data = await response.json();
 
-        // Show only the latest 3 notices on homepage
-        setNotices(data.slice(0, 3));
+        // Show up to 3 latest active notices on homepage
+        const active = data.filter((item) => item.status === 'Active');
+        setNotices((active.length > 0 ? active : data).slice(0, 3));
       } catch (error) {
         console.error('Recent notices error:', error);
       } finally {

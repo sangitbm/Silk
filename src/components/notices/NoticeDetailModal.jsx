@@ -2,8 +2,18 @@ import React, { useState } from 'react';
 import Logo from '../Logo';
 import NoticeToast from './NoticeToast';
 
-const NoticeDetailModal = ({ notice, onClose }) => {
+const NoticeDetailModal = ({ notice, settings, onClose }) => {
   const [toast, setToast] = useState('');
+
+  const letterhead = {
+    company: settings?.letterhead_company || 'Silk Power Limited',
+    address: settings?.letterhead_address || 'Madhyapur Thimi Municipality - 3, Bhaktapur, Nepal',
+    registration: settings?.letterhead_registration || 'Reg. No: 284192/078/079 | PAN: 610283912',
+    email: settings?.letterhead_email || 'info@silkpower.com.np',
+    phone: settings?.letterhead_phone || '+977-1-6638120',
+    stampTitle: settings?.stamp_title || 'Silk Power Ltd.',
+    stampLocation: settings?.stamp_location || 'Bhaktapur, Nepal',
+  };
 
   const handleDownload = () => {
     if (notice?.documentUrl) {
@@ -70,10 +80,16 @@ const NoticeDetailModal = ({ notice, onClose }) => {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <Logo className="w-40 h-auto" />
               <div className="text-left sm:text-right text-[11px] text-gray-500 space-y-0.5">
-                <p className="font-bold text-gray-800 uppercase tracking-wider">Silk Power Limited</p>
-                <p>Madhyapur Thimi Municipality - 3, Bhaktapur, Nepal</p>
-                <p>Reg. No: 284192/078/079 | PAN: 610283912</p>
-                <p>Email: info@silkpower.com.np &bull; Tel: +977-1-6638120</p>
+                <p className="font-bold text-gray-800 uppercase tracking-wider">{letterhead.company}</p>
+                {letterhead.address && <p>{letterhead.address}</p>}
+                {letterhead.registration && <p>{letterhead.registration}</p>}
+                {(letterhead.email || letterhead.phone) && (
+                  <p>
+                    {letterhead.email ? `Email: ${letterhead.email}` : ''}
+                    {letterhead.email && letterhead.phone ? ' • ' : ''}
+                    {letterhead.phone ? `Tel: ${letterhead.phone}` : ''}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -150,9 +166,9 @@ const NoticeDetailModal = ({ notice, onClose }) => {
             {/* Digital Stamp Simulation */}
             <div className="flex items-center gap-3">
               <div className="w-20 h-20 rounded-full border-2 border-dashed border-brand-maroon/60 flex flex-col items-center justify-center text-center p-1 text-[8px] text-brand-maroon font-bold uppercase tracking-tight rotate-[-6deg] select-none">
-                <span>Silk Power Ltd.</span>
+                <span>{letterhead.stampTitle}</span>
                 <span className="text-[7px] text-brand-olive font-mono">SEAL</span>
-                <span>Bhaktapur, Nepal</span>
+                <span>{letterhead.stampLocation}</span>
               </div>
               <div className="text-[11px] text-gray-500">
                 <span className="block font-semibold text-gray-700">Digitally Certified</span>
@@ -164,10 +180,10 @@ const NoticeDetailModal = ({ notice, onClose }) => {
             <div className="text-left sm:text-right text-xs">
               <p className="text-gray-500">{notice.details?.signatory || 'By Order of the Board'}</p>
               <div className="h-8 flex items-center justify-end font-serif italic text-lg text-brand-maroon">
-                {notice.details?.officer || 'Silk Power Limited'}
+                {notice.details?.officer || letterhead.company}
               </div>
               <p className="font-bold text-gray-800">{notice.details?.officer || 'Company Secretary'}</p>
-              <p className="text-[10px] text-gray-400">Silk Power Limited</p>
+              <p className="text-[10px] text-gray-400">{letterhead.company}</p>
             </div>
 
           </div>
@@ -175,10 +191,10 @@ const NoticeDetailModal = ({ notice, onClose }) => {
           {/* Bottom Actions */}
           <div className="mt-8 pt-4 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3">
             <span className="text-xs text-gray-400">
-  {notice.fileSize
-    ? `Official Document Size: ${notice.fileSize}`
-    : 'Official PDF not uploaded'}
-</span>
+              {notice.fileSize
+                ? `Official Document Size: ${notice.fileSize}`
+                : 'Official PDF not uploaded'}
+            </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleDownload}
@@ -188,8 +204,8 @@ const NoticeDetailModal = ({ notice, onClose }) => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 {notice.documentUrl
-  ? `Download Official PDF (${notice.fileSize})`
-  : 'Download Official PDF'}
+                  ? `Download Official PDF (${notice.fileSize})`
+                  : 'Download Official PDF'}
               </button>
             </div>
           </div>

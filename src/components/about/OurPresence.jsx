@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const OurPresence = () => {
   const [settings, setSettings] = useState({
     registered_office: "Madhyapur Thimi Municipality, Ward No. 3, Bhaktapur, Nepal",
@@ -7,7 +9,7 @@ const OurPresence = () => {
   });
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/site-settings/")
+    fetch(`${API_BASE}/api/site-settings/`)
       .then((res) => (res.ok ? res.json() : Promise.reject(res)))
       .then((json) => {
         if (json) setSettings(json);

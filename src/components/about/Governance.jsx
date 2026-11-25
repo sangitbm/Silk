@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const DEFAULT_PILLARS = [
   { title: "Regulatory Compliance", desc: "Fully compliant with Nepal Electricity Authority (NEA) and Department of Electricity Development (DOED) norms." },
   { title: "Audit & Accountability", desc: "Regular statutory audits and transparent financial disclosures following SEBON guidelines." },
@@ -10,7 +12,7 @@ const Governance = () => {
   const [pillars, setPillars] = useState(DEFAULT_PILLARS);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/about/governance/")
+    fetch(`${API_BASE}/api/about/governance/`)
       .then((res) => (res.ok ? res.json() : Promise.reject(res)))
       .then((json) => {
         if (Array.isArray(json) && json.length > 0) {
@@ -30,7 +32,7 @@ const Governance = () => {
         {pillars.map((pillar, index) => (
           <div key={pillar.id || index} className="bg-brand-lightGray p-5 rounded-lg">
             <h3 className="text-sm font-semibold text-gray-800 mb-2">{pillar.title}</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">{pillar.desc}</p>
+            <p className="text-xs text-gray-500 leading-relaxed">{pillar.desc || pillar.description}</p>
           </div>
         ))}
       </div>

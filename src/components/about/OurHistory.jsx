@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const OurHistory = () => {
   const [milestones, setMilestones] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -8,7 +10,7 @@ const OurHistory = () => {
     const fetchHistory = async () => {
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/api/about/history/'
+          `${API_BASE}/api/about/history/`
         );
 
         if (!response.ok) {

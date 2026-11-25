@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import HeroBackgroundSlider from '../common/HeroBackgroundSlider';
 
 const ProjectsHero = () => {
   const [hero, setHero] = useState({
@@ -21,7 +22,7 @@ const ProjectsHero = () => {
             tagline: data.tagline || prev.tagline,
           }));
         }
-      } catch (err) {
+      } catch {
         // Fallback to initial state gracefully
       }
     };
@@ -31,17 +32,16 @@ const ProjectsHero = () => {
   const taglineWords = hero.tagline ? hero.tagline.split(' ') : ['Clean', 'Energy', 'Brighter', 'Nepal'];
 
   return (
-    <section className="relative w-full h-[350px] lg:h-[400px] overflow-hidden flex items-center bg-[#0A1929]">
-      {/* Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700"
-        style={{ 
-          backgroundImage: `url('${hero.background_image}')`
-        }}
-      ></div>
-      
-      {/* Dark Blue Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0A1929] via-[#0A1929]/80 to-transparent"></div>
+    <section className="relative w-full h-[280px] sm:h-[320px] lg:h-[400px] overflow-hidden flex items-center bg-[#0A1929]">
+      {/* Background Image Slider */}
+      <HeroBackgroundSlider
+        page="projects"
+        defaultImages={[
+          hero.background_image || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=2072&auto=format&fit=crop"
+        ]}
+        overlayGradient="bg-gradient-to-r from-[#0A1929] via-[#0A1929]/85 to-transparent"
+      />
 
       <div className="container mx-auto px-4 lg:px-8 relative z-10 h-full flex justify-between items-center">
         <div className="max-w-2xl text-white flex flex-col justify-center h-full pt-8">
@@ -54,7 +54,7 @@ const ProjectsHero = () => {
           </div>
 
           {/* Main Title */}
-          <h1 className="text-5xl lg:text-7xl font-serif font-bold mb-4 tracking-tight">{hero.title}</h1>
+          <h1 className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-serif font-bold mb-4 tracking-tight">{hero.title}</h1>
           
           {/* Subtitle */}
           <p className="text-sm lg:text-base text-gray-200 max-w-md leading-relaxed font-light whitespace-pre-line">

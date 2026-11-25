@@ -1,19 +1,44 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import HeroBackgroundSlider from '../common/HeroBackgroundSlider';
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const ContactHero = () => {
+  const [header, setHeader] = useState({
+    title: "Contact Us",
+    subtitle: "We are here to answer your questions, explore collaboration, and stay connected with our communities, partners, and investors.",
+    tagline_left: "Get In Touch",
+    tagline_right: "Silk Power Limited",
+  });
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/hero-header/?page=contact`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.title) {
+          setHeader({
+            title: data.title || "Contact Us",
+            subtitle: data.subtitle || "We are here to answer your questions, explore collaboration, and stay connected with our communities, partners, and investors.",
+            tagline_left: data.tagline_left || "Get In Touch",
+            tagline_right: data.tagline_right || "Silk Power Limited",
+          });
+        }
+      })
+      .catch((err) => console.error("ContactHero header error:", err));
+  }, []);
+
   return (
     <section className="relative w-full h-[320px] lg:h-[380px] overflow-hidden flex items-center bg-[#0A1929]">
-      {/* Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50"
-        style={{ 
-          backgroundImage: "url('https://images.unsplash.com/photo-1544256718-3bcf237f3974?q=80&w=2070&auto=format&fit=crop')" 
-        }}
-      ></div>
-      
-      {/* Dark Navy / Maroon Gradient Overlay matching Silk Power brand */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0A1929] via-[#0A1929]/85 to-[#7A1230]/40"></div>
+      {/* Background Image Slider */}
+      <HeroBackgroundSlider
+        page="contact"
+        defaultImages={[
+          "https://images.unsplash.com/photo-1544256718-3bcf237f3974?q=80&w=2070&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop"
+        ]}
+        overlayGradient="bg-gradient-to-r from-[#0A1929] via-[#0A1929]/85 to-[#7A1230]/40"
+      />
 
       <div className="container mx-auto px-4 lg:px-8 relative z-10 h-full flex justify-between items-center">
         
@@ -22,9 +47,13 @@ const ContactHero = () => {
           
           {/* Top Tagline */}
           <div className="flex items-center gap-4 mb-2">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-[#91C73A] uppercase">Get In Touch</span>
+            <span className="text-[10px] font-bold tracking-[0.2em] text-[#91C73A] uppercase">
+              {header.tagline_left}
+            </span>
             <span className="w-8 h-px bg-white/40"></span>
-            <span className="text-[10px] font-bold tracking-[0.2em] text-white uppercase">Silk Power Limited</span>
+            <span className="text-[10px] font-bold tracking-[0.2em] text-white uppercase">
+              {header.tagline_right}
+            </span>
           </div>
 
           {/* Breadcrumbs */}
@@ -36,15 +65,15 @@ const ContactHero = () => {
 
           {/* Main Title */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold mb-3 tracking-tight">
-            Contact Us
+            {header.title}
           </h1>
           
           {/* Green Underline */}
           <div className="w-16 h-1 bg-[#91C73A] mb-4"></div>
           
           {/* Subtitle */}
-          <p className="text-sm lg:text-base text-gray-200 max-w-lg leading-relaxed font-light">
-            We are here to answer your questions, explore collaboration, and stay connected with our communities, partners, and investors.
+          <p className="text-sm lg:text-base text-gray-200 max-w-lg leading-relaxed font-light whitespace-pre-line">
+            {header.subtitle}
           </p>
         </div>
 

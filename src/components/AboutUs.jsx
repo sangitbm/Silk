@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const AboutUs = () => {
   const [company, setCompany] = useState(null);
   const [project, setProject] = useState(null);
@@ -10,9 +12,9 @@ const AboutUs = () => {
     const fetchHomeAboutData = async () => {
       try {
         const [companyResponse, projectResponse] = await Promise.all([
-          fetch('http://127.0.0.1:8000/api/about/company/'),
+          fetch(`${API_BASE}/api/about/company/`),
           fetch(
-            'http://127.0.0.1:8000/api/projects/luja-khola-hydropower-project/'
+            `${API_BASE}/api/projects/luja-khola-hydropower-project/`
           ),
         ]);
 

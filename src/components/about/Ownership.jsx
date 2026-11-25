@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const Ownership = () => {
   const [company, setCompany] = useState(null);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/about/company/")
+    fetch(`${API_BASE}/api/about/company/`)
       .then((res) => (res.ok ? res.json() : Promise.reject(res)))
       .then((json) => setCompany(json))
       .catch((err) => console.error("Ownership error:", err));

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const DefaultAvatar = () => (
   <svg
     className="w-full h-full text-gray-300"
@@ -19,7 +21,7 @@ const BoardOfDirectors = () => {
     const fetchBoardMembers = async () => {
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/api/about/board/'
+          `${API_BASE}/api/about/board/`
         );
 
         if (!response.ok) {

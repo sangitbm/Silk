@@ -6,214 +6,92 @@
 <style>
     [x-cloak] { display: none !important; }
 
-    /* Page container */
-    .sp-settings-page {
-        max-width: 1200px;
-        padding: 0 24px 40px 12px;
+    /* ---------- Page Container ---------- */
+    .sp-page {
+        max-width: 1180px;
+        padding: 0 32px 32px 16px;
         box-sizing: border-box;
     }
-
-    /* Top Breadcrumb & Header */
-    .sp-header {
+    .sp-page-head {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
         gap: 16px;
-        margin-bottom: 28px;
-        padding-bottom: 20px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
         border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
     }
-    .dark .sp-header { border-color: #374151; }
-
-    @media (min-width: 768px) {
-        .sp-header {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-        }
+    @media (max-width: 640px) {
+        .sp-page { padding: 0 12px 24px; }
+        .sp-panel, .sp-item { padding: 16px; }
     }
-
-    .sp-title-area h1 {
-        font-size: 24px;
+    .dark .sp-page-head {
+        border-color: #374151;
+        background: rgba(17, 24, 39, 0.95);
+    }
+    
+    .sp-page-title {
+        font-size: 22px;
         font-weight: 700;
-        color: #111827;
-        margin: 0;
         line-height: 1.25;
+        margin: 0;
+        color: #111827;
         letter-spacing: -0.02em;
     }
-    .dark .sp-title-area h1 { color: #f9fafb; }
+    .dark .sp-page-title { color: #fff; }
 
-    .sp-title-area p {
-        font-size: 13.5px;
-        color: #6b7280;
-        margin: 4px 0 0 0;
-    }
-    .dark .sp-title-area p { color: #9ca3af; }
-
-    .sp-badges {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        margin-top: 8px;
-    }
-
-    .sp-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 11.5px;
-        font-weight: 600;
-        padding: 3px 10px;
-        border-radius: 9999px;
-        letter-spacing: 0.02em;
-    }
-    .sp-pill-green {
-        background: #ecfdf5;
-        color: #065f46;
-        border: 1px solid #a7f3d0;
-    }
-    .dark .sp-pill-green {
-        background: rgba(6, 95, 70, 0.25);
-        color: #6ee7b7;
-        border-color: #047857;
-    }
-
-    .sp-pill-purple {
-        background: #faf5ff;
-        color: #6b21a8;
-        border: 1px solid #e9d5ff;
-    }
-    .dark .sp-pill-purple {
-        background: rgba(107, 33, 168, 0.25);
-        color: #d8b4fe;
-        border-color: #7e22ce;
-    }
-
-    .sp-pill-gray {
-        background: #f3f4f6;
-        color: #4b5563;
-        border: 1px solid #e5e7eb;
-    }
-    .dark .sp-pill-gray {
-        background: #1f2937;
-        color: #9ca3af;
-        border-color: #374151;
-    }
-
-    .sp-pill-amber {
-        background: #fffbeb;
-        color: #b45309;
-        border: 1px solid #fde68a;
-    }
-    .dark .sp-pill-amber {
-        background: rgba(180, 83, 9, 0.25);
-        color: #fcd34d;
-        border-color: #b45309;
-    }
-
-    /* Actions bar */
-    .sp-actions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-shrink: 0;
-    }
-
-    .sp-btn-save {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 40px;
-        padding: 0 18px;
-        background: #7e22ce;
-        color: #ffffff;
-        font-size: 13.5px;
-        font-weight: 600;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
-        transition: all 0.15s ease;
-    }
-    .sp-btn-save:hover {
-        background: #6b21a8;
-        box-shadow: 0 4px 12px rgba(126, 34, 206, 0.35);
-        transform: translateY(-1px);
-    }
-    .sp-btn-save:active {
-        transform: translateY(0);
-    }
-
-    .sp-btn-discard {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 40px;
-        padding: 0 14px;
-        background: transparent;
-        color: #6b7280;
+    .sp-page-sub {
         font-size: 13px;
-        font-weight: 500;
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.15s ease;
+        color: #6b7280;
+        margin: 3px 0 0 0;
     }
-    .sp-btn-discard:hover {
-        background: #f9fafb;
-        color: #374151;
-        border-color: #9ca3af;
-    }
-    .dark .sp-btn-discard {
-        border-color: #4b5563;
-        color: #9ca3af;
-    }
-    .dark .sp-btn-discard:hover {
-        background: #1f2937;
-        color: #f3f4f6;
-    }
+    .dark .sp-page-sub { color: #9ca3af; }
 
-    /* Grid & Cards */
-    .sp-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-    @media (min-width: 1024px) {
-        .sp-grid-split {
-            grid-template-columns: 1.15fr 0.85fr;
-        }
-    }
-
-    .sp-card {
-        background: #ffffff;
+    /* ---------- Main Panel ---------- */
+    .sp-panel {
+        padding: 20px 24px;
         border: 1px solid #e5e7eb;
         border-radius: 12px;
-        padding: 24px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        position: relative;
-        overflow: hidden;
+        background: #ffffff;
+        box-sizing: border-box;
     }
-    .dark .sp-card {
-        background: #111827;
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    .sp-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    /* ---------- Cards with Soft Shadow & 12px Radius ---------- */
+    .sp-item {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px 22px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f9fafb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+        min-width: 0;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .dark .sp-item {
+        background: rgba(31, 41, 55, .5);
         border-color: #374151;
         box-shadow: none;
     }
 
-    .sp-card-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 20px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #f3f4f6;
-    }
-    .dark .sp-card-header { border-color: #1f2937; }
-
     .sp-card-title {
-        font-size: 16px;
-        font-weight: 600;
+        font-size: 14.5px;
+        font-weight: 700;
         color: #111827;
         margin: 0;
         display: flex;
@@ -222,79 +100,279 @@
     }
     .dark .sp-card-title { color: #f9fafb; }
 
-    .sp-card-desc {
-        font-size: 13px;
+    .sp-card-sub {
+        font-size: 12.5px;
         color: #6b7280;
-        margin: 4px 0 0 0;
+        margin: 2px 0 0 0;
     }
-    .dark .sp-card-desc { color: #9ca3af; }
+    .dark .sp-card-sub { color: #9ca3af; }
 
-    /* Form inputs */
+    /* ---------- Form Inputs & Textareas ---------- */
     .sp-field {
-        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
     }
-    .sp-field:last-child {
-        margin-bottom: 0;
-    }
-
     .sp-label-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 6px;
+        gap: 12px;
     }
-
     .sp-label {
-        font-size: 13.5px;
+        font-size: 13px;
         font-weight: 600;
-        color: #374151;
+        line-height: 1.3;
+        color: #1f2937;
     }
-    .dark .sp-label { color: #d1d5db; }
+    .dark .sp-label { color: #e5e7eb; }
+
+    .sp-help {
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: #6b7280;
+        margin: 2px 0 0 0;
+    }
+    .dark .sp-help { color: #9ca3af; }
+
+    /* Input & Textarea with character counter positioning */
+    .sp-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
 
     .sp-input {
         width: 100%;
-        height: 42px;
-        padding: 0 14px;
-        font-size: 14px;
+        height: 40px;
+        box-sizing: border-box;
+        font-size: 13.5px;
+        line-height: 1.6;
         color: #111827;
         background: #ffffff;
-        border: 1px solid #d1d5db;
+        border: 1px solid #cbd5e1;
         border-radius: 8px;
-        box-sizing: border-box;
-        transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .sp-input:focus {
+        padding: 0 12px;
         outline: none;
-        border-color: #7e22ce;
-        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input-wrap .sp-input.has-counter {
+        padding-right: 74px;
     }
     .dark .sp-input {
         background: #1f2937;
         border-color: #4b5563;
         color: #f9fafb;
     }
-    .dark .sp-input:focus {
-        border-color: #a855f7;
-        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    .sp-input:focus {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .sp-input.has-error {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
     }
 
-    .sp-help-text {
+    .sp-textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #111827;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px 12px 22px 12px;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 60px;
+    }
+    .dark .sp-textarea {
+        background: #1f2937;
+        border-color: #4b5563;
+        color: #f9fafb;
+    }
+    .sp-textarea:focus {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .sp-textarea.has-error {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    /* Counter inside input / textarea */
+    .sp-char-counter {
+        position: absolute;
+        right: 10px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #9ca3af;
+        pointer-events: none;
+        user-select: none;
+    }
+    .sp-input-wrap .sp-input ~ .sp-char-counter {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .sp-input-wrap .sp-textarea ~ .sp-char-counter {
+        bottom: 6px;
+    }
+
+    /* ---------- Buttons & Actions ---------- */
+    .sp-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
+        transition: background .15s, transform .15s;
+    }
+    .sp-primary:hover { background: #6b21a8; transform: translateY(-1px); }
+    .sp-primary:active { transform: translateY(0); }
+    .sp-primary:focus-visible { outline: 2px solid #7e22ce; outline-offset: 2px; }
+    .sp-primary .material-symbols-outlined { font-size: 18px; }
+
+    /* Unsaved changes badge near Save button */
+    .sp-unsaved-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-size: 12px;
-        color: #6b7280;
-        margin-top: 5px;
-        line-height: 1.4;
+        font-weight: 600;
+        color: #b45309;
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        padding: 4px 10px;
+        border-radius: 9999px;
     }
-    .dark .sp-help-text { color: #9ca3af; }
+    .dark .sp-unsaved-badge {
+        color: #fde68a;
+        background: rgba(180, 83, 9, 0.25);
+        border-color: #b45309;
+    }
+    .sp-pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f59e0b;
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+    }
 
-    /* Checkered background for transparent logos */
+    /* Icon buttons for Maps / Copy */
+    .sp-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 26px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #4b5563;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .sp-icon-btn:hover {
+        color: #7e22ce;
+        background: #faf5ff;
+        border-color: #d8b4fe;
+    }
+    .dark .sp-icon-btn {
+        color: #d1d5db;
+        background: #374151;
+        border-color: #4b5563;
+    }
+    .dark .sp-icon-btn:hover {
+        color: #d8b4fe;
+        background: rgba(126, 34, 206, 0.2);
+        border-color: #7e22ce;
+    }
+    .sp-icon-btn .material-symbols-outlined { font-size: 14px; }
+
+    /* Subtle action buttons under logo preview */
+    .sp-btn-subtle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #374151;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .sp-btn-subtle:hover {
+        background: #faf5ff;
+        border-color: #7e22ce;
+        color: #7e22ce;
+    }
+    .sp-btn-subtle.is-danger {
+        color: #dc2626;
+    }
+    .sp-btn-subtle.is-danger:hover {
+        background: #fee2e2;
+        border-color: #fca5a5;
+        color: #b91c1c;
+    }
+    .dark .sp-btn-subtle {
+        background: #1f2937;
+        border-color: #4b5563;
+        color: #e5e7eb;
+    }
+    .dark .sp-btn-subtle:hover {
+        background: rgba(126, 34, 206, 0.2);
+        border-color: #7e22ce;
+        color: #d8b4fe;
+    }
+    .dark .sp-btn-subtle.is-danger:hover {
+        background: rgba(220, 38, 38, 0.2);
+        border-color: #ef4444;
+        color: #fca5a5;
+    }
+
+    /* ---------- Logo Two-Column & Dropzone ---------- */
+    .sp-logo-grid {
+        display: grid;
+        grid-template-columns: 140px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+    }
+    @media (max-width: 640px) {
+        .sp-logo-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
     .sp-checkerboard {
         background-color: #f8fafc;
         background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
                           linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
                           linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
                           linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
-        background-size: 16px 16px;
-        background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        background-size: 14px 14px;
+        background-position: 0 0, 0 7px, 7px -7px, -7px 0px;
     }
     .dark .sp-checkerboard {
         background-color: #1e293b;
@@ -304,15 +382,34 @@
                           linear-gradient(-45deg, transparent 75%, #0f172a 75%);
     }
 
-    /* Logo dropzone */
+    .sp-logo-preview {
+        width: 140px;
+        height: 140px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+    .dark .sp-logo-preview { border-color: #4b5563; }
+
     .sp-dropzone {
         border: 2px dashed #cbd5e1;
         border-radius: 10px;
-        padding: 20px;
+        padding: 16px 14px;
         text-align: center;
-        background: #f8fafc;
+        background: #ffffff;
         cursor: pointer;
         transition: all 0.15s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 140px;
+        box-sizing: border-box;
     }
     .sp-dropzone:hover, .sp-dropzone.is-dragover {
         border-color: #7e22ce;
@@ -326,209 +423,210 @@
         background: rgba(126, 34, 206, 0.1);
         border-color: #a855f7;
     }
-
-    /* Live Preview Bar (Simulates website header) */
-    .sp-brand-preview-wrap {
-        background: #79102C; /* Silk Power Maroon */
-        border-radius: 10px;
-        padding: 16px 20px;
-        color: #ffffff;
-        box-shadow: inset 0 1px 2px rgba(0,0,0,0.15), 0 4px 6px -1px rgba(0,0,0,0.1);
+    .sp-dropzone:focus-visible {
+        outline: 2px solid #7e22ce;
+        outline-offset: 2px;
     }
-    .sp-preview-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+    .sp-dropzone.has-error { border-color: #dc2626; }
+
+    /* ---------- Contact Details Grid (Side by side on Desktop, Stack on Mobile) ---------- */
+    .sp-contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 16px;
     }
-    .sp-preview-logo-box {
+    @media (max-width: 640px) {
+        .sp-contact-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .sp-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        letter-spacing: 0.02em;
+    }
+    .sp-pill-gray {
+        background: #f3f4f6;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+    }
+    .dark .sp-pill-gray {
+        background: #1f2937;
+        color: #9ca3af;
+        border-color: #374151;
+    }
+
+    .sp-error {
         display: flex;
         align-items: center;
-        gap: 14px;
-    }
-    .sp-preview-links {
-        display: none;
-        gap: 18px;
+        gap: 4px;
         font-size: 12px;
         font-weight: 500;
-        opacity: 0.85;
+        color: #dc2626;
+        margin: 4px 0 0 0;
     }
-    @media (min-width: 640px) {
-        .sp-preview-links { display: flex; }
-    }
-
-    /* Copy button */
-    .sp-btn-copy {
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: #6b7280;
-        font-size: 12px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 6px;
-        border-radius: 4px;
-        transition: all 0.15s;
-    }
-    .sp-btn-copy:hover {
-        color: #7e22ce;
-        background: #f3f4f6;
-    }
-    .dark .sp-btn-copy:hover {
-        color: #d8b4fe;
-        background: #374151;
-    }
-
-    /* Icon button */
-    .sp-map-link {
-        font-size: 12px;
-        font-weight: 600;
-        color: #7e22ce;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .sp-map-link:hover {
-        text-decoration: underline;
-    }
-    .dark .sp-map-link { color: #d8b4fe; }
-
-    /* Code block */
-    .sp-code-block {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 12px;
-        background: #0f172a;
-        color: #e2e8f0;
-        padding: 14px 16px;
-        border-radius: 8px;
-        overflow-x: auto;
-        line-height: 1.5;
-    }
+    .dark .sp-error { color: #fca5a5; }
 </style>
 
-<div class="sp-settings-page"
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="sp-petals" viewBox="34 0 172 69">
+        <path d="M68.80,39.40 C68.93,38.57 68.77,39.02 68.10,39.00 C67.43,38.98 66.18,38.97 64.80,39.30 C63.42,39.63 61.63,40.18 59.80,41.00 C57.97,41.82 55.67,43.00 53.80,44.20 C51.93,45.40 50.03,46.97 48.60,48.20 C47.17,49.43 46.52,50.02 45.20,51.60 C43.88,53.18 41.87,55.83 40.70,57.70 C39.53,59.57 38.85,61.15 38.20,62.80 C37.55,64.45 36.92,66.72 36.80,67.60 C36.68,68.48 36.90,68.08 37.50,68.10 C38.10,68.12 38.95,68.10 40.40,67.70 C41.85,67.30 44.58,66.37 46.20,65.70 C47.82,65.03 48.43,64.78 50.10,63.70 C51.77,62.62 54.52,60.62 56.20,59.20 C57.88,57.78 58.90,56.70 60.20,55.20 C61.50,53.70 62.82,52.07 64.00,50.20 C65.18,48.33 66.50,45.80 67.30,44.00 C68.10,42.20 68.67,40.23 68.80,39.40Z M70.30,39.20 C69.62,39.72 70.30,41.07 70.50,42.20 C70.70,43.33 70.93,44.47 71.50,46.00 C72.07,47.53 72.87,49.55 73.90,51.40 C74.93,53.25 76.23,55.27 77.70,57.10 C79.17,58.93 81.02,60.85 82.70,62.40 C84.38,63.95 86.42,65.43 87.80,66.40 C89.18,67.37 90.42,67.78 91.00,68.20 C91.58,68.62 89.35,68.78 91.30,68.90 C93.25,69.02 101.08,69.80 102.70,68.90 C104.32,68.00 101.78,65.37 101.00,63.50 C100.22,61.63 99.20,59.67 98.00,57.70 C96.80,55.73 95.13,53.38 93.80,51.70 C92.47,50.02 91.58,49.03 90.00,47.60 C88.42,46.17 86.08,44.28 84.30,43.10 C82.52,41.92 80.92,41.17 79.30,40.50 C77.68,39.83 76.10,39.32 74.60,39.10 C73.10,38.88 70.98,38.68 70.30,39.20Z" fill="currentColor"/>
+    </symbol>
+</svg>
+
+<div class="sp-page"
      x-data="siteSettingsEngine({
          initialName: '{{ settings.company_name|default:"Silk Power Limited"|escapejs }}',
-         initialOffice: '{{ settings.registered_office|default:""|escapejs }}',
-         initialSite: '{{ settings.project_site|default:""|escapejs }}',
-         initialLogoUrl: '{% if settings.logo %}{{ settings.logo.url|escapejs }}{% endif %}'
+         initialFooterTagline: '{{ settings.footer_tagline|default:"Clean Energy\nFor a Brighter Nepal"|escapejs }}',
+         initialCopyrightText: '{{ settings.copyright_text|default:"© 2025 Silk Power Limited. All rights reserved."|escapejs }}',
+         initialLinkedinUrl: '{{ settings.linkedin_url|default:""|escapejs }}',
+         initialFacebookUrl: '{{ settings.facebook_url|default:""|escapejs }}',
+         initialYoutubeUrl: '{{ settings.youtube_url|default:""|escapejs }}',
+         initialXTwitterUrl: '{{ settings.x_twitter_url|default:""|escapejs }}',
+         initialLogoUrl: '{% if settings.logo %}{{ settings.logo.url|escapejs }}{% endif %}',
+         serverErrors: { {% for field, msg in errors.items %}'{{ field|escapejs }}': true{% if not forloop.last %}, {% endif %}{% endfor %} }
      })"
      @keydown.window.prevent.ctrl.s="submitForm()"
      @keydown.window.prevent.cmd.s="submitForm()">
 
-    <!-- Top Action / Context Header -->
-    <header class="sp-header">
-        <div class="sp-title-area">
-            <h1>Site &amp; Corporate Settings</h1>
-            <div x-show="isDirty" x-cloak class="sp-badges">
-                <span class="sp-pill sp-pill-amber">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
-                    Unsaved changes
-                </span>
-            </div>
+    <!-- Page Header with Unsaved Changes Indicator & Single Save Button -->
+    <header class="sp-page-head">
+        <div>
+            <h1 class="sp-page-title">Site &amp; Corporate Settings</h1>
+            <p class="sp-page-sub">Configure global brand identity, legal entity name, official locations, and contact lines.</p>
         </div>
-
-        <div class="sp-actions">
-            <button type="button" x-show="isDirty" x-cloak @click="resetForm()" class="sp-btn-discard">
-                <span class="material-symbols-outlined" style="font-size: 18px;">restart_alt</span>
-                Discard
-            </button>
-            <button type="button" @click="submitForm()" class="sp-btn-save">
-                <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
-                <span>Save Changes</span>
-                <span style="font-size: 11px; opacity: 0.8; font-weight: normal; margin-left: 2px;">(Ctrl+S)</span>
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <span x-show="isDirty"
+                  x-cloak
+                  x-transition.opacity
+                  class="sp-unsaved-badge">
+                <span class="sp-pulse-dot"></span>
+                <span>Unsaved changes</span>
+            </span>
+            <button type="button" @click="submitForm()" class="sp-primary" :disabled="isSubmitting" :style="isSubmitting ? 'opacity:.7;cursor:wait' : ''">
+                <span class="material-symbols-outlined">save</span>
+                <span x-text="isSubmitting ? 'Saving…' : 'Save'">Save</span>
             </button>
         </div>
     </header>
 
     <!-- Main Settings Form -->
-    <form id="sp-settings-form" method="POST" enctype="multipart/form-data" @input="isDirty = true">
-        {% csrf_token %}
-        <input type="hidden" name="remove_logo" :value="removeLogo ? '1' : '0'">
+    <main class="sp-panel">
+        <form id="sp-settings-form" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="remove_logo" :value="removeLogo ? '1' : '0'">
 
-        <div class="sp-grid sp-grid-split">
-
-            <!-- LEFT COLUMN: Inputs & Asset Manager -->
-            <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="sp-stack">
 
                 <!-- 1. Corporate Identity -->
-                <div class="sp-card">
-                    <div class="sp-card-header">
+                <div class="sp-item is-accent-purple">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px;">
                         <div>
-                            <h2 class="sp-card-title">
-                                <span class="material-symbols-outlined" style="color: #7e22ce;">business</span>
+                            <h3 class="sp-card-title">
+                                <span class="material-symbols-outlined" style="color: #7e22ce; font-size: 19px;">business</span>
                                 Corporate Identity
-                            </h2>
-                            <p class="sp-card-desc">The official legal registered business name displayed in headers, footers, and copyright declarations.</p>
+                            </h3>
+                            <p class="sp-card-sub">The official legal registered business entity name displayed in headers, footers, and copyright declarations.</p>
                         </div>
                     </div>
 
                     <div class="sp-field">
-                        <div class="sp-label-row">
-                            <label for="company_name_input" class="sp-label">Company Legal Name</label>
-                            <span class="sp-help-text" x-text="companyName.length + ' chars'"></span>
+                        <label for="company_name_input" class="sp-label">Company Legal Name</label>
+                        <div class="sp-input-wrap">
+                            <input id="company_name_input"
+                                   type="text"
+                                   name="company_name"
+                                   x-model="companyName"
+                                   class="sp-input has-counter"
+                                   placeholder="e.g. Silk Power Limited"
+                                   maxlength="200"
+                                   :class="{ 'has-error': serverErrors.company_name }"
+                                   required>
+                            <span class="sp-char-counter" x-text="companyName.length + '/200'"></span>
                         </div>
-                        <input id="company_name_input"
-                               type="text"
-                               name="company_name"
-                               x-model="companyName"
-                               class="sp-input"
-                               placeholder="e.g. Silk Power Limited"
-                               required>
-                        <p class="sp-help-text">Used on the public navigation bar, legal pages, footer copyright, and email templates.</p>
+                        {% if errors.company_name %}<p class="sp-error"><span class="material-symbols-outlined" style="font-size: 14px;">error</span>{{ errors.company_name }}</p>{% endif %}
+                        <p class="sp-help">Used on public navigation bar, legal pages, footer copyright, and official notifications.</p>
                     </div>
                 </div>
 
-                <!-- 2. Logo Asset Management -->
-                <div class="sp-card">
-                    <div class="sp-card-header">
+                <!-- 2. Brand Logo Asset (Two-Column Layout) -->
+                <div class="sp-item is-accent-purple">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px;">
                         <div>
-                            <h2 class="sp-card-title">
-                                <span class="material-symbols-outlined" style="color: #7e22ce;">branding_watermark</span>
+                            <h3 class="sp-card-title">
+                                <span class="material-symbols-outlined" style="color: #7e22ce; font-size: 19px;">branding_watermark</span>
                                 Brand Logo Asset
-                            </h2>
-                            <p class="sp-card-desc">Upload high-resolution logo for headers, document generation, and external disclosures.</p>
+                            </h3>
+                            <p class="sp-card-sub">Upload high-resolution logo for headers, document generation, and external disclosures.</p>
                         </div>
                         <span class="sp-pill sp-pill-gray">SVG or Transparent PNG</span>
                     </div>
 
-                    <!-- Logo dropzone & controls -->
-                    <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; align-items: center;">
-                        
-                        <!-- Preview Box with transparency checkerboard -->
-                        <div class="sp-checkerboard"
-                             style="width: 140px; height: 100px; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
-                            <template x-if="logoPreviewUrl">
-                                <img :src="logoPreviewUrl" alt="Brand Logo Preview" style="max-width: 90%; max-height: 80%; object-fit: contain;">
-                            </template>
-                            <template x-if="!logoPreviewUrl">
-                                <div style="text-align: center; color: #79102C;">
-                                    <svg viewBox="34 0 172 69" width="90" height="36" role="img" preserveAspectRatio="xMidYMid meet">
-                                        <!-- Fallback Silk Power petals -->
-                                        <path d="M68.80,39.40 C68.93,38.57 68.77,39.02 68.10,39.00 C67.43,38.98 66.18,38.97 64.80,39.30 C63.42,39.63 61.63,40.18 59.80,41.00 C57.97,41.82 55.67,43.00 53.80,44.20 C51.93,45.40 50.03,46.97 48.60,48.20 C47.17,49.43 46.52,50.02 45.20,51.60 C43.88,53.18 41.87,55.83 40.70,57.70 C39.53,59.57 38.85,61.15 38.20,62.80 C37.55,64.45 36.92,66.72 36.80,67.60 C36.68,68.48 36.90,68.08 37.50,68.10 C38.10,68.12 38.95,68.10 40.40,67.70 C41.85,67.30 44.58,66.37 46.20,65.70 C47.82,65.03 48.43,64.78 50.10,63.70 C51.77,62.62 54.52,60.62 56.20,59.20 C57.88,57.78 58.90,56.70 60.20,55.20 C61.50,53.70 62.82,52.07 64.00,50.20 C65.18,48.33 66.50,45.80 67.30,44.00 C68.10,42.20 68.67,40.23 68.80,39.40Z M70.30,39.20 C69.62,39.72 70.30,41.07 70.50,42.20 C70.70,43.33 70.93,44.47 71.50,46.00 C72.07,47.53 72.87,49.55 73.90,51.40 C74.93,53.25 76.23,55.27 77.70,57.10 C79.17,58.93 81.02,60.85 82.70,62.40 C84.38,63.95 86.42,65.43 87.80,66.40 C89.18,67.37 90.42,67.78 91.00,68.20 C91.58,68.62 89.35,68.78 91.30,68.90 C93.25,69.02 101.08,69.80 102.70,68.90 C104.32,68.00 101.78,65.37 101.00,63.50 C100.22,61.63 99.20,59.67 98.00,57.70 C96.80,55.73 95.13,53.38 93.80,51.70 C92.47,50.02 91.58,49.03 90.00,47.60 C88.42,46.17 86.08,44.28 84.30,43.10 C82.52,41.92 80.92,41.17 79.30,40.50 C77.68,39.83 76.10,39.32 74.60,39.10 C73.10,38.88 70.98,38.68 70.30,39.20Z" fill="#79102C"/>
-                                    </svg>
-                                    <span style="display: block; font-size: 10px; color: #64748b; margin-top: 2px;">Default SVG</span>
-                                </div>
-                            </template>
+                    <!-- Two-column: Left preview 140x140 with buttons, Right upload dropzone -->
+                    <div class="sp-logo-grid">
+
+                        <!-- Left Column: 140x140 Preview + Replace & Remove Controls -->
+                        <div style="display: flex; flex-direction: column; gap: 8px; width: 140px; flex-shrink: 0;">
+                            <div class="sp-checkerboard sp-logo-preview">
+                                <template x-if="logoPreviewUrl">
+                                    <img :src="logoPreviewUrl" alt="Brand Logo Preview" style="max-width: 88%; max-height: 88%; object-fit: contain;">
+                                </template>
+                                <template x-if="!logoPreviewUrl">
+                                    <div style="text-align: center; color: #79102C; padding: 10px;">
+                                        <svg viewBox="34 0 172 69" width="76" height="30" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="color: #79102C;"><use href="#sp-petals"/></svg>
+                                        <span style="display: block; font-size: 10.5px; font-weight: 500; color: #64748b; margin-top: 4px;">Default SVG</span>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Replace and Remove Buttons under the preview -->
+                            <div style="display: flex; gap: 6px; width: 100%;">
+                                <button type="button"
+                                        @click="$refs.logoFileInput.click()"
+                                        class="sp-btn-subtle"
+                                        style="flex: 1; justify-content: center;"
+                                        title="Select a replacement logo file">
+                                    <span class="material-symbols-outlined" style="font-size: 15px;">sync</span>
+                                    <span>Replace</span>
+                                </button>
+                                <button type="button"
+                                        x-show="logoPreviewUrl"
+                                        x-cloak
+                                        @click="clearLogo()"
+                                        class="sp-btn-subtle is-danger"
+                                        style="padding: 0 8px; justify-content: center;"
+                                        title="Remove uploaded logo and revert to default brand SVG">
+                                    <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <!-- Dropzone input area -->
-                        <div>
+                        <!-- Right Column: Reduced height Dropzone Area -->
+                        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
                             <div class="sp-dropzone"
-                                 :class="{ 'is-dragover': isDragging }"
+                                 :class="{ 'is-dragover': isDragging, 'has-error': logoError || serverErrors.logo }"
                                  @dragover.prevent="isDragging = true"
                                  @dragleave.prevent="isDragging = false"
                                  @drop.prevent="handleFileDrop($event)"
+                                 role="button"
+                                 tabindex="0"
+                                 aria-label="Upload brand logo"
+                                 @keydown.enter.prevent="$refs.logoFileInput.click()"
+                                 @keydown.space.prevent="$refs.logoFileInput.click()"
                                  @click="$refs.logoFileInput.click()">
-                                
-                                <span class="material-symbols-outlined" style="font-size: 28px; color: #7e22ce;">cloud_upload</span>
-                                <p style="font-size: 13px; font-weight: 600; color: #374151; margin: 4px 0 2px 0;">
+
+                                <span class="material-symbols-outlined" style="font-size: 26px; color: #7e22ce;">cloud_upload</span>
+                                <p style="font-size: 13px; font-weight: 600; color: #1f2937; margin: 4px 0 2px 0;">
                                     Click or drag &amp; drop to upload
                                 </p>
                                 <p style="font-size: 11.5px; color: #6b7280; margin: 0;">
-                                    SVG, PNG, or WebP up to 5MB (height 48-72px recommended)
+                                    SVG, PNG, or WebP up to 5MB (height 48–72px recommended)
                                 </p>
                                 <input type="file"
                                        name="logo"
@@ -538,183 +636,187 @@
                                        @change="handleFileSelect($event)">
                             </div>
 
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
-                                <span x-show="fileName" x-cloak style="font-size: 12px; color: #059669; font-weight: 500;" x-text="'Selected: ' + fileName"></span>
-                                <button type="button"
-                                        x-show="logoPreviewUrl"
-                                        x-cloak
-                                        @click="clearLogo()"
-                                        style="font-size: 12px; color: #dc2626; background: none; border: none; cursor: pointer; padding: 0;">
-                                    Reset to Default Brand SVG
-                                </button>
-                            </div>
+                            <p x-show="logoError" x-cloak class="sp-error" x-text="logoError"></p>
+                            {% if errors.logo %}<p class="sp-error" x-show="!logoError"><span class="material-symbols-outlined" style="font-size: 14px;">error</span>{{ errors.logo }}</p>{% endif %}
+
+                            <span x-show="fileName" x-cloak style="font-size: 12px; color: #059669; font-weight: 500;" x-text="'Selected file: ' + fileName"></span>
                         </div>
 
                     </div>
                 </div>
 
-                <!-- 3. Official Corporate Locations -->
-                <div class="sp-card">
+                <!-- Card 3: Footer Branding & Legal Copyright -->
+                <div class="sp-item is-accent-purple">
                     <div class="sp-card-header">
+                        <div class="sp-card-icon">
+                            <span class="material-symbols-outlined">copyright</span>
+                        </div>
+                        <div class="sp-card-titles">
+                            <h3 class="sp-card-title">
+                                Footer Branding &amp; Legal Copyright
+                            </h3>
+                            <p class="sp-card-sub">Corporate slogan and legal copyright notice displayed across the website footer.</p>
+                        </div>
+                    </div>
+
+                    <div class="sp-form-grid">
+                        <!-- Footer Tagline -->
+                        <div class="sp-field">
+                            <div class="sp-label-row">
+                                <label for="footer_tagline_input" class="sp-label" style="display: flex; align-items: center; gap: 6px;">
+                                    <span class="material-symbols-outlined" style="font-size: 15px; color: #6b7280;">format_quote</span>
+                                    Footer Tagline / Slogan
+                                </label>
+                                <span class="sp-counter" x-text="`${footerTagline ? footerTagline.length : 0} chars`"></span>
+                            </div>
+                            <div class="sp-input-wrap">
+                                <textarea id="footer_tagline_input"
+                                          name="footer_tagline"
+                                          x-model="footerTagline"
+                                          rows="2"
+                                          class="sp-textarea"
+                                          placeholder="e.g. Clean Energy&#10;For a Brighter Nepal"></textarea>
+                            </div>
+                            <p class="sp-help">Text shown alongside the white logo in the footer (use enter for multiple lines).</p>
+                        </div>
+
+                        <!-- Copyright Notice -->
+                        <div class="sp-field">
+                            <div class="sp-label-row">
+                                <label for="copyright_text_input" class="sp-label" style="display: flex; align-items: center; gap: 6px;">
+                                    <span class="material-symbols-outlined" style="font-size: 15px; color: #6b7280;">copyright</span>
+                                    Copyright Notice
+                                </label>
+                                <span class="sp-counter" x-text="`${copyrightText ? copyrightText.length : 0} chars`"></span>
+                            </div>
+                            <div class="sp-input-wrap">
+                                <input id="copyright_text_input"
+                                       type="text"
+                                       name="copyright_text"
+                                       x-model="copyrightText"
+                                       class="sp-input"
+                                       placeholder="e.g. © 2025 Silk Power Limited. All rights reserved.">
+                            </div>
+                            <p class="sp-help">Legal copyright notice displayed on the bottom right of every page.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Live Contact & Public Channels Overview -->
+                <div class="sp-item is-accent-purple" style="background: #faf5ff; border: 1px solid #e9d5ff;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
                         <div>
-                            <h2 class="sp-card-title">
-                                <span class="material-symbols-outlined" style="color: #7e22ce;">pin_drop</span>
-                                Official Locations
-                            </h2>
-                            <p class="sp-card-desc">Addresses shown in the website footer, contact section, and compliance disclosures.</p>
-                        </div>
-                    </div>
-
-                    <!-- Registered Office -->
-                    <div class="sp-field">
-                        <div class="sp-label-row">
-                            <label for="registered_office_input" class="sp-label" style="display: flex; align-items: center; gap: 6px;">
-                                <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">apartment</span>
-                                Registered Headquarters
-                            </label>
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(registeredOffice)"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="sp-map-link">
-                                    <span class="material-symbols-outlined" style="font-size: 14px;">open_in_new</span>
-                                    Google Maps
-                                </a>
-                                <button type="button" @click="copyToClipboard(registeredOffice, 'office')" class="sp-btn-copy">
-                                    <span class="material-symbols-outlined" style="font-size: 14px;" x-text="copiedTarget === 'office' ? 'check' : 'content_copy'"></span>
-                                    <span x-text="copiedTarget === 'office' ? 'Copied!' : 'Copy'"></span>
-                                </button>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="material-symbols-outlined" style="color: #7e22ce; font-size: 22px;">support_agent</span>
+                                <h3 class="sp-card-title" style="color: #581c87; margin: 0;">Contact &amp; Public Channels Hub</h3>
+                                <span style="font-size: 11px; font-weight: 700; color: #7e22ce; background: #f3e8ff; padding: 2px 8px; border-radius: 9999px;">Live Overview</span>
                             </div>
+                            <p class="sp-card-sub" style="color: #6b21a8; margin-top: 4px;">All official contact lines, offices, social media channels, and incoming inquiries are centrally managed in the Contact Hub.</p>
                         </div>
-                        <input id="registered_office_input"
-                               type="text"
-                               name="registered_office"
-                               x-model="registeredOffice"
-                               class="sp-input"
-                               placeholder="e.g. Madhyapur Thimi Municipality, Ward No. 3, Bhaktapur, Nepal"
-                               required>
-                        <p class="sp-help-text">Corporate headquarters as registered with the Office of the Company Registrar (OCR), Nepal.</p>
+                        <a href="{% url 'contact-view' %}" class="sp-primary" style="text-decoration: none;">
+                            <span class="material-symbols-outlined">launch</span>
+                            <span>Manage in Contact Settings</span>
+                        </a>
                     </div>
 
-                    <!-- Project Site -->
-                    <div class="sp-field">
-                        <div class="sp-label-row">
-                            <label for="project_site_input" class="sp-label" style="display: flex; align-items: center; gap: 6px;">
-                                <span class="material-symbols-outlined" style="font-size: 16px; color: #6b7280;">water_drop</span>
-                                Primary Project Site (Hydropower)
-                            </label>
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(projectSite)"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="sp-map-link">
-                                    <span class="material-symbols-outlined" style="font-size: 14px;">open_in_new</span>
-                                    Google Maps
-                                </a>
-                                <button type="button" @click="copyToClipboard(projectSite, 'site')" class="sp-btn-copy">
-                                    <span class="material-symbols-outlined" style="font-size: 14px;" x-text="copiedTarget === 'site' ? 'check' : 'content_copy'"></span>
-                                    <span x-text="copiedTarget === 'site' ? 'Copied!' : 'Copy'"></span>
-                                </button>
-                            </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e9d5ff;">
+                        <div style="background: #fff; padding: 12px 14px; border-radius: 8px; border: 1px solid #f3e8ff;">
+                            <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #6b7280; letter-spacing: 0.05em;">Registered Office</span>
+                            <p style="margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #111827;">{{ settings.registered_office|default:"Not specified" }}</p>
                         </div>
-                        <input id="project_site_input"
-                               type="text"
-                               name="project_site"
-                               x-model="projectSite"
-                               class="sp-input"
-                               placeholder="e.g. Khumbu-Pasang Lhamu Rural Municipality, Solukhumbu District, Nepal"
-                               required>
-                        <p class="sp-help-text">Primary site location for the 24.8 MW Luja Khola Hydropower Project.</p>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- RIGHT COLUMN: Real-Time Live Brand Preview & Developer Specs -->
-            <div style="display: flex; flex-direction: column; gap: 24px;">
-
-                <!-- Real-Time Website Header Mockup -->
-                <div class="sp-card" style="padding: 20px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                        <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em;">
-                            Live Website Navigation Preview
-                        </span>
-                        <span class="sp-pill sp-pill-purple" style="font-size: 10.5px;">Real-Time</span>
-                    </div>
-
-                    <!-- Simulated Header Bar -->
-                    <div class="sp-brand-preview-wrap">
-                        <div class="sp-preview-header">
-                            <div class="sp-preview-logo-box">
-                                <template x-if="logoPreviewUrl">
-                                    <img :src="logoPreviewUrl" alt="Brand Logo" style="height: 38px; width: auto; object-fit: contain;">
-                                </template>
-                                <template x-if="!logoPreviewUrl">
-                                    <!-- Fallback white petals for maroon header -->
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <svg viewBox="34 0 172 69" width="110" height="38" role="img" preserveAspectRatio="xMidYMid meet">
-                                            <path d="M68.80,39.40 C68.93,38.57 68.77,39.02 68.10,39.00 C67.43,38.98 66.18,38.97 64.80,39.30 C63.42,39.63 61.63,40.18 59.80,41.00 C57.97,41.82 55.67,43.00 53.80,44.20 C51.93,45.40 50.03,46.97 48.60,48.20 C47.17,49.43 46.52,50.02 45.20,51.60 C43.88,53.18 41.87,55.83 40.70,57.70 C39.53,59.57 38.85,61.15 38.20,62.80 C37.55,64.45 36.92,66.72 36.80,67.60 C36.68,68.48 36.90,68.08 37.50,68.10 C38.10,68.12 38.95,68.10 40.40,67.70 C41.85,67.30 44.58,66.37 46.20,65.70 C47.82,65.03 48.43,64.78 50.10,63.70 C51.77,62.62 54.52,60.62 56.20,59.20 C57.88,57.78 58.90,56.70 60.20,55.20 C61.50,53.70 62.82,52.07 64.00,50.20 C65.18,48.33 66.50,45.80 67.30,44.00 C68.10,42.20 68.67,40.23 68.80,39.40Z M70.30,39.20 C69.62,39.72 70.30,41.07 70.50,42.20 C70.70,43.33 70.93,44.47 71.50,46.00 C72.07,47.53 72.87,49.55 73.90,51.40 C74.93,53.25 76.23,55.27 77.70,57.10 C79.17,58.93 81.02,60.85 82.70,62.40 C84.38,63.95 86.42,65.43 87.80,66.40 C89.18,67.37 90.42,67.78 91.00,68.20 C91.58,68.62 89.35,68.78 91.30,68.90 C93.25,69.02 101.08,69.80 102.70,68.90 C104.32,68.00 101.78,65.37 101.00,63.50 C100.22,61.63 99.20,59.67 98.00,57.70 C96.80,55.73 95.13,53.38 93.80,51.70 C92.47,50.02 91.58,49.03 90.00,47.60 C88.42,46.17 86.08,44.28 84.30,43.10 C82.52,41.92 80.92,41.17 79.30,40.50 C77.68,39.83 76.10,39.32 74.60,39.10 C73.10,38.88 70.98,38.68 70.30,39.20Z" fill="#FFFFFF"/>
-                                        </svg>
-                                    </div>
-                                </template>
-                                <div>
-                                    <span style="display: block; font-size: 13px; font-weight: 700; line-height: 1.2;" x-text="companyName"></span>
-                                    <span style="font-size: 9.5px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.08em;">Clean Energy for Nepal</span>
-                                </div>
-                            </div>
-                            <div class="sp-preview-links">
-                                <span>About</span>
-                                <span>Projects</span>
-                                <span>Sustainability</span>
-                                <span>Contact</span>
-                            </div>
+                        <div style="background: #fff; padding: 12px 14px; border-radius: 8px; border: 1px solid #f3e8ff;">
+                            <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #6b7280; letter-spacing: 0.05em;">Official Phone / Hotline</span>
+                            <p style="margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #111827;">{{ settings.contact_number|default:"Not specified" }}</p>
                         </div>
-                    </div>
-
-                    <!-- Footer & Document Mockup -->
-                    <div style="margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; font-size: 12px; color: #475569;" class="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
-                        <div style="font-weight: 600; color: #0f172a; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;" class="dark:text-white">
-                            <span>Footer Information Preview</span>
-                            <span class="material-symbols-outlined" style="font-size: 16px;">receipt_long</span>
+                        <div style="background: #fff; padding: 12px 14px; border-radius: 8px; border: 1px solid #f3e8ff;">
+                            <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #6b7280; letter-spacing: 0.05em;">Official Email Line</span>
+                            <p style="margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #111827;">{{ settings.contact_email|default:"Not specified" }}</p>
                         </div>
-                        <div style="line-height: 1.6;">
-                            <div><strong>Registered Office:</strong> <span x-text="registeredOffice || 'None specified'"></span></div>
-                            <div style="margin-top: 4px;"><strong>Project Location:</strong> <span x-text="projectSite || 'None specified'"></span></div>
-                            <div style="margin-top: 6px; font-size: 11px; color: #64748b;">
-                                &copy; 2025 <span x-text="companyName"></span>. All rights reserved.
+                        <div style="background: #fff; padding: 12px 14px; border-radius: 8px; border: 1px solid #f3e8ff;">
+                            <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #6b7280; letter-spacing: 0.05em;">Social Channels</span>
+                            <div style="display: flex; gap: 6px; align-items: center; margin-top: 6px;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700; {% if settings.linkedin_url %}background: #0077b5; color: #fff;{% else %}background: #e5e7eb; color: #9ca3af;{% endif %}" title="LinkedIn: {% if settings.linkedin_url %}{{ settings.linkedin_url }}{% else %}Not configured{% endif %}">in</span>
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700; {% if settings.facebook_url %}background: #1877f2; color: #fff;{% else %}background: #e5e7eb; color: #9ca3af;{% endif %}" title="Facebook: {% if settings.facebook_url %}{{ settings.facebook_url }}{% else %}Not configured{% endif %}">f</span>
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700; {% if settings.youtube_url %}background: #ff0000; color: #fff;{% else %}background: #e5e7eb; color: #9ca3af;{% endif %}" title="YouTube: {% if settings.youtube_url %}{{ settings.youtube_url }}{% else %}Not configured{% endif %}">▶</span>
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700; {% if settings.x_twitter_url %}background: #000; color: #fff;{% else %}background: #e5e7eb; color: #9ca3af;{% endif %}" title="X / Twitter: {% if settings.x_twitter_url %}{{ settings.x_twitter_url }}{% else %}Not configured{% endif %}">𝕏</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-
-
             </div>
-
-        </div>
-    </form>
+        </form>
+    </main>
 
 </div>
 
 <script>
     function siteSettingsEngine(config) {
+        const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+        const ALLOWED_EXT = ['svg', 'png', 'webp', 'jpg', 'jpeg'];
+
         return {
             isDirty: false,
             isDragging: false,
+            isSubmitting: false,
             removeLogo: false,
-            copiedTarget: null,
             fileName: '',
+            logoError: '',
+            serverErrors: config.serverErrors || {},
 
             companyName: config.initialName,
-            registeredOffice: config.initialOffice,
-            projectSite: config.initialSite,
+            footerTagline: config.initialFooterTagline,
+            copyrightText: config.initialCopyrightText,
+            linkedinUrl: config.initialLinkedinUrl,
+            facebookUrl: config.initialFacebookUrl,
+            youtubeUrl: config.initialYoutubeUrl,
+            xTwitterUrl: config.initialXTwitterUrl,
             logoPreviewUrl: config.initialLogoUrl,
 
             initialName: config.initialName,
-            initialOffice: config.initialOffice,
-            initialSite: config.initialSite,
+            initialFooterTagline: config.initialFooterTagline,
+            initialCopyrightText: config.initialCopyrightText,
+            initialLinkedinUrl: config.initialLinkedinUrl,
+            initialFacebookUrl: config.initialFacebookUrl,
+            initialYoutubeUrl: config.initialYoutubeUrl,
+            initialXTwitterUrl: config.initialXTwitterUrl,
             initialLogoUrl: config.initialLogoUrl,
+
+            init() {
+                this.$watch('companyName', (val) => {
+                    delete this.serverErrors.company_name;
+                    if (val !== this.initialName) this.isDirty = true;
+                });
+                this.$watch('footerTagline', (val) => {
+                    if (val !== this.initialFooterTagline) this.isDirty = true;
+                });
+                this.$watch('copyrightText', (val) => {
+                    if (val !== this.initialCopyrightText) this.isDirty = true;
+                });
+                this.$watch('linkedinUrl', (val) => {
+                    if (val !== this.initialLinkedinUrl) this.isDirty = true;
+                });
+                this.$watch('facebookUrl', (val) => {
+                    if (val !== this.initialFacebookUrl) this.isDirty = true;
+                });
+                this.$watch('youtubeUrl', (val) => {
+                    if (val !== this.initialYoutubeUrl) this.isDirty = true;
+                });
+                this.$watch('xTwitterUrl', (val) => {
+                    if (val !== this.initialXTwitterUrl) this.isDirty = true;
+                });
+            },
+
+            validateLogo(file) {
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                if (!ALLOWED_EXT.includes(ext)) {
+                    return 'Unsupported file type. Use SVG, PNG, WebP or JPG.';
+                }
+                if (file.size > MAX_LOGO_BYTES) {
+                    return 'File is too large (' + (file.size / 1048576).toFixed(1) + ' MB). Maximum is 5 MB.';
+                }
+                return '';
+            },
 
             handleFileSelect(e) {
                 const file = e.target.files[0];
@@ -724,13 +826,19 @@
             handleFileDrop(e) {
                 this.isDragging = false;
                 const file = e.dataTransfer.files[0];
-                if (file) {
-                    this.$refs.logoFileInput.files = e.dataTransfer.files;
-                    this.processFile(file);
-                }
+                if (file) this.processFile(file, e.dataTransfer.files);
             },
 
-            processFile(file) {
+            processFile(file, fileList) {
+                const error = this.validateLogo(file);
+                if (error) {
+                    this.logoError = error;
+                    this.$refs.logoFileInput.value = '';
+                    return;
+                }
+                this.logoError = '';
+                delete this.serverErrors.logo;
+                if (fileList) this.$refs.logoFileInput.files = fileList;
                 this.fileName = file.name;
                 this.removeLogo = false;
                 this.logoPreviewUrl = URL.createObjectURL(file);
@@ -740,29 +848,23 @@
             clearLogo() {
                 this.logoPreviewUrl = '';
                 this.fileName = '';
+                this.logoError = '';
                 this.removeLogo = true;
                 if (this.$refs.logoFileInput) this.$refs.logoFileInput.value = '';
                 this.isDirty = true;
             },
 
-            resetForm() {
-                this.companyName = this.initialName;
-                this.registeredOffice = this.initialOffice;
-                this.projectSite = this.initialSite;
-                this.logoPreviewUrl = this.initialLogoUrl;
-                this.removeLogo = false;
-                this.fileName = '';
-                if (this.$refs.logoFileInput) this.$refs.logoFileInput.value = '';
-                this.isDirty = false;
-            },
-
             submitForm() {
+                if (this.isSubmitting || this.logoError) return;
                 const form = document.getElementById('sp-settings-form');
-                if (form) form.submit();
+                if (!form) return;
+                if (!form.reportValidity()) return;
+                this.isSubmitting = true;
+                form.requestSubmit();
             },
 
             copyToClipboard(text, targetKey) {
-                if (!text) return;
+                if (!text || !navigator.clipboard) return;
                 navigator.clipboard.writeText(text).then(() => {
                     this.copiedTarget = targetKey;
                     setTimeout(() => {

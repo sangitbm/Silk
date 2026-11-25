@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 
 const icons = {
   shield: (
@@ -76,7 +78,7 @@ const FoundingPrinciples = () => {
     const fetchPrinciples = async () => {
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/api/about/principles/'
+          `${API_BASE}/api/about/principles/`
         );
 
         if (!response.ok) {

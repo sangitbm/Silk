@@ -23,7 +23,9 @@ class AboutCompanyAPIView(RetrieveAPIView):
     serializer_class = AboutCompanySerializer
 
     def get_object(self):
-        company, _ = AboutCompany.objects.get_or_create(pk=1)
+        company = AboutCompany.objects.first()
+        if not company:
+            company = AboutCompany.objects.create()
         return company
 
 

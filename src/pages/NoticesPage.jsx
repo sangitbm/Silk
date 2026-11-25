@@ -4,10 +4,15 @@ import NoticesList from '../components/notices/NoticesList';
 import NoticeDetailModal from '../components/notices/NoticeDetailModal';
 import NoticeAlertSubscribe from '../components/notices/NoticeAlertSubscribe';
 
-const API_URL = 'http://127.0.0.1:8000/api/notices/';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+const API_URL = `${API_BASE}/api/notices/`;
+const SETTINGS_URL = `${API_BASE}/api/notices/settings/`;
+const CATEGORIES_URL = `${API_BASE}/api/notices/categories/`;
 
 const NoticesPage = () => {
   const [notices, setNotices] = useState([]);
+  const [noticeSettings, setNoticeSettings] = useState(null);
+  const [categories, setCategories] = useState([]);
   const [selectedNotice, setSelectedNotice] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -15,13 +20,29 @@ const NoticesPage = () => {
   useEffect(() => {
     const fetchNotices = async () => {
       try {
-        const response = await fetch(API_URL);
+        const [response, settingsRes, categoriesRes] = await Promise.all([
+          fetch(API_URL),
+          fetch(SETTINGS_URL).catch(() => null),
+          fetch(CATEGORIES_URL).catch(() => null),
+        ]);
 
         if (!response.ok) {
           throw new Error('Failed to load notices.');
         }
 
         const data = await response.json();
+        if (settingsRes && settingsRes.ok) {
+          const settingsData = await settingsRes.json();
+          setNoticeSettings(settingsData);
+        }
+
+        if (categoriesRes && categoriesRes.ok) {
+          const categoriesData = await categoriesRes.json();
+          const names = (categoriesData || [])
+            .map((c) => (typeof c === 'string' ? c : c.name))
+            .filter(Boolean);
+          setCategories(names);
+        }
 
         const formattedNotices = data.map((notice) => {
           const date = new Date(`${notice.published_date}T00:00:00`);
@@ -107,18 +128,20 @@ const NoticesPage = () => {
         {!loading && !error && (
           <NoticesList
             notices={notices}
+            availableCategories={categories}
             onSelectNotice={(notice) =>
               setSelectedNotice(notice)
             }
           />
         )}
 
-        <NoticeAlertSubscribe />
+        <NoticeAlertSubscribe settings={noticeSettings} />
       </div>
 
       {selectedNotice && (
         <NoticeDetailModal
           notice={selectedNotice}
+          settings={noticeSettings}
           onClose={() => setSelectedNotice(null)}
         />
       )}

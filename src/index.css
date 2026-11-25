@@ -37,3 +37,10 @@ body {
 .animate-slide-in {
   animation: slideInToast 0.3s ease-out;
 }
+
+/* Global Select & Option Typography consistency */
+select, select option, select optgroup {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.4;
+}

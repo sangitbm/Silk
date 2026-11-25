@@ -5,6 +5,7 @@ from .views import (
     MediaArticleDetailAPIView,
     GalleryImageListAPIView,
     MediaVideoListAPIView,
+    MediaKitAssetListAPIView,
 )
 
 urlpatterns = [
@@ -27,5 +28,10 @@ urlpatterns = [
         "media/videos/",
         MediaVideoListAPIView.as_view(),
         name="media-videos",
+    ),
+    path(
+        "media/kit/",
+        MediaKitAssetListAPIView.as_view(),
+        name="media-kit",
     ),
 ]

@@ -14,7 +14,6 @@ import InvestorRelationsPage from './pages/InvestorRelationsPage';
 import ContactUsPage from './pages/ContactUsPage';
 import MediaPage from './pages/MediaPage';
 import NoticesPage from './pages/NoticesPage';
-import PlaceholderPage from './pages/PlaceholderPage';
 
 // ScrollToTop component for smooth navigation
 const ScrollToTop = () => {
@@ -31,20 +30,15 @@ const ScrollToTop = () => {
   return null;
 };
 
-// Layout component to conditionally render the Footer
+// Layout component to render Navbar and Footer
 const Layout = ({ children }) => {
-  const location = useLocation();
-  // 👇 Check if the current page is the Sustainability page
-  const isSustainabilityPage = location.pathname === '/sustainability';
-
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
       <main className="flex-grow">
         {children}
       </main>
-      {/* 👇 Only render Footer if it's NOT the Sustainability page */}
-      {!isSustainabilityPage && <Footer />}
+      <Footer />
     </div>
   );
 };

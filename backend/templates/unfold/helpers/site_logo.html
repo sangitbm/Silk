@@ -1,0 +1,21 @@
+{% load i18n %}
+
+<a href="{% url 'admin:index' %}" class="flex items-center gap-3 no-underline min-w-0">
+    {% if site_logo.light and site_logo.dark %}
+        <img src="{{ site_logo.dark }}" alt="{% trans 'Home' %}" class="h-8 hidden dark:block flex-shrink-0"/>
+        <img src="{{ site_logo.light }}" alt="{% trans 'Home' %}" class="h-8 block dark:hidden flex-shrink-0"/>
+    {% else %}
+        <img src="{{ site_logo }}" class="h-8 flex-shrink-0" alt="{% trans 'Home' %}"/>
+    {% endif %}
+
+    <div class="flex flex-col min-w-0 leading-tight">
+        <span class="font-semibold text-sm truncate text-font-default-light dark:text-font-default-dark">
+            {{ site_header|default:"SILK POWER" }}
+        </span>
+        {% if site_subheader %}
+        <span class="text-xs truncate text-subtle">
+            {{ site_subheader }}
+        </span>
+        {% endif %}
+    </div>
+</a>

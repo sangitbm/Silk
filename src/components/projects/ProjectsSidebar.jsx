@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const ProjectsSidebar = ({ projects = [], selectedSlug, onSelectProject }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const selectedProject = projects.find(p => p.slug === selectedSlug);
+
   return (
     <div className="w-full lg:w-64 flex-shrink-0 flex flex-col justify-between gap-6">
-      <div>
+      {/* Mobile toggle */}
+      <button
+        className="lg:hidden w-full flex justify-between items-center px-4 py-3 bg-brand-lightGray border border-gray-200 rounded-lg text-sm font-semibold text-brand-maroon"
+        onClick={() => setMobileOpen(o => !o)}
+      >
+        <span>{selectedProject?.name || 'Select Project'}</span>
+        <svg className={`w-4 h-4 transition-transform ${mobileOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div className={`${mobileOpen ? 'block' : 'hidden'} lg:block`}>
         <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-4 mb-2">
           Projects Portfolio
         </h3>
@@ -15,7 +28,7 @@ const ProjectsSidebar = ({ projects = [], selectedSlug, onSelectProject }) => {
               <li key={project.id || project.slug}>
                 <button
                   type="button"
-                  onClick={() => onSelectProject && onSelectProject(project.slug)}
+                  onClick={() => { onSelectProject && onSelectProject(project.slug); setMobileOpen(false); }}
                   className={`w-full text-left px-4 py-3 text-sm transition-colors border-l-2 flex flex-col ${
                     isSelected
                       ? 'border-brand-maroon bg-brand-lightGray text-brand-maroon font-semibold shadow-sm'

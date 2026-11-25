@@ -1,0 +1,1231 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+
+<style>
+    [x-cloak] { display: none !important; }
+
+    /* ---------- Page Container & Navigation ---------- */
+    .sp-page {
+        max-width: 1240px;
+        padding: 0 32px 32px 16px;
+        box-sizing: border-box;
+    }
+    .sp-page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-page-head { border-color: #374151; }
+    
+    .sp-page-title {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        color: #111827;
+        letter-spacing: -0.02em;
+    }
+    .dark .sp-page-title { color: #fff; }
+
+    .sp-layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+    }
+    .sp-mobile-nav { display: none; }
+    .sp-desktop-nav { display: flex; }
+    @media (max-width: 900px) {
+        .sp-layout { flex-direction: column; }
+        .sp-desktop-nav { display: none !important; }
+        .sp-mobile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            position: relative;
+            z-index: 30;
+            margin-bottom: 6px;
+        }
+    }
+    .sp-mobile-nav-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        margin: 0;
+    }
+    .dark .sp-mobile-nav-label { color: #9ca3af; }
+
+    .sp-mobile-nav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-mobile-nav-btn:hover {
+        border-color: #9ca3af;
+    }
+    .sp-mobile-nav-btn:focus, .sp-mobile-nav-btn.is-open {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .sp-mobile-nav-btn {
+        background: #111827;
+        border-color: #374151;
+        color: #f9fafb;
+    }
+    .dark .sp-mobile-nav-btn:hover {
+        border-color: #6b7280;
+    }
+    .dark .sp-mobile-nav-btn:focus, .dark .sp-mobile-nav-btn.is-open {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+
+    .sp-mobile-nav-current {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sp-mobile-nav-arrow {
+        font-size: 20px;
+        color: #6b7280;
+        transition: transform .15s ease;
+        flex-shrink: 0;
+    }
+    .dark .sp-mobile-nav-arrow { color: #9ca3af; }
+
+    .sp-mobile-nav-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 100%;
+        max-height: 360px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        padding: 6px;
+        z-index: 50;
+        box-sizing: border-box;
+    }
+    .dark .sp-mobile-nav-menu {
+        background: #111827;
+        border-color: #374151;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .sp-mobile-nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        text-decoration: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .12s, color .12s;
+        text-align: left;
+    }
+    .sp-mobile-nav-item:hover {
+        background: #f3f4f6;
+        color: #111827;
+    }
+    .sp-mobile-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-mobile-nav-item {
+        color: #9ca3af;
+    }
+    .dark .sp-mobile-nav-item:hover {
+        background: #1f2937;
+        color: #fff;
+    }
+    .dark .sp-mobile-nav-item.is-active {
+        background: rgba(126, 34, 206, 0.2);
+        color: #d8b4fe;
+    }
+
+    .sp-nav {
+        width: 260px;
+        flex-shrink: 0;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-sizing: border-box;
+    }
+    .dark .sp-nav { background: #111827; border-color: #374151; }
+    
+    .sp-nav-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        padding: 8px 12px 6px;
+        margin: 0;
+    }
+    .dark .sp-nav-title { color: #9ca3af; }
+
+    .sp-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .sp-nav-item:hover { background: #f3f4f6; }
+    .sp-nav-item:focus-visible { outline: 2px solid #7e22ce; outline-offset: 1px; }
+    .sp-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-nav-item { color: #9ca3af; }
+    .dark .sp-nav-item:hover { background: #1f2937; }
+    .dark .sp-nav-item.is-active { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+    .sp-nav-item .material-symbols-outlined { font-size: 20px; }
+    .sp-nav-chevron { margin-left: auto; opacity: .5; font-size: 18px !important; }
+
+    .sp-panel {
+        flex: 1;
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    /* ---------- Tab Header & Actions ---------- */
+    .sp-stack { display: flex; flex-direction: column; gap: 24px; }
+    .sp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    @media (max-width: 640px) {
+        .sp-page { padding: 0 12px 24px; }
+        .sp-panel { padding: 16px; }
+    }
+    .dark .sp-head { border-color: #374151; }
+    .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-title { color: #fff; }
+    .sp-sub { font-size: 13px; color: #6b7280; margin: 2px 0 0; }
+    .dark .sp-sub { color: #9ca3af; }
+
+    /* ---------- Form Inputs & Controls ---------- */
+    .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sp-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .sp-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: #1f2937; }
+    .dark .sp-label { color: #e5e7eb; }
+    .sp-help { font-size: 12px; line-height: 1.4; color: #6b7280; margin: 0; }
+    .dark .sp-help { color: #9ca3af; }
+
+    .sp-input, .sp-textarea, .sp-select {
+        width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.6;
+        color: #111827; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+        padding: 10px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-select { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-select, .sp-select option { font-size: 13px !important; font-family: inherit; }
+    @media (max-width: 640px) {
+        .sp-select, .sp-select option { font-size: 12.5px !important; }
+    }
+    .sp-textarea { display: block; min-height: 90px; resize: vertical; }
+    .dark .sp-input, .dark .sp-textarea, .dark .sp-select {
+        background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .dark .sp-select option {
+        background: #1f2937;
+        color: #f9fafb;
+    }
+    .sp-input:focus, .sp-textarea:focus, .sp-select:focus {
+        border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+
+    /* ---------- Buttons ---------- */
+    .sp-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
+        transition: background .15s, transform .15s;
+    }
+    .sp-primary:hover { background: #6b21a8; transform: translateY(-1px); }
+    .sp-primary:active { transform: translateY(0); }
+    .sp-primary:focus-visible { outline: 2px solid #7e22ce; outline-offset: 2px; }
+    .sp-primary.is-sm { height: 34px; padding: 0 14px; }
+    .sp-primary .material-symbols-outlined { font-size: 18px; }
+
+    .sp-add-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7e22ce;
+        background: transparent;
+        border: 1px dashed #d8b4fe;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .15s;
+    }
+    .sp-add-btn:hover { background: #faf5ff; border-color: #7e22ce; }
+    .dark .sp-add-btn { color: #d8b4fe; border-color: #7e22ce; }
+    .dark .sp-add-btn:hover { background: rgba(126, 34, 206, 0.15); }
+    .sp-add-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Delete / X Button ---------- */
+    .sp-item { position: relative; }
+    .sp-x-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color .15s, background .15s;
+        line-height: 1;
+        padding: 0;
+        z-index: 2;
+    }
+    .sp-x-btn:hover { color: #dc2626; background: #fee2e2; }
+    .dark .sp-x-btn:hover { color: #f87171; background: rgba(220, 38, 38, .2); }
+    .sp-x-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* ---------- Cards with Soft Shadow & 12px Radius ---------- */
+    .sp-item {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px 22px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f9fafb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+        min-width: 0;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .dark .sp-item {
+        background: rgba(31, 41, 55, .5);
+        border-color: #374151;
+        box-shadow: none;
+    }
+
+    .sp-item-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-right: 32px;
+    }
+    .sp-item-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .dark .sp-item-title { color: #f9fafb; }
+
+    /* ---------- Badges & Dirty State Indicator ---------- */
+    .sp-dirty-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #d97706;
+        background: #fef3c7;
+        padding: 3px 9px;
+        border-radius: 6px;
+        border: 1px solid #fde68a;
+    }
+    .dark .sp-dirty-badge {
+        color: #fcd34d;
+        background: rgba(180, 83, 9, 0.2);
+        border-color: #78350f;
+    }
+
+    /* ---------- Character counter ---------- */
+    .sp-counter {
+        font-size: 11px;
+        color: #9ca3af;
+        text-align: right;
+    }
+</style>
+
+<div class="sp-page" x-data="investorDashboard()">
+
+    <!-- Page Header -->
+    <div class="sp-page-head" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h1 class="sp-page-title">Investor Relations Settings</h1>
+            <p class="text-xs text-gray-500 mt-1 dark:text-gray-400">
+                Manage shareholding structure, financial stats, disclosures, and investor inquiries.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="sp-layout">
+
+        <!-- Mobile Navigation Dropdown -->
+        <div class="sp-mobile-nav" @click.outside="mobileNavOpen = false" @keydown.escape.window="mobileNavOpen = false">
+            <p class="sp-mobile-nav-label">Section</p>
+            <button
+                type="button"
+                class="sp-mobile-nav-btn"
+                :class="{ 'is-open': mobileNavOpen }"
+                @click="mobileNavOpen = !mobileNavOpen"
+                aria-label="Select section"
+            >
+                <span class="sp-mobile-nav-current">
+                    <span class="material-symbols-outlined" style="font-size: 20px; color: #7e22ce;" x-text="currentTabInfo.icon"></span>
+                    <span x-text="currentTabInfo.label"></span>
+                </span>
+                <span class="material-symbols-outlined sp-mobile-nav-arrow" :style="mobileNavOpen ? 'transform: rotate(180deg);' : ''">expand_more</span>
+            </button>
+            <div
+                x-show="mobileNavOpen"
+                x-transition:enter="transition ease-out duration-100"
+                x-transition:enter-start="opacity-0 transform -translate-y-1 scale-98"
+                x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-75"
+                x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 transform -translate-y-1 scale-98"
+                class="sp-mobile-nav-menu"
+                x-cloak
+            >
+                <template x-for="t in tabs" :key="t.id">
+                    <button
+                        type="button"
+                        class="sp-mobile-nav-item"
+                        :class="{ 'is-active': tab === t.id }"
+                        @click="tab = t.id; mobileNavOpen = false"
+                    >
+                        <span style="display: flex; align-items: center; gap: 10px;">
+                            <span class="material-symbols-outlined" style="font-size: 19px;" x-text="t.icon"></span>
+                            <span x-text="t.label"></span>
+                        </span>
+                        <span x-show="tab === t.id" class="material-symbols-outlined" style="font-size: 18px; color: #7e22ce;">check</span>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Navigation Sidebar (Desktop) -->
+        <nav class="sp-nav sp-desktop-nav">
+            <h3 class="sp-nav-title">Sections</h3>
+
+            <button 
+                type="button"
+                @click="tab = 'shareholding'"
+                :class="{'is-active': tab === 'shareholding'}"
+                class="sp-nav-item"
+            >
+                <span class="material-symbols-outlined text-[#7e22ce]">pie_chart</span>
+                <span>Shareholding & Trust</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button 
+                type="button"
+                @click="tab = 'stats'"
+                :class="{'is-active': tab === 'stats'}"
+                class="sp-nav-item"
+            >
+                <span class="material-symbols-outlined text-[#7e22ce]">analytics</span>
+                <span>Financial Highlights</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button 
+                type="button"
+                @click="tab = 'documents'"
+                :class="{'is-active': tab === 'documents'}"
+                class="sp-nav-item"
+            >
+                <span class="material-symbols-outlined text-[#7e22ce]">description</span>
+                <span>Reports & Documents</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button 
+                type="button"
+                @click="tab = 'faqs'"
+                :class="{'is-active': tab === 'faqs'}"
+                class="sp-nav-item"
+            >
+                <span class="material-symbols-outlined text-[#7e22ce]">help</span>
+                <span>Investor FAQs</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+        </nav>
+
+        <!-- Main Panel -->
+        <div class="sp-panel">
+
+            <!-- ========================================== -->
+            <!-- TAB 1: SHAREHOLDING & COMMITMENT           -->
+            <!-- ========================================== -->
+            <div x-show="tab === 'shareholding'" x-cloak class="sp-stack">
+                <form id="form-shareholding" method="POST" @submit="isShareholdingDirty = false">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_shareholding">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Shareholding Structure & Commitment</h2>
+                            <p class="sp-sub">Controls equity breakdown percentages and corporate accountability statement.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span x-show="isShareholdingDirty" x-cloak class="sp-dirty-badge">
+                                <span class="material-symbols-outlined text-sm">info</span> Unsaved changes
+                            </span>
+                            <button type="submit" class="sp-primary">
+                                <span class="material-symbols-outlined">save</span>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sp-stack mt-6">
+                        <!-- Ownership Distribution Card -->
+                        <div class="sp-item">
+                            <div class="sp-item-head">
+                                <h3 class="sp-item-title">
+                                    <span class="material-symbols-outlined text-[#7e22ce]">donut_large</span>
+                                    Equity Distribution Breakdown
+                                </h3>
+                            </div>
+                            <p class="sp-help">
+                                Define the exact percentage of shares held by promoters versus public investors. These directly update the live chart on the Investor Relations page.
+                            </p>
+
+                            <!-- Visual Bar Preview -->
+                            <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden flex dark:bg-gray-700 shadow-inner">
+                                <div 
+                                    class="bg-[#0A1929] h-full transition-all duration-300" 
+                                    :style="`width: ${shareholding.promoter_percent}%`"
+                                    title="Promoter Group"
+                                ></div>
+                                <div 
+                                    class="bg-[#FBBF24] h-full transition-all duration-300" 
+                                    :style="`width: ${shareholding.public_percent}%`"
+                                    title="Public & Project Affected"
+                                ></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+                                <div class="sp-field">
+                                    <div class="sp-label-row">
+                                        <label class="sp-label flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full bg-[#0A1929] inline-block"></span>
+                                            Promoter Group (%)
+                                        </label>
+                                    </div>
+                                    <input 
+                                        type="number" 
+                                        name="ownership_promoter_percent" 
+                                        x-model.number="shareholding.promoter_percent"
+                                        @input="handlePromoterChange()"
+                                        min="0" max="100" 
+                                        required 
+                                        class="sp-input"
+                                    >
+                                    <p class="sp-help">Founders, institutions, and promoter stakeholders.</p>
+                                </div>
+
+                                <div class="sp-field">
+                                    <div class="sp-label-row">
+                                        <label class="sp-label flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full bg-[#FBBF24] inline-block"></span>
+                                            Public & Project Affected (%)
+                                        </label>
+                                    </div>
+                                    <input 
+                                        type="number" 
+                                        name="ownership_public_percent" 
+                                        x-model.number="shareholding.public_percent"
+                                        @input="isShareholdingDirty = true"
+                                        min="0" max="100" 
+                                        required 
+                                        class="sp-input"
+                                    >
+                                    <p class="sp-help">Shares earmarked for local project affected communities & general public.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-700">
+                                <span 
+                                    class="text-xs font-semibold"
+                                    :class="(shareholding.promoter_percent + shareholding.public_percent === 100) ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'"
+                                >
+                                    Total: <span x-text="shareholding.promoter_percent + shareholding.public_percent"></span>% 
+                                    <span x-show="shareholding.promoter_percent + shareholding.public_percent !== 100">(Must equal 100%)</span>
+                                </span>
+                                <button 
+                                    type="button" 
+                                    @click="balanceShareholding()"
+                                    class="text-xs text-[#7e22ce] font-semibold hover:underline"
+                                >
+                                    Auto-balance Public to 100%
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Commitment Statement Card -->
+                        <div class="sp-item">
+                            <div class="sp-item-head">
+                                <h3 class="sp-item-title">
+                                    <span class="material-symbols-outlined text-[#7e22ce]">verified</span>
+                                    Corporate Commitment & Disclosure Policy
+                                </h3>
+                            </div>
+                            <p class="sp-help">
+                                Statement displayed next to the shareholding donut chart summarizing company values, transparency, and shareholder accountability.
+                            </p>
+
+                            <div class="sp-field">
+                                <textarea 
+                                    name="ownership_description" 
+                                    x-model="shareholding.description"
+                                    @input="isShareholdingDirty = true"
+                                    rows="4" 
+                                    class="sp-textarea"
+                                    placeholder="Enter corporate commitment..."
+                                ></textarea>
+                                <div class="sp-counter">
+                                    <span x-text="shareholding.description ? shareholding.description.length : 0"></span> characters
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- TAB 2: INVESTOR STATISTICS                 -->
+            <!-- ========================================== -->
+            <div x-show="tab === 'stats'" x-cloak class="sp-stack">
+                <form id="form-stats" method="POST" @submit="isStatsDirty = false">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_stats_all">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Financial & Key Statistics</h2>
+                            <p class="sp-sub">Key metric cards (Authorized Capital, Par Value, Credit Rating, Long-Term Debt).</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span x-show="isStatsDirty" x-cloak class="sp-dirty-badge">
+                                <span class="material-symbols-outlined text-sm">info</span> Unsaved changes
+                            </span>
+                            <button 
+                                type="button" 
+                                @click="addStat()" 
+                                class="sp-add-btn"
+                            >
+                                <span class="material-symbols-outlined">add</span>
+                                Add Statistic
+                            </button>
+                            <button type="submit" class="sp-primary">
+                                <span class="material-symbols-outlined">save</span>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sp-stack mt-6">
+                        <template x-for="(stat, index) in stats" :key="stat.id || index">
+                            <div 
+                                class="sp-item" 
+                                x-show="!stat.deleted"
+                                :class="{'opacity-50': !stat.is_active}"
+                            >
+                                <!-- Top Delete Bin Button -->
+                                <button 
+                                    type="button" 
+                                    @click="removeStat(index)"
+                                    class="sp-x-btn" 
+                                    title="Delete Statistic"
+                                >
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+
+                                <input type="hidden" name="row_id" :value="stat.id || ''">
+                                <input type="hidden" name="row_delete" :value="stat.deleted ? '1' : '0'">
+
+                                <div class="sp-item-head">
+                                    <h3 class="sp-item-title">
+                                        <span class="material-symbols-outlined text-[#7e22ce]">monitoring</span>
+                                        Stat #<span x-text="index + 1"></span>: 
+                                        <span class="text-gray-500 font-normal" x-text="stat.label || 'New Stat'"></span>
+                                    </h3>
+                                    <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer mr-6">
+                                        <input 
+                                            type="checkbox" 
+                                            :name="`is_active_${index}`"
+                                            :checked="stat.is_active"
+                                            @change="stat.is_active = $event.target.checked; isStatsDirty = true"
+                                            class="rounded text-[#7e22ce] focus:ring-[#7e22ce]"
+                                        >
+                                        Active
+                                    </label>
+                                    <input type="hidden" name="is_active" :value="stat.is_active ? '1' : '0'">
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Metric Label</label>
+                                        <input 
+                                            type="text" 
+                                            name="label" 
+                                            x-model="stat.label" 
+                                            @input="isStatsDirty = true"
+                                            required 
+                                            placeholder="e.g. Authorized Capital" 
+                                            class="sp-input"
+                                        >
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Metric Value</label>
+                                        <input 
+                                            type="text" 
+                                            name="value" 
+                                            x-model="stat.value" 
+                                            @input="isStatsDirty = true"
+                                            required 
+                                            placeholder="e.g. NPR 1.15 Billion" 
+                                            class="sp-input"
+                                        >
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Theme Icon</label>
+                                        <select 
+                                            name="icon" 
+                                            x-model="stat.icon" 
+                                            @change="isStatsDirty = true"
+                                            class="sp-select"
+                                        >
+                                            <option value="capital">Capital (Vault / Coins)</option>
+                                            <option value="share">Share Value (Stock / Coins)</option>
+                                            <option value="rating">Credit Rating (Trending Up)</option>
+                                            <option value="debt">Debt / Finance (Pie Chart)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="stats.filter(s => !s.deleted).length === 0" class="text-center py-12 text-gray-400">
+                            No statistics added yet. Click "Add Statistic" above to create one.
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- TAB 3: KEY INVESTOR DOCUMENTS              -->
+            <!-- ========================================== -->
+            <div x-show="tab === 'documents'" x-cloak class="sp-stack">
+                <form id="form-documents" method="POST" enctype="multipart/form-data" @submit="isDocsDirty = false">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_documents_all">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Key Investor Documents</h2>
+                            <p class="sp-sub">Upload annual financial statements, quarterly disclosures, and AGM notices.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span x-show="isDocsDirty" x-cloak class="sp-dirty-badge">
+                                <span class="material-symbols-outlined text-sm">info</span> Unsaved changes
+                            </span>
+                            <button 
+                                type="button" 
+                                @click="addDocument()" 
+                                class="sp-add-btn"
+                            >
+                                <span class="material-symbols-outlined">add</span>
+                                Add Document
+                            </button>
+                            <button type="submit" class="sp-primary">
+                                <span class="material-symbols-outlined">save</span>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sp-stack mt-6">
+                        <template x-for="(doc, index) in documents" :key="doc.id || index">
+                            <div 
+                                class="sp-item" 
+                                x-show="!doc.deleted"
+                                :class="{'opacity-50': !doc.is_active}"
+                            >
+                                <!-- Top Delete Bin Button -->
+                                <button 
+                                    type="button" 
+                                    @click="removeDocument(index)"
+                                    class="sp-x-btn" 
+                                    title="Delete Document"
+                                >
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+
+                                <input type="hidden" name="row_id" :value="doc.id || ''">
+                                <input type="hidden" name="row_delete" :value="doc.deleted ? '1' : '0'">
+
+                                <div class="sp-item-head">
+                                    <h3 class="sp-item-title">
+                                        <span class="material-symbols-outlined text-[#7e22ce]">article</span>
+                                        Document #<span x-text="index + 1"></span>:
+                                        <span class="text-gray-500 font-normal" x-text="doc.title || 'New Document'"></span>
+                                    </h3>
+                                    <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer mr-6">
+                                        <input 
+                                            type="checkbox" 
+                                            :name="`is_active_${index}`"
+                                            :checked="doc.is_active"
+                                            @change="doc.is_active = $event.target.checked; isDocsDirty = true"
+                                            class="rounded text-[#7e22ce] focus:ring-[#7e22ce]"
+                                        >
+                                        Active
+                                    </label>
+                                    <input type="hidden" name="is_active" :value="doc.is_active ? '1' : '0'">
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="sp-field md:col-span-2">
+                                        <label class="sp-label">Document Title</label>
+                                        <input 
+                                            type="text" 
+                                            name="title" 
+                                            x-model="doc.title" 
+                                            @input="isDocsDirty = true"
+                                            required 
+                                            placeholder="e.g. Annual Financial Report FY 2023/24" 
+                                            class="sp-input"
+                                        >
+                                    </div>
+
+                                    <div class="sp-field">
+                                        <label class="sp-label">Display Date / Period</label>
+                                        <input 
+                                            type="text" 
+                                            name="display_date" 
+                                            x-model="doc.display_date" 
+                                            @input="isDocsDirty = true"
+                                            placeholder="e.g. FY 2023/24 or Sep 2024" 
+                                            class="sp-input"
+                                        >
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- File Upload -->
+                                    <div class="sp-field">
+                                        <label class="sp-label">PDF File Upload</label>
+                                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                                            <input 
+                                                type="file" 
+                                                :name="doc.id ? `document_${doc.id}` : `document_new_${index}`"
+                                                @change="isDocsDirty = true"
+                                                accept=".pdf,.doc,.docx"
+                                                class="sp-input py-1 text-xs file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-[#7e22ce] hover:file:bg-purple-100"
+                                            >
+                                        </div>
+                                        <template x-if="doc.document_url">
+                                            <div class="flex items-center gap-2 mt-1">
+                                                <a 
+                                                    :href="doc.document_url" 
+                                                    target="_blank" 
+                                                    class="text-xs text-[#7e22ce] hover:underline flex items-center gap-1"
+                                                >
+                                                    <span class="material-symbols-outlined text-xs">file_download</span>
+                                                    View Current File
+                                                </a>
+                                                <input type="hidden" :name="`remove_document_${doc.id}`" :value="doc.remove_file ? '1' : '0'">
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <!-- External URL -->
+                                    <div class="sp-field">
+                                        <label class="sp-label">External Document Link (Optional)</label>
+                                        <input 
+                                            type="url" 
+                                            name="external_url" 
+                                            x-model="doc.external_url" 
+                                            @input="isDocsDirty = true"
+                                            placeholder="https://example.com/report.pdf" 
+                                            class="sp-input"
+                                        >
+                                        <p class="sp-help">Used if document is hosted externally or via Google Drive.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="documents.filter(d => !d.deleted).length === 0" class="text-center py-12 text-gray-400">
+                            No documents added yet. Click "Add Document" above to upload disclosures.
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- TAB 4: INVESTOR FAQS                       -->
+            <!-- ========================================== -->
+            <div x-show="tab === 'faqs'" x-cloak class="sp-stack">
+                <form id="form-faqs" method="POST" @submit="isFaqsDirty = false">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_faqs_all">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Investor FAQs</h2>
+                            <p class="sp-sub">Frequently Asked Questions shown in the expandable accordion on the website.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span x-show="isFaqsDirty" x-cloak class="sp-dirty-badge">
+                                <span class="material-symbols-outlined text-sm">info</span> Unsaved changes
+                            </span>
+                            <button 
+                                type="button" 
+                                @click="addFaq()" 
+                                class="sp-add-btn"
+                            >
+                                <span class="material-symbols-outlined">add</span>
+                                Add FAQ
+                            </button>
+                            <button type="submit" class="sp-primary">
+                                <span class="material-symbols-outlined">save</span>
+                                Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sp-stack mt-6">
+                        <template x-for="(faq, index) in faqs" :key="faq.id || index">
+                            <div 
+                                class="sp-item" 
+                                x-show="!faq.deleted"
+                                :class="{'opacity-50': !faq.is_active}"
+                            >
+                                <!-- Top Delete Bin Button -->
+                                <button 
+                                    type="button" 
+                                    @click="removeFaq(index)"
+                                    class="sp-x-btn" 
+                                    title="Delete FAQ"
+                                >
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+
+                                <input type="hidden" name="row_id" :value="faq.id || ''">
+                                <input type="hidden" name="row_delete" :value="faq.deleted ? '1' : '0'">
+
+                                <div class="sp-item-head">
+                                    <h3 class="sp-item-title">
+                                        <span class="material-symbols-outlined text-[#7e22ce]">quiz</span>
+                                        Question #<span x-text="index + 1"></span>
+                                    </h3>
+                                    <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer mr-6">
+                                        <input 
+                                            type="checkbox" 
+                                            :name="`is_active_${index}`"
+                                            :checked="faq.is_active"
+                                            @change="faq.is_active = $event.target.checked; isFaqsDirty = true"
+                                            class="rounded text-[#7e22ce] focus:ring-[#7e22ce]"
+                                        >
+                                        Active
+                                    </label>
+                                    <input type="hidden" name="is_active" :value="faq.is_active ? '1' : '0'">
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Question</label>
+                                    <input 
+                                        type="text" 
+                                        name="question" 
+                                        x-model="faq.question" 
+                                        @input="isFaqsDirty = true"
+                                        required 
+                                        placeholder="e.g. What is the current shareholding structure of Silk Power Limited?" 
+                                        class="sp-input"
+                                    >
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Answer</label>
+                                    <textarea 
+                                        name="answer" 
+                                        x-model="faq.answer" 
+                                        @input="isFaqsDirty = true"
+                                        required 
+                                        rows="3" 
+                                        placeholder="Enter the official answer provided to shareholders and investors..." 
+                                        class="sp-textarea"
+                                    ></textarea>
+                                    <div class="sp-counter">
+                                        <span x-text="faq.answer ? faq.answer.length : 0"></span> characters
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="faqs.filter(f => !f.deleted).length === 0" class="text-center py-12 text-gray-400">
+                            No FAQs added yet. Click "Add FAQ" above to create one.
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Raw Safe JSON Data for Alpine.js -->
+<script type="application/json" id="sp-stats-data">{{ stats_json|safe }}</script>
+<script type="application/json" id="sp-documents-data">{{ documents_json|safe }}</script>
+<script type="application/json" id="sp-faqs-data">{{ faqs_json|safe }}</script>
+<script type="application/json" id="sp-shareholding-data">{{ shareholding_json|safe }}</script>
+
+<script>
+function investorDashboard() {
+    const parseJSON = (id, fallback) => {
+        try {
+            const el = document.getElementById(id);
+            return el ? JSON.parse(el.textContent) : fallback;
+        } catch (e) {
+            console.error('Error parsing ' + id, e);
+            return fallback;
+        }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialTab = urlParams.get('tab') || '{{ active_tab }}' || 'shareholding';
+
+    return {
+        tab: initialTab,
+        tabs: [
+            { id: 'shareholding', label: 'Shareholding & Trust', icon: 'pie_chart' },
+            { id: 'stats', label: 'Financial Highlights', icon: 'analytics' },
+            { id: 'documents', label: 'Reports & Documents', icon: 'description' },
+            { id: 'faqs', label: 'Investor FAQs', icon: 'help' }
+        ],
+        mobileNavOpen: false,
+        get currentTabInfo() {
+            return this.tabs.find(t => t.id === this.tab) || this.tabs[0];
+        },
+
+        // Data arrays
+        stats: parseJSON('sp-stats-data', []),
+        documents: parseJSON('sp-documents-data', []),
+        faqs: parseJSON('sp-faqs-data', []),
+        shareholding: parseJSON('sp-shareholding-data', { promoter_percent: 80, public_percent: 20, description: '' }),
+
+        // Dirty states
+        isShareholdingDirty: false,
+        isStatsDirty: false,
+        isDocsDirty: false,
+        isFaqsDirty: false,
+
+        // Shareholding handlers
+        handlePromoterChange() {
+            this.isShareholdingDirty = true;
+            if (this.shareholding.promoter_percent >= 0 && this.shareholding.promoter_percent <= 100) {
+                this.shareholding.public_percent = 100 - this.shareholding.promoter_percent;
+            }
+        },
+        balanceShareholding() {
+            this.shareholding.public_percent = Math.max(0, 100 - (this.shareholding.promoter_percent || 0));
+            this.isShareholdingDirty = true;
+        },
+
+        // Stats handlers
+        addStat() {
+            this.stats.push({
+                id: '',
+                label: '',
+                value: '',
+                icon: 'capital',
+                is_active: true,
+                deleted: false
+            });
+            this.isStatsDirty = true;
+        },
+        removeStat(idx) {
+            window.spConfirm({
+                title: 'Remove Statistic',
+                message: 'Are you sure you want to remove this statistic?',
+                confirmLabel: 'Remove',
+                onConfirm: () => {
+                    if (this.stats[idx].id) {
+                        this.stats[idx].deleted = true;
+                    } else {
+                        this.stats.splice(idx, 1);
+                    }
+                    this.isStatsDirty = true;
+                }
+            });
+        },
+
+        // Documents handlers
+        addDocument() {
+            this.documents.push({
+                id: '',
+                title: '',
+                display_date: '',
+                published_date: '',
+                document_url: '',
+                has_document: false,
+                external_url: '',
+                is_active: true,
+                deleted: false
+            });
+            this.isDocsDirty = true;
+        },
+        removeDocument(idx) {
+            window.spConfirm({
+                title: 'Remove Document',
+                message: 'Are you sure you want to remove this document?',
+                confirmLabel: 'Remove',
+                onConfirm: () => {
+                    if (this.documents[idx].id) {
+                        this.documents[idx].deleted = true;
+                    } else {
+                        this.documents.splice(idx, 1);
+                    }
+                    this.isDocsDirty = true;
+                }
+            });
+        },
+
+        // FAQs handlers
+        addFaq() {
+            this.faqs.push({
+                id: '',
+                question: '',
+                answer: '',
+                is_active: true,
+                deleted: false
+            });
+            this.isFaqsDirty = true;
+        },
+        removeFaq(idx) {
+            window.spConfirm({
+                title: 'Remove FAQ',
+                message: 'Are you sure you want to remove this FAQ?',
+                confirmLabel: 'Remove',
+                onConfirm: () => {
+                    if (this.faqs[idx].id) {
+                        this.faqs[idx].deleted = true;
+                    } else {
+                        this.faqs.splice(idx, 1);
+                    }
+                    this.isFaqsDirty = true;
+                }
+            });
+        },
+        submitActiveForm() {
+            const form = document.getElementById('form-' + this.tab);
+            if (form) {
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            }
+        }
+    };
+}
+</script>
+
+{% endblock %}

@@ -1,6 +1,13 @@
 
 from rest_framework import serializers
-from .models import ContactSubmission
+from .models import (
+    ContactSubmission,
+    ContactFAQ,
+    OfficeLocation,
+    ContactOfficeCard,
+    ContactPageSettings,
+    DepartmentDirectory,
+)
 
 
 class ContactSubmissionSerializer(serializers.ModelSerializer):
@@ -35,3 +42,54 @@ class ContactSubmissionSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+
+class ContactFAQSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactFAQ
+        fields = ['id', 'question', 'answer', 'order']
+
+
+class OfficeLocationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OfficeLocation
+        fields = [
+            'id',
+            'location_id',
+            'name',
+            'district',
+            'coords',
+            'elevation',
+            'access',
+            'visiting_notes',
+            'order',
+        ]
+
+
+class ContactOfficeCardSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactOfficeCard
+        fields = [
+            'id',
+            'office_type',
+            'badge',
+            'icon',
+            'address',
+            'phone',
+            'email',
+            'hours',
+            'order',
+        ]
+
+
+class DepartmentDirectorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DepartmentDirectory
+        fields = ['id', 'name', 'purpose', 'email', 'order']
+
+
+class ContactPageSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactPageSettings
+        fields = ['directory_title', 'directory_subtitle', 'response_badge']
+

@@ -108,3 +108,24 @@ class MediaVideo(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class MediaKitAsset(models.Model):
+    title = models.CharField(max_length=255)
+    file_format = models.CharField(max_length=50, default="PDF Document")
+    file_size = models.CharField(max_length=50, blank=True, help_text="e.g. 2.5 MB")
+    description = models.TextField()
+    file = models.FileField(upload_to="media/kit/", blank=True, null=True)
+    file_url = models.URLField(blank=True, help_text="Alternative download URL if not uploading file directly")
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "news_mediakitasset"
+        ordering = ["order", "id"]
+        verbose_name = "Media Kit Asset"
+        verbose_name_plural = "Media Kit Assets"
+
+    def __str__(self):
+        return self.title
+

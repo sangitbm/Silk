@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block base %}
+    {{ block.super }}
+    {% include "admin/_confirm_modal.html" %}
+    <style>
+        /* Global typography for all select elements and dropdown options across Django admin */
+        select, select option, select optgroup,
+        .sp-select, .sp-select option,
+        .nm-select, .nm-select option,
+        .nm-nav-select, .nm-nav-select option {
+            font-size: 13px !important;
+            font-family: inherit !important;
+            line-height: 1.4 !important;
+        }
+        @media (max-width: 640px) {
+            select, select option, select optgroup,
+            .sp-select, .sp-select option,
+            .nm-select, .nm-select option,
+            .nm-nav-select, .nm-nav-select option {
+                font-size: 12.5px !important;
+            }
+        }
+        select option, select optgroup,
+        .sp-select option, .nm-select option {
+            padding: 6px 10px;
+            background-color: #ffffff;
+            color: #111827;
+        }
+        .dark select option, .dark select optgroup,
+        .dark .sp-select option, .dark .nm-select option {
+            background-color: #1f2937;
+            color: #f9fafb;
+        }
+    </style>
+{% endblock %}

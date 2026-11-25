@@ -2,25 +2,22 @@
 {% load i18n %}
 {% block extrastyle %}
 <style>
-    .status-badge {
-        display: inline-block;
-        padding: 5px 11px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
+    .status-label {
+        font-size: 13px;
+        font-weight: 500;
     }
     .status-new {
-        background: #dbeafe;
         color: #1d4ed8;
     }
     .status-progress {
-        background: #fef3c7;
-        color: #92400e;
+        color: #b45309;
     }
     .status-resolved {
-        background: #dcfce7;
-        color: #166534;
+        color: #15803d;
     }
+    .dark .status-new { color: #60a5fa; }
+    .dark .status-progress { color: #fbbf24; }
+    .dark .status-resolved { color: #4ade80; }
 </style>
 {% endblock %}
 {% block content %}
@@ -43,13 +40,13 @@
     <!-- Overview cards -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-        <a href="{% url 'admin:projects_project_changelist' %}" class="rounded-xl border border-base-200 bg-white p-5 shadow-sm dark:border-base-800 dark:bg-base-900">
+        <a href="{% url 'projects-view' %}" class="rounded-xl border border-base-200 bg-white p-5 shadow-sm dark:border-base-800 dark:bg-base-900">
             <p class="text-sm text-base-500">Total Projects</p>
             <p class="mt-2 text-3xl font-semibold text-base-900 dark:text-white">{{ total_projects }}</p>
             <p class="mt-1 text-xs text-base-500">{{ active_projects }} active projects</p>
         </a>
 
-        <a href="{% url 'admin:notices_notice_changelist' %}" class="rounded-xl border border-base-200 bg-white p-5 shadow-sm dark:border-base-800 dark:bg-base-900">
+        <a href="{% url 'notices-view' %}" class="rounded-xl border border-base-200 bg-white p-5 shadow-sm dark:border-base-800 dark:bg-base-900">
             <p class="text-sm text-base-500">Notices</p>
             <p class="mt-2 text-3xl font-semibold text-base-900 dark:text-white">{{ total_notices }}</p>
             <p class="mt-1 text-xs text-base-500">{{ active_notices }} active notices</p>
@@ -61,13 +58,16 @@
             <p class="mt-1 text-xs text-base-500">{{ total_gallery }} gallery images</p>
         </a>
 
-        <a href="{% url 'admin:investor_investordocument_changelist' %}" class="rounded-xl border border-base-200 bg-white p-5 shadow-sm dark:border-base-800 dark:bg-base-900">
+        <a href="{% url 'investor-view' %}?tab=documents" class="rounded-xl border border-base-200 bg-white p-5 shadow-sm dark:border-base-800 dark:bg-base-900">
             <p class="text-sm text-base-500">Investor Documents</p>
             <p class="mt-2 text-3xl font-semibold text-base-900 dark:text-white">{{ total_documents }}</p>
             <p class="mt-1 text-xs text-base-500">{{ active_documents }} active documents</p>
         </a>
 
     </div>
+
+    <br>
+    
 
     <!-- Contact overview
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -88,12 +88,12 @@
 
     <!-- Recent messages -->
     <div class="overflow-hidden rounded-xl border border-base-200 bg-white dark:border-base-800 dark:bg-base-900">
-        <div class="flex items-center justify-between border-b border-base-200 px-5 py-4 dark:border-base-800">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-base-200 px-5 py-4 dark:border-base-800">
             <div>
                 <h2 class="font-semibold text-base-900 dark:text-white">Recent Contact Messages</h2>
                 <p class="mt-1 text-xs text-base-500">The latest messages submitted through the website.</p>
             </div>
-            <a href="{% url 'admin:contact_contactsubmission_changelist' %}" class="text-sm font-medium text-primary-600 hover:text-primary-700">
+            <a href="{% url 'contact-view' %}?tab=messages" class="text-sm font-medium text-primary-600 hover:text-primary-700">
                 View all
             </a>
         </div>
@@ -123,15 +123,15 @@
                         <td class="px-5 py-4 text-base-700 dark:text-base-200">
                             {{ message.subject|truncatechars:45 }}
                         </td>
-<td class="px-5 py-4">
+<td class="px-5 py-4 whitespace-nowrap">
     {% if message.status == "New" %}
-        <span class="status-badge status-new">New</span>
+        <span class="status-label status-new">New</span>
     {% elif message.status == "In Progress" %}
-        <span class="status-badge status-progress">In Progress</span>
+        <span class="status-label status-progress">In Progress</span>
     {% elif message.status == "Resolved" %}
-        <span class="status-badge status-resolved">Resolved</span>
+        <span class="status-label status-resolved">Resolved</span>
     {% else %}
-        {{ message.status }}
+        <span class="status-label text-base-600 dark:text-base-300">{{ message.status }}</span>
     {% endif %}
 </td>
                         <td class="px-5 py-4 text-base-500">{{ message.submitted_at|date:"M d, Y" }}</td>
@@ -147,6 +147,7 @@
             </table>
         </div>
     </div>
+<br>
 
     <!-- Quick links -->
     <div>

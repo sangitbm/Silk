@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const DEFAULT_FAQS = [
+  { id: 'def-1', question: 'What is the current shareholding structure of Silk Power Limited?', answer: 'The shareholding structure consists of 80% Promoter Group and 20% Public.' },
+  { id: 'def-2', question: 'How can I invest in Silk Power Limited?', answer: 'Please contact our investor relations team for detailed information on investment opportunities.' },
+  { id: 'def-3', question: 'What is the credit rating of the company?', answer: 'Silk Power Limited has a CARE-NP BB- credit rating from CARE Ratings Nepal.' },
+  { id: 'def-4', question: 'Where is the project located?', answer: 'The Luja Khola Hydropower Project is located in Solukhumbu District, Nepal.' },
+  { id: 'def-5', question: 'Who is the offtaker for the project?', answer: 'Nepal Electricity Authority (NEA) is the sole offtaker under a long-term PPA.' },
+];
 
 const DocumentsFAQ = () => {
   const [documents, setDocuments] = useState([]);
-  const [faqs, setFaqs] = useState([]);
+  const [faqs, setFaqs] = useState(DEFAULT_FAQS);
   const [openIndex, setOpenIndex] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -16,8 +25,8 @@ const DocumentsFAQ = () => {
     const fetchInvestorData = async () => {
       try {
         const [documentsResponse, faqsResponse] = await Promise.all([
-          fetch('http://127.0.0.1:8000/api/investor/documents/'),
-          fetch('http://127.0.0.1:8000/api/investor/faqs/'),
+          fetch(`${API_BASE}/api/investor/documents/`),
+          fetch(`${API_BASE}/api/investor/faqs/`),
         ]);
 
         if (!documentsResponse.ok || !faqsResponse.ok) {
@@ -28,7 +37,9 @@ const DocumentsFAQ = () => {
         const faqsData = await faqsResponse.json();
 
         setDocuments(documentsData);
-        setFaqs(faqsData);
+        if (Array.isArray(faqsData) && faqsData.length > 0) {
+          setFaqs(faqsData);
+        }
       } catch (error) {
         console.error('Investor documents/FAQ error:', error);
       } finally {

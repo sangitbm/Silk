@@ -1,7 +1,15 @@
 
 from unfold.admin import ModelAdmin
 from django.contrib import admin
-from .models import ContactSubmission
+from core.admin import CompactOrderMixin, SingletonAdminMixin
+from .models import (
+    ContactSubmission,
+    ContactFAQ,
+    OfficeLocation,
+    ContactOfficeCard,
+    ContactPageSettings,
+    DepartmentDirectory,
+)
 
 
 @admin.register(ContactSubmission)
@@ -38,3 +46,38 @@ class ContactSubmissionAdmin(ModelAdmin):
     )
 
     ordering = ('-submitted_at',)
+
+
+@admin.register(ContactFAQ)
+class ContactFAQAdmin(CompactOrderMixin, ModelAdmin):
+    list_display = ('question', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
+    search_fields = ('question', 'answer')
+
+
+@admin.register(OfficeLocation)
+class OfficeLocationAdmin(CompactOrderMixin, ModelAdmin):
+    list_display = ('name', 'district', 'coords', 'elevation', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
+    search_fields = ('name', 'district', 'access', 'visiting_notes')
+
+
+@admin.register(ContactOfficeCard)
+class ContactOfficeCardAdmin(CompactOrderMixin, ModelAdmin):
+    list_display = ('office_type', 'badge', 'phone', 'email', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
+    search_fields = ('office_type', 'badge', 'address', 'phone', 'email')
+
+
+@admin.register(ContactPageSettings)
+class ContactPageSettingsAdmin(SingletonAdminMixin, ModelAdmin):
+    list_display = ('directory_title', 'response_badge', 'updated_at')
+    readonly_fields = ('updated_at',)
+
+
+@admin.register(DepartmentDirectory)
+class DepartmentDirectoryAdmin(CompactOrderMixin, ModelAdmin):
+    list_display = ('name', 'email', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
+    search_fields = ('name', 'email', 'purpose')
+

@@ -188,7 +188,7 @@ const SustainabilityInitiatives = () => {
             const isLeftColumn = index % 2 === 0;
             const isTopRow = index < 2;
 
-            let wrapperClass = '';
+            let wrapperClass;
 
             if (isLeftColumn && isTopRow) {
               wrapperClass =

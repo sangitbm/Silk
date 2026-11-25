@@ -1,6 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const ContactFormSection = () => {
+  const [siteSettings, setSiteSettings] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/site-settings/`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => { if (data) setSiteSettings(data); })
+      .catch(() => {});
+  }, []);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -59,7 +69,7 @@ const ContactFormSection = () => {
 
   try {
     const response = await fetch(
-      'http://127.0.0.1:8000/api/contact/',
+      `${API_BASE}/api/contact/`,
       {
         method: 'POST',
         headers: {
@@ -181,7 +191,9 @@ const ContactFormSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-white">Direct Line</h4>
-                  <p className="text-gray-400 mt-0.5">+977-1-6638120 / info@silkpower.com.np</p>
+                  <p className="text-gray-400 mt-0.5">
+                    {siteSettings?.contact_number || '+977-1-6638120'} / {siteSettings?.contact_email || 'info@silkpower.com.np'}
+                  </p>
                 </div>
               </div>
             </div>

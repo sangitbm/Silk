@@ -1,5 +1,59 @@
-# Logs
-logs
+# ==============================================================================
+# Python & Django
+# ==============================================================================
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual Environments
+venv/
+**/venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Databases & Local Backups
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-*
+*.before-*
+*.failed-*
+*.backup
+backend/db.sqlite3
+db.sqlite3
+
+# Django Media & Uploads (Never commit user-uploaded images/documents)
+backend/media/
+media/
+
+# Django Static Collections
+staticfiles/
+backend/staticfiles/
+
+# Python packaging & testing
+*.egg-info/
+.eggs/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==============================================================================
+# Node.js & Frontend (Vite / React)
+# ==============================================================================
+node_modules/
+**/node_modules/
+dist/
+dist-ssr/
+.eslintcache
+.parcel-cache
+.vite/
+
+# Node logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,44 +61,42 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# ==============================================================================
+# Environment Variables & Secrets
+# ==============================================================================
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
 
-# Editor directories and files
+# ==============================================================================
+# Operating System & IDEs
+# ==============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# JetBrains / PyCharm
+.idea/
+
+# Visual Studio / Visual Studio Code
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
+!.vscode/settings.json
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-.env
-.env.*
-!.env.example
-
-# Django / Python
-venv/
-__pycache__/
-*.pyc
-backend/db.sqlite3
-backend/media/
-.env
-.DS_Store
-db.sqlite3.before-restructure
-
-# Local database and migration backups
-*.sqlite3
-*.sqlite3-*
-*.before-*
-*.failed-*
-
-# Local database and migration backups
-*.sqlite3
-*.sqlite3-*
-*.before-*
-*.failed-*

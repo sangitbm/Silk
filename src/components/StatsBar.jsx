@@ -96,46 +96,40 @@ const StatItem = ({ icon, value, label, isLast }) => (
   </div>
 );
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const StatsBar = () => {
   const [project, setProject] = useState(null);
+  const [ppaInfo, setPpaInfo] = useState({
+    title: "30-Year PPA",
+    offtaker: "Nepal Electricity Authority",
+  });
 
   useEffect(() => {
-    const fetchProject = async () => {
-      try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/projects/luja-khola-hydropower-project/"
-        );
+    fetch(`${API_BASE}/api/projects/luja-khola-hydropower-project/`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setProject(data);
+      })
+      .catch((error) => console.error("Project statistics error:", error));
 
-        if (!response.ok) {
-          throw new Error("Failed to load project statistics");
+    fetch(`${API_BASE}/api/hero-header/?page=home`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.extra_note) {
+          const parts = data.extra_note.split("/").map((p) => p.trim());
+          setPpaInfo({
+            title: parts[0] || "30-Year PPA",
+            offtaker: parts[1] || "Nepal Electricity Authority",
+          });
         }
-
-        const data = await response.json();
-        setProject(data);
-      } catch (error) {
-        console.error("Project statistics error:", error);
-      }
-    };
-
-    fetchProject();
+      })
+      .catch((err) => console.error("StatsBar header error:", err));
   }, []);
 
   if (!project) {
     return null;
   }
-
-  const getSpecification = (parameter) => {
-    const specification = project.specifications?.find(
-      (item) =>
-        item.parameter?.toLowerCase() === parameter.toLowerCase()
-    );
-
-    return specification?.details || "";
-  };
-
-  const offtaker =
-    getSpecification("Offtaker") ||
-    "Nepal Electricity Authority";
 
   return (
     <div className="bg-brand-lightGray border-b border-gray-200">
@@ -156,8 +150,8 @@ const StatsBar = () => {
 
           <StatItem
             icon={icons.ppa}
-            value="30-Year PPA"
-            label={offtaker}
+            value={ppaInfo.title}
+            label={ppaInfo.offtaker}
           />
 
           <StatItem

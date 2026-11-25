@@ -5,10 +5,6 @@ from unfold.admin import ModelAdmin
 
 
 class SingletonAdminMixin:
-    """
-    Reusable mixin for singleton models (only one record allowed).
-    Redirects changelist → edit/add form. Blocks Add and Delete.
-    """
 
     def changelist_view(self, request, extra_context=None):
         app = self.model._meta.app_label
@@ -25,10 +21,19 @@ class SingletonAdminMixin:
         return False
 
 
-class OrderedItemAdmin(ModelAdmin):
-    """
-    Reusable base admin for list models with `order` and `is_active` fields.
-    """
+class CompactOrderMixin:
+   
+    def formfield_for_dbfield(self, db_field, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, **kwargs)
+        if db_field and db_field.name == "order" and formfield:
+            formfield.widget.attrs.update({
+                "style": "width: 58px !important; max-width: 58px !important; text-align: center; height: 30px !important; padding: 2px 4px !important; font-size: 13px; font-weight: 600;",
+            })
+        return formfield
+
+
+class OrderedItemAdmin(CompactOrderMixin, ModelAdmin):
+   
     list_display = ("__str__", "order", "is_active")
     list_editable = ("order", "is_active")
     ordering = ("order",)

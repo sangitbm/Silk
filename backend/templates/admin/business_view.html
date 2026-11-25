@@ -16,6 +16,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
         gap: 16px;
         padding-bottom: 16px;
         margin-bottom: 24px;
@@ -38,9 +39,146 @@
         gap: 24px;
         align-items: flex-start;
     }
+    .sp-mobile-nav { display: none; }
+    .sp-desktop-nav { display: flex; }
     @media (max-width: 900px) {
         .sp-layout { flex-direction: column; }
-        .sp-nav { width: 100% !important; }
+        .sp-desktop-nav { display: none !important; }
+        .sp-mobile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            position: relative;
+            z-index: 30;
+            margin-bottom: 6px;
+        }
+    }
+    .sp-mobile-nav-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        margin: 0;
+    }
+    .dark .sp-mobile-nav-label { color: #9ca3af; }
+
+    .sp-mobile-nav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-mobile-nav-btn:hover {
+        border-color: #9ca3af;
+    }
+    .sp-mobile-nav-btn:focus, .sp-mobile-nav-btn.is-open {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .sp-mobile-nav-btn {
+        background: #111827;
+        border-color: #374151;
+        color: #f9fafb;
+    }
+    .dark .sp-mobile-nav-btn:hover {
+        border-color: #6b7280;
+    }
+    .dark .sp-mobile-nav-btn:focus, .dark .sp-mobile-nav-btn.is-open {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+
+    .sp-mobile-nav-current {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sp-mobile-nav-arrow {
+        font-size: 20px;
+        color: #6b7280;
+        transition: transform .15s ease;
+        flex-shrink: 0;
+    }
+    .dark .sp-mobile-nav-arrow { color: #9ca3af; }
+
+    .sp-mobile-nav-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 100%;
+        max-height: 360px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        padding: 6px;
+        z-index: 50;
+        box-sizing: border-box;
+    }
+    .dark .sp-mobile-nav-menu {
+        background: #111827;
+        border-color: #374151;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .sp-mobile-nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        text-decoration: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .12s, color .12s;
+        text-align: left;
+    }
+    .sp-mobile-nav-item:hover {
+        background: #f3f4f6;
+        color: #111827;
+    }
+    .sp-mobile-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-mobile-nav-item {
+        color: #9ca3af;
+    }
+    .dark .sp-mobile-nav-item:hover {
+        background: #1f2937;
+        color: #fff;
+    }
+    .dark .sp-mobile-nav-item.is-active {
+        background: rgba(126, 34, 206, 0.2);
+        color: #d8b4fe;
     }
 
     .sp-nav {
@@ -114,6 +252,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
         gap: 16px;
         padding-bottom: 16px;
         border-bottom: 1px solid #e5e7eb;
@@ -139,9 +278,17 @@
     }
     .sp-input { height: 42px; padding-top: 0; padding-bottom: 0; }
     .sp-select { height: 42px; padding-top: 0; padding-bottom: 0; }
+    .sp-select, .sp-select option { font-size: 13px !important; font-family: inherit; }
+    @media (max-width: 640px) {
+        .sp-select, .sp-select option { font-size: 12.5px !important; }
+    }
     .sp-textarea { display: block; min-height: 100px; resize: vertical; }
     .dark .sp-input, .dark .sp-textarea, .dark .sp-select {
         background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .dark .sp-select option {
+        background: #1f2937;
+        color: #f9fafb;
     }
     .sp-input:focus, .sp-textarea:focus, .sp-select:focus {
         border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
@@ -220,8 +367,13 @@
     /* ---------- Cards & Layout ---------- */
     .sp-cards-2 {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
         gap: 16px;
+    }
+    .sp-grid-ratio {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 10px;
     }
     .sp-item {
         display: flex;
@@ -235,8 +387,6 @@
         transition: border-color .15s;
     }
     .dark .sp-item { background: rgba(31, 41, 55, .5); border-color: #374151; }
-    .sp-item.is-accent-maroon { border-left: 4px solid #79102C; }
-    .sp-item.is-accent-purple { border-left: 4px solid #7e22ce; }
     .sp-item.is-removed { opacity: .5; background: #fef2f2; }
     .dark .sp-item.is-removed { background: rgba(220, 38, 38, 0.1); }
     .sp-item.is-removed .sp-input, .sp-item.is-removed .sp-textarea { text-decoration: line-through; }
@@ -249,6 +399,12 @@
     }
     @media (max-width: 1024px) {
         .sp-grid-split { grid-template-columns: minmax(0, 1fr); }
+        .sp-preview-card { position: static; }
+    }
+    @media (max-width: 640px) {
+        .sp-page { padding: 0 12px 24px; }
+        .sp-panel, .sp-item { padding: 16px; }
+        .sp-grid-ratio { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* Live Preview Mockup Card */
@@ -306,16 +462,59 @@
         <div style="display: flex; align-items: center; gap: 12px;">
             <button type="button" @click="submitActiveForm()" class="sp-primary">
                 <span class="material-symbols-outlined">save</span>
-                <span>Save Changes</span>
-                <span style="font-size: 11px; opacity: 0.8; font-weight: normal;">(Ctrl+S)</span>
+                <span>Save</span>
             </button>
         </div>
     </header>
 
     <div class="sp-layout">
 
-        <!-- Navigation Tabs -->
-        <nav class="sp-nav" aria-label="Business sections">
+        <!-- Mobile Navigation Dropdown -->
+        <div class="sp-mobile-nav" @click.outside="mobileNavOpen = false" @keydown.escape.window="mobileNavOpen = false">
+            <p class="sp-mobile-nav-label">Section</p>
+            <button
+                type="button"
+                class="sp-mobile-nav-btn"
+                :class="{ 'is-open': mobileNavOpen }"
+                @click="mobileNavOpen = !mobileNavOpen"
+                aria-label="Select section"
+            >
+                <span class="sp-mobile-nav-current">
+                    <span class="material-symbols-outlined" style="font-size: 20px; color: #7e22ce;" x-text="currentTabInfo.icon"></span>
+                    <span x-text="currentTabInfo.label"></span>
+                </span>
+                <span class="material-symbols-outlined sp-mobile-nav-arrow" :style="mobileNavOpen ? 'transform: rotate(180deg);' : ''">expand_more</span>
+            </button>
+            <div
+                x-show="mobileNavOpen"
+                x-transition:enter="transition ease-out duration-100"
+                x-transition:enter-start="opacity-0 transform -translate-y-1 scale-98"
+                x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-75"
+                x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 transform -translate-y-1 scale-98"
+                class="sp-mobile-nav-menu"
+                x-cloak
+            >
+                <template x-for="t in tabs" :key="t.id">
+                    <button
+                        type="button"
+                        class="sp-mobile-nav-item"
+                        :class="{ 'is-active': currentTab === t.id }"
+                        @click="currentTab = t.id; mobileNavOpen = false; growAll()"
+                    >
+                        <span style="display: flex; align-items: center; gap: 10px;">
+                            <span class="material-symbols-outlined" style="font-size: 19px;" x-text="t.icon"></span>
+                            <span x-text="t.label"></span>
+                        </span>
+                        <span x-show="currentTab === t.id" class="material-symbols-outlined" style="font-size: 18px; color: #7e22ce;">check</span>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs (Desktop) -->
+        <nav class="sp-nav sp-desktop-nav" aria-label="Business sections">
             <h2 class="sp-nav-title">Business Sections</h2>
 
             <button type="button"
@@ -378,11 +577,8 @@
                             </div>
                         </div>
 
-                        <div class="sp-grid-split">
-                            <!-- Left: Form inputs -->
-                            <div style="display: flex; flex-direction: column; gap: 20px;">
-                                
-                                <div class="sp-field">
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div class="sp-field">
                                     <label class="sp-label" for="overview_title">Section Headline</label>
                                     <input id="overview_title"
                                            type="text"
@@ -407,8 +603,7 @@
 
                                 <!-- Core Business Card Box -->
                                 <div style="padding: 18px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; display: flex; flex-direction: column; gap: 16px;" class="dark:bg-slate-800 dark:border-slate-700">
-                                    <div style="font-weight: 600; font-size: 14px; color: #79102C; display: flex; align-items: center; gap: 6px;">
-                                        <span class="material-symbols-outlined" style="font-size: 18px;">bolt</span>
+                                    <div style="font-weight: 600; font-size: 14px; color: #79102C;">
                                         Core Business Highlight Card
                                     </div>
 
@@ -487,52 +682,7 @@
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
-
-                            <!-- Right: Real-time Website Simulation -->
-                            <div>
-                                <div class="sp-preview-card">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                                        <span style="font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em;">
-                                            Website Component Simulation
-                                        </span>
-                                        <span class="sp-badge-pill">Live Preview</span>
-                                    </div>
-
-                                    <!-- Simulated Public Header -->
-                                    <div style="margin-bottom: 16px;">
-                                        <span style="font-size: 10px; color: #4d7c0f; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 4px;">
-                                            Our Business
-                                        </span>
-                                        <h3 style="font-size: 18px; font-weight: 700; color: #111827; margin: 0 0 8px 0; line-height: 1.3;" x-text="title || 'Section Headline'"></h3>
-                                        <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin: 0;" x-text="description || 'Narrative description will appear here...'"></p>
-                                    </div>
-
-                                    <!-- Simulated Core Card with Image -->
-                                    <div style="border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; background: #0f172a; position: relative;">
-                                        <div style="height: 160px; position: relative; background: #1e293b;">
-                                            <template x-if="previewUrl">
-                                                <img :src="previewUrl" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
-                                            </template>
-                                            <template x-if="!previewUrl">
-                                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #64748b; font-size: 12px;">
-                                                    No cover image
-                                                </div>
-                                            </template>
-                                            <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);"></div>
-                                        </div>
-
-                                        <div style="padding: 16px; color: #ffffff;">
-                                            <span style="display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #a7f3d0; margin-bottom: 4px;" x-text="coreLabel || 'Core Business'"></span>
-                                            <h4 style="font-size: 14px; font-weight: 700; margin: 0 0 6px 0; color: #ffffff;" x-text="coreTitle || 'Hydropower Development'"></h4>
-                                            <p style="font-size: 11.5px; color: #cbd5e1; line-height: 1.4; margin: 0;" x-text="coreDesc || 'Activity description...'"></p>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
 
                     </div>
                 </form>
@@ -573,7 +723,7 @@
                                         class="sp-x-btn"
                                         @click="toggleMark('{{ pillar.id }}')"
                                         :title="isMarked('{{ pillar.id }}') ? 'Undo removal' : 'Remove pillar'">
-                                    <span class="material-symbols-outlined" x-text="isMarked('{{ pillar.id }}') ? 'undo' : 'close'"></span>
+                                    <span class="material-symbols-outlined" x-text="isMarked('{{ pillar.id }}') ? 'undo' : 'delete'"></span>
                                 </button>
 
                                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
@@ -581,7 +731,7 @@
                                     <input type="hidden" name="is_active_{{ pillar.id }}" value="1">
                                 </div>
 
-                                <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                <div class="sp-grid-ratio">
                                     <div class="sp-field">
                                         <label class="sp-label">Pillar Title</label>
                                         <input type="text" name="title" value="{{ pillar.title }}" class="sp-input" placeholder="e.g. Develop" required>
@@ -612,7 +762,7 @@
                                     <input type="hidden" name="row_delete" value="0">
 
                                     <button type="button" class="sp-x-btn" @click="dropNew(rowNum)" title="Cancel new pillar">
-                                        <span class="material-symbols-outlined">close</span>
+                                        <span class="material-symbols-outlined">delete</span>
                                     </button>
 
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
@@ -620,7 +770,7 @@
                                         <input type="hidden" :name="'is_active_new_' + idx" value="1">
                                     </div>
 
-                                    <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                    <div class="sp-grid-ratio">
                                         <div class="sp-field">
                                             <label class="sp-label">Pillar Title</label>
                                             <input type="text" name="title" class="sp-input" placeholder="e.g. Expand" required>
@@ -685,7 +835,7 @@
                                         class="sp-x-btn"
                                         @click="toggleMark('{{ area.id }}')"
                                         :title="isMarked('{{ area.id }}') ? 'Undo removal' : 'Remove area'">
-                                    <span class="material-symbols-outlined" x-text="isMarked('{{ area.id }}') ? 'undo' : 'close'"></span>
+                                    <span class="material-symbols-outlined" x-text="isMarked('{{ area.id }}') ? 'undo' : 'delete'"></span>
                                 </button>
 
                                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
@@ -697,7 +847,7 @@
                                 </div>
 
                                 <!-- Image Thumbnail & Cover manager -->
-                                <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: center;">
+                                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
                                     <div style="width: 100px; height: 68px; border-radius: 6px; overflow: hidden; background: #1e293b; border: 1px solid #cbd5e1; position: relative;">
                                         <template x-if="preview">
                                             <img :src="preview" alt="Area Image" style="width: 100%; height: 100%; object-fit: cover;">
@@ -738,7 +888,7 @@
                                            placeholder="https://images.unsplash.com/...">
                                 </div>
 
-                                <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                <div class="sp-grid-ratio">
                                     <div class="sp-field">
                                         <label class="sp-label">Area Title</label>
                                         <input type="text" name="title" value="{{ area.title }}" class="sp-input" placeholder="e.g. Hydropower" required>
@@ -771,7 +921,7 @@
                                     <input type="hidden" name="row_delete" value="0">
 
                                     <button type="button" class="sp-x-btn" @click="dropNew(rowNum)" title="Cancel new area">
-                                        <span class="material-symbols-outlined">close</span>
+                                        <span class="material-symbols-outlined">delete</span>
                                     </button>
 
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 30px;">
@@ -782,7 +932,7 @@
                                         </label>
                                     </div>
 
-                                    <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: center;">
+                                    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
                                         <div style="width: 100px; height: 68px; border-radius: 6px; overflow: hidden; background: #1e293b; border: 1px solid #cbd5e1; position: relative;">
                                             <template x-if="preview">
                                                 <img :src="preview" alt="New Area" style="width: 100%; height: 100%; object-fit: cover;">
@@ -823,7 +973,7 @@
                                                placeholder="https://images.unsplash.com/...">
                                     </div>
 
-                                    <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px;">
+                                    <div class="sp-grid-ratio">
                                         <div class="sp-field">
                                             <label class="sp-label">Area Title</label>
                                             <input type="text" name="title" class="sp-input" placeholder="e.g. Solar Energy" required>
@@ -861,6 +1011,15 @@
     function businessPage(initialTab) {
         return {
             currentTab: initialTab || 'overview',
+            tabs: [
+                { id: 'overview', label: 'Overview & Core', icon: 'dashboard' },
+                { id: 'pillars', label: 'Strategic Pillars', icon: 'flag' },
+                { id: 'areas', label: 'Business Areas', icon: 'domain' }
+            ],
+            mobileNavOpen: false,
+            get currentTabInfo() {
+                return this.tabs.find(t => t.id === this.currentTab) || this.tabs[0];
+            },
             grow(el) {
                 if (!el || !el.offsetParent) return;
                 el.style.height = 'auto';
@@ -937,11 +1096,12 @@
             },
             confirmSubmit(e) {
                 const deleteCount = Object.values(this.markedIds).filter(Boolean).length;
-                if (deleteCount > 0) {
-                    if (!confirm('Remove ' + deleteCount + (deleteCount === 1 ? ' item' : ' items') + '? This action is permanent once saved.')) {
-                        e.preventDefault();
-                    }
-                }
+                window.spConfirmFormSubmit(
+                    e,
+                    deleteCount,
+                    'Are you sure you want to remove ' + deleteCount + (deleteCount === 1 ? ' item' : ' items') + '? This action is permanent once saved.',
+                    'Confirm Removal'
+                );
             }
         };
     }

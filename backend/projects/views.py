@@ -8,7 +8,9 @@ from .serializers import ProjectSerializer, ProjectHeroSerializer
 
 class ProjectHeroAPIView(APIView):
     def get(self, request):
-        hero, _ = ProjectHero.objects.get_or_create(pk=1)
+        hero = ProjectHero.objects.first()
+        if not hero:
+            hero = ProjectHero.objects.create()
         serializer = ProjectHeroSerializer(hero, context={'request': request})
         return Response(serializer.data)
 

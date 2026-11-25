@@ -1,19 +1,40 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const ShareholdingCommitment = () => {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/about/company/`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+      .then((json) => setData(json))
+      .catch((err) => console.error("Shareholding fetch error:", err));
+  }, []);
+
+  const promoterPercent = data?.ownership_promoter_percent ?? 80;
+  const publicPercent = data?.ownership_public_percent ?? 20;
+  const description =
+    data?.ownership_description ||
+    "At Silk Power Limited, we are committed to transparent communication, strong corporate governance, and creating sustainable value for our shareholders. We strive to maintain the highest standards of disclosure and accountability as we develop and operate clean energy projects for a stronger Nepal.";
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
       
       {/* LEFT: Shareholding Structure */}
       <div>
-        <h2 className="text-2xl font-serif text-brand-maroon mb-6 inline-block border-b-2 border-brand-green pb-1">Shareholding Structure</h2>
+        <h2 className="text-2xl font-serif text-brand-maroon mb-6 inline-block border-b-2 border-brand-green pb-1">
+          Shareholding Structure
+        </h2>
         
         <div className="flex items-center gap-12">
-          {/* Donut Chart using Conic Gradient */}
+          {/* Donut Chart using Dynamic Conic Gradient */}
           <div className="relative w-40 h-40 flex-shrink-0">
             <div 
-              className="w-full h-full rounded-full" 
-              style={{ background: 'conic-gradient(#0A1929 0% 80%, #FBBF24 80% 100%)' }}
+              className="w-full h-full rounded-full transition-all duration-500 shadow-sm" 
+              style={{
+                background: `conic-gradient(#0A1929 0% ${promoterPercent}%, #FBBF24 ${promoterPercent}% 100%)`
+              }}
             ></div>
             <div className="absolute inset-0 m-auto w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-inner">
               <span className="text-[10px] font-bold text-[#0A1929] text-center leading-tight">
@@ -25,17 +46,17 @@ const ShareholdingCommitment = () => {
           {/* Legend */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-4 h-4 rounded-full bg-[#0A1929]"></div>
+              <div className="w-4 h-4 rounded-full bg-[#0A1929] flex-shrink-0"></div>
               <div>
-                <span className="text-lg font-bold text-gray-800">80%</span>
+                <span className="text-lg font-bold text-gray-800">{promoterPercent}%</span>
                 <p className="text-xs text-gray-500">Promoter Group</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-4 h-4 rounded-full bg-[#FBBF24]"></div>
+              <div className="w-4 h-4 rounded-full bg-[#FBBF24] flex-shrink-0"></div>
               <div>
-                <span className="text-lg font-bold text-gray-800">20%</span>
-                <p className="text-xs text-gray-500">Public</p>
+                <span className="text-lg font-bold text-gray-800">{publicPercent}%</span>
+                <p className="text-xs text-gray-500">Public & Project Affected</p>
               </div>
             </div>
           </div>
@@ -44,10 +65,12 @@ const ShareholdingCommitment = () => {
 
       {/* RIGHT: Our Commitment */}
       <div className="relative">
-        <h2 className="text-2xl font-serif text-brand-maroon mb-6 inline-block border-b-2 border-brand-green pb-1">Our Commitment</h2>
+        <h2 className="text-2xl font-serif text-brand-maroon mb-6 inline-block border-b-2 border-brand-green pb-1">
+          Our Commitment
+        </h2>
         
         <p className="text-sm text-gray-600 leading-relaxed mb-6">
-          At Silk Power Limited, we are committed to transparent communication, strong corporate governance, and creating sustainable value for our shareholders. We strive to maintain the highest standards of disclosure and accountability as we develop and operate clean energy projects for a stronger Nepal.
+          {description}
         </p>
 
         {/* Quote Box */}

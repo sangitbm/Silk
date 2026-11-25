@@ -1,56 +1,89 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const formatSocialUrl = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
+
 const Footer = () => {
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/site-settings/`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setSettings(data);
+      })
+      .catch((err) => console.error("Footer settings fetch error:", err));
+  }, []);
+
+  const tagline = settings?.footer_tagline || "Clean Energy\nFor a Brighter Nepal";
+  const copyright = settings?.copyright_text || `© ${new Date().getFullYear()} ${settings?.company_name || 'Silk Power Limited'}. All rights reserved.`;
+
+  const linkedin = formatSocialUrl(settings?.linkedin_url);
+  const facebook = formatSocialUrl(settings?.facebook_url);
+  const youtube = formatSocialUrl(settings?.youtube_url);
+  const twitter = formatSocialUrl(settings?.x_twitter_url);
+
   return (
     <footer className="bg-[#7A1230] text-white py-10 px-4 lg:px-8 relative overflow-hidden transition-colors duration-300">
       <div className="container mx-auto relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 items-start">
           
           {/* 1. Logo & Tagline (Col span 4) */}
-          <div className="lg:col-span-4 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-            <Logo color="#FFFFFF" className="h-12 w-auto" />
+          <div className="col-span-1 md:col-span-2 lg:col-span-4 flex flex-col sm:flex-row items-start sm:items-center gap-6 text-left">
+            <Logo color="#FFFFFF" className="h-12 w-auto shrink-0" />
             
             {/* Divider */}
-            <div className="hidden sm:block w-px h-12 bg-white/30"></div>
+            <div className="hidden sm:block w-px h-12 bg-white/30 shrink-0"></div>
 
             {/* Tagline */}
-            <p className="text-[10px] tracking-widest uppercase text-white/80 font-semibold leading-relaxed">
-              Clean Energy<br />
-              For a Brighter Nepal
+            <p className="text-[10px] tracking-widest uppercase text-white/80 font-semibold leading-relaxed whitespace-pre-line">
+              {tagline}
             </p>
           </div>
 
-          {/* 2. Quick Links (Col span 2) */}
-          <div className="lg:col-span-2 flex flex-col gap-2">
-            <h4 className="text-xs font-bold mb-1">Quick Links</h4>
-            <Link to="/" className="text-xs text-white/80 hover:text-white transition-colors">Home</Link>
-            <Link to="/about" className="text-xs text-white/80 hover:text-white transition-colors">About Us</Link>
-            <Link to="/business" className="text-xs text-white/80 hover:text-white transition-colors">Our Business</Link>
-            <Link to="/projects" className="text-xs text-white/80 hover:text-white transition-colors">Projects</Link>
+          {/* 2. Quick Links (Col span 4 - 2 parallel columns of links with header centered in between) */}
+          <div className="col-span-1 md:col-span-2 lg:col-span-4 flex flex-col items-start">
+            <div className="w-full max-w-[280px]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3 text-center">
+                Quick Links
+              </h4>
+              <div className="grid grid-cols-2 gap-8 text-xs">
+                <div className="flex flex-col gap-2">
+                  <Link to="/" className="text-white/80 hover:text-white transition-colors">Home</Link>
+                  <Link to="/about" className="text-white/80 hover:text-white transition-colors">About Us</Link>
+                  <Link to="/business" className="text-white/80 hover:text-white transition-colors">Our Business</Link>
+                  <Link to="/projects" className="text-white/80 hover:text-white transition-colors">Projects</Link>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Link to="/sustainability" className="text-white/80 hover:text-white transition-colors">Sustainability</Link>
+                  <Link to="/notices" className="text-white/80 hover:text-white transition-colors">Notices</Link>
+                  <Link to="/media" className="text-white/80 hover:text-white transition-colors">Media</Link>
+                  <Link to="/investor-relations" className="text-white/80 hover:text-white transition-colors">Investor Relations</Link>
+                  <Link to="/contact" className="text-white/80 hover:text-white transition-colors">Contact Us</Link>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* 3. Other Links (Col span 2) */}
-          <div className="lg:col-span-2 flex flex-col gap-2">
-            <h4 className="text-xs font-bold mb-1 text-transparent select-none">&nbsp;</h4>
-            <Link to="/sustainability" className="text-xs text-white/80 hover:text-white transition-colors">Sustainability</Link>
-            <Link to="/notices" className="text-xs text-white/80 hover:text-white transition-colors">Notices</Link>
-            <Link to="/media" className="text-xs text-white/80 hover:text-white transition-colors">Media</Link>
-            <Link to="/investor-relations" className="text-xs text-white/80 hover:text-white transition-colors">Investor Relations</Link>
-            <Link to="/contact" className="text-xs text-white/80 hover:text-white transition-colors">Contact Us</Link>
-          </div>
-
-          {/* 4. Connect With Us (Col span 2) */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
-            <h4 className="text-xs font-bold">Connect With Us</h4>
-            <div className="flex gap-4">
+          {/* 3. Connect With Us (Col span 2) */}
+          <div className="col-span-1 md:col-span-1 lg:col-span-2 flex flex-col gap-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">Connect With Us</h4>
+            <div className="flex gap-4 items-center pt-0.5">
               {/* LinkedIn */}
               <a 
-                href="https://www.linkedin.com/company/silk-power-limited" 
-                target="_blank" 
+                href={linkedin || '#'} 
+                target={linkedin ? '_blank' : undefined} 
                 rel="noopener noreferrer" 
-                className="text-white/80 hover:text-white transition-colors"
+                onClick={(e) => { if (!linkedin) e.preventDefault(); }}
+                className="text-white/80 hover:text-white transition-colors cursor-pointer"
                 aria-label="LinkedIn"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -60,10 +93,11 @@ const Footer = () => {
               
               {/* Facebook */}
               <a 
-                href="https://www.facebook.com/silkpower" 
-                target="_blank" 
+                href={facebook || '#'} 
+                target={facebook ? '_blank' : undefined} 
                 rel="noopener noreferrer" 
-                className="text-white/80 hover:text-white transition-colors"
+                onClick={(e) => { if (!facebook) e.preventDefault(); }}
+                className="text-white/80 hover:text-white transition-colors cursor-pointer"
                 aria-label="Facebook"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -73,25 +107,40 @@ const Footer = () => {
               
               {/* YouTube */}
               <a 
-                href="https://www.youtube.com/@silkpower" 
-                target="_blank" 
+                href={youtube || '#'} 
+                target={youtube ? '_blank' : undefined} 
                 rel="noopener noreferrer" 
-                className="text-white/80 hover:text-white transition-colors"
+                onClick={(e) => { if (!youtube) e.preventDefault(); }}
+                className="text-white/80 hover:text-white transition-colors cursor-pointer"
                 aria-label="YouTube"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
                 </svg>
               </a>
+
+              {/* X / Twitter */}
+              {twitter && (
+                <a 
+                  href={twitter} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="text-white/80 hover:text-white transition-colors"
+                  aria-label="X / Twitter"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </a>
+              )}
             </div>
           </div>
 
-          {/* 5. Copyright (Col span 2) */}
-          <div className="lg:col-span-2 flex items-center gap-4 text-xs text-white/80">
-            <div className="hidden lg:block w-px h-10 bg-white/30"></div>
-            <p>
-              &copy; 2025 Silk Power Limited.<br />
-              All rights reserved.
+          {/* 4. Copyright (Col span 2) */}
+          <div className="col-span-1 md:col-span-1 lg:col-span-2 flex items-start gap-4 text-xs text-white/80 pt-0.5">
+            <div className="hidden lg:block w-px h-12 bg-white/30 shrink-0"></div>
+            <p className="text-[11px] leading-relaxed text-white/70 whitespace-pre-line">
+              {copyright}
             </p>
           </div>
 

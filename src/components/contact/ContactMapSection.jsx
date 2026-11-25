@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import NepalMap from '../NepalMap';
 
-const locationsData = [
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const DEFAULT_LOCATIONS = [
   {
     id: 'bhaktapur',
     name: 'Corporate & Registered Office',
@@ -23,7 +25,29 @@ const locationsData = [
 ];
 
 const ContactMapSection = () => {
+  const [locations, setLocations] = useState(DEFAULT_LOCATIONS);
   const [selectedLoc, setSelectedLoc] = useState('both');
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/contact/locations/`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setLocations(
+            data.map((loc) => ({
+              id: loc.location_id,
+              name: loc.name,
+              district: loc.district,
+              coords: loc.coords,
+              elevation: loc.elevation,
+              access: loc.access,
+              visitingNotes: loc.visiting_notes,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.error("Contact locations fetch error:", err));
+  }, []);
 
   return (
     <section className="bg-brand-lightGray rounded-2xl p-8 sm:p-12 border border-gray-100 mb-16">
@@ -95,7 +119,7 @@ const ContactMapSection = () => {
 
         {/* Right: Location Details */}
         <div className="lg:col-span-6 space-y-4">
-          {locationsData
+          {locations
             .filter((loc) => selectedLoc === 'both' || selectedLoc === loc.id)
             .map((loc) => (
               <div 

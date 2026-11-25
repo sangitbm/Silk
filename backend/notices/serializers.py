@@ -1,6 +1,15 @@
 from rest_framework import serializers
 
-from .models import Notice, NoticeAgenda
+from .models import Notice, NoticeAgenda, NoticeSubscriber, NoticePageSettings, NoticeCategory
+
+
+class NoticeCategorySerializer(serializers.ModelSerializer):
+    notices_count = serializers.IntegerField(source='notices.count', read_only=True)
+
+    class Meta:
+        model = NoticeCategory
+        fields = ['id', 'name', 'notices_count']
+
 
 class NoticeAgendaSerializer(serializers.ModelSerializer):
     class Meta:
@@ -10,6 +19,8 @@ class NoticeAgendaSerializer(serializers.ModelSerializer):
 
 class NoticeSerializer(serializers.ModelSerializer):
     agendas = NoticeAgendaSerializer(many=True, read_only=True)
+    category = serializers.CharField(source='category.name', default='', read_only=True)
+    category_id = serializers.IntegerField(source='category.id', default=None, read_only=True)
 
     document_url = serializers.SerializerMethodField()
     file_size = serializers.SerializerMethodField()
@@ -21,6 +32,7 @@ class NoticeSerializer(serializers.ModelSerializer):
             'slug',
             'title',
             'category',
+            'category_id',
             'published_date',
             'reference_number',
             'status',
@@ -61,3 +73,34 @@ class NoticeSerializer(serializers.ModelSerializer):
 
         except (FileNotFoundError, OSError):
             return None
+
+
+class NoticeSubscriberSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NoticeSubscriber
+        fields = ['id', 'email', 'is_active', 'subscribed_at']
+        read_only_fields = ['id', 'is_active', 'subscribed_at']
+
+
+class NoticePageSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NoticePageSettings
+        fields = [
+            'alert_eyebrow',
+            'alert_title',
+            'alert_description',
+            'alert_privacy_note',
+            'desk_title',
+            'desk_subtitle',
+            'desk_description',
+            'desk_email',
+            'desk_hotline',
+            'desk_location',
+            'letterhead_company',
+            'letterhead_address',
+            'letterhead_registration',
+            'letterhead_email',
+            'letterhead_phone',
+            'stamp_title',
+            'stamp_location',
+        ]

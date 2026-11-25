@@ -17,7 +17,9 @@ from .serializers import (
 
 class SustainabilityHeroAPIView(APIView):
     def get(self, request):
-        hero, _ = SustainabilityHero.objects.get_or_create(pk=1)
+        hero = SustainabilityHero.objects.first()
+        if not hero:
+            hero = SustainabilityHero.objects.create()
         serializer = SustainabilityHeroSerializer(hero, context={"request": request})
         return Response(serializer.data)
 

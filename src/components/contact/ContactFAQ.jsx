@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
-const contactFaqs = [
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const DEFAULT_FAQS = [
   {
     q: 'How can shareholders or investors schedule an in-person meeting with management?',
     a: 'Shareholders and institutional investors may request an appointment by emailing investor@silkpower.com.np or contacting our liaison desk at +977-1-4782290 at least three business days in advance.'
@@ -20,7 +22,24 @@ const contactFaqs = [
 ];
 
 const ContactFAQ = () => {
+  const [faqs, setFaqs] = useState(DEFAULT_FAQS);
   const [openIndex, setOpenIndex] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/contact/faqs/`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setFaqs(
+            data.map((item) => ({
+              q: item.question,
+              a: item.answer,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.error("ContactFAQ fetch error:", err));
+  }, []);
 
   const toggleFaq = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -41,7 +60,7 @@ const ContactFAQ = () => {
       </div>
 
       <div className="max-w-3xl mx-auto border-t border-gray-200">
-        {contactFaqs.map((faq, idx) => (
+        {faqs.map((faq, idx) => (
           <div key={idx} className="border-b border-gray-200">
             <button
               onClick={() => toggleFaq(idx)}

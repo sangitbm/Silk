@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const DEFAULT_STATS = [
+  { id: 'def-1', value: 'NPR 1.15 Billion', label: 'Authorized Capital', icon: 'capital' },
+  { id: 'def-2', value: 'NPR 100', label: 'Par Value per Share', icon: 'share' },
+  { id: 'def-3', value: 'CARE-NP BB-', label: 'Credit Rating\n(CARE Ratings Nepal)', icon: 'rating' },
+  { id: 'def-4', value: 'NPR 3,300M', label: 'Long-term Debt\n(As per latest disclosure)', icon: 'debt' },
+];
+
 
 const icons = {
   capital: (
@@ -55,14 +64,14 @@ const icons = {
 
 
 const InvestorStats = () => {
-  const [stats, setStats] = useState([]);
+  const [stats, setStats] = useState(DEFAULT_STATS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/api/investor/stats/'
+          `${API_BASE}/api/investor/stats/`
         );
 
         if (!response.ok) {
@@ -70,7 +79,9 @@ const InvestorStats = () => {
         }
 
         const data = await response.json();
-        setStats(data);
+        if (Array.isArray(data) && data.length > 0) {
+          setStats(data);
+        }
       } catch (error) {
         console.error('Investor stats error:', error);
       } finally {

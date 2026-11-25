@@ -5,12 +5,14 @@ from .models import (
     MediaArticle,
     GalleryImage,
     MediaVideo,
+    MediaKitAsset,
 )
 
 from .serializers import (
     MediaArticleSerializer,
     GalleryImageSerializer,
     MediaVideoSerializer,
+    MediaKitAssetSerializer,
 )
 
 
@@ -33,3 +35,9 @@ class GalleryImageListAPIView(ListAPIView):
 class MediaVideoListAPIView(ListAPIView):
     queryset = MediaVideo.objects.all()
     serializer_class = MediaVideoSerializer
+
+
+class MediaKitAssetListAPIView(ListAPIView):
+    queryset = MediaKitAsset.objects.filter(is_active=True).order_by("order", "id")
+    serializer_class = MediaKitAssetSerializer
+

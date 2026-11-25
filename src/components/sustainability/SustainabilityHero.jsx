@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import HeroBackgroundSlider from '../common/HeroBackgroundSlider';
 
 const DEFAULT_HERO = {
   title: 'Sustainability\nat Silk Power.',
@@ -39,19 +40,21 @@ const SustainabilityHero = () => {
 
   return (
     <section className="relative overflow-hidden min-h-[250px] bg-[#1c3a24]">
-      <img
-        src={hero.background_image}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover"
+      {/* Background Image Slider */}
+      <HeroBackgroundSlider
+        page="sustainability"
+        defaultImages={[
+          hero.background_image || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop"
+        ]}
+        overlayGradient="bg-gradient-to-r from-[#0f2a17]/95 via-[#0f2a17]/70 to-[#0f2a17]/40"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0f2a17]/90 via-[#0f2a17]/45 to-transparent" />
 
-      <div className="relative z-10 px-8 md:px-14 py-10 max-w-3xl">
+      <div className="relative z-10 px-4 sm:px-8 md:px-14 py-10 max-w-3xl">
         <div className="flex items-center gap-3 text-white/85 text-[10px] tracking-[0.22em] mb-5 uppercase">
           <span>{hero.tagline}</span>
           <span className="w-10 h-px bg-[#9ADB6B]" />
         </div>
-        <h1 className="font-serif text-white text-5xl md:text-[56px] leading-[1.05] font-semibold mb-4 whitespace-pre-line">
+        <h1 className="font-serif text-white text-3xl sm:text-4xl md:text-[56px] leading-[1.05] font-semibold mb-4 whitespace-pre-line">
           {hero.title}
         </h1>
         <p className="text-white text-[17px] leading-snug mb-5 whitespace-pre-line">

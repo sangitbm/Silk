@@ -1,0 +1,1137 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+    [x-cloak] { display: none !important; }
+
+    .sp-page { max-width: 1180px; padding: 0 32px 32px 16px; box-sizing: border-box; }
+    .sp-page-head {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+        padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-page-head { border-color: #374151; }
+    .sp-page-title { font-size: 24px; font-weight: 700; line-height: 1.25; margin: 0; color: #111827; letter-spacing: -0.02em; }
+    .dark .sp-page-title { color: #fff; }
+    .sp-sub { font-size: 13px; color: #6b7280; margin: 4px 0 0; }
+    .dark .sp-sub { color: #9ca3af; }
+
+    .sp-layout { display: flex; gap: 24px; align-items: flex-start; }
+    .sp-mobile-nav { display: none; }
+    .sp-desktop-nav { display: flex; }
+    @media (max-width: 900px) {
+        .sp-layout { flex-direction: column; }
+        .sp-desktop-nav { display: none !important; }
+        .sp-mobile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            position: relative;
+            z-index: 30;
+            margin-bottom: 6px;
+        }
+    }
+    .sp-mobile-nav-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        margin: 0;
+    }
+    .dark .sp-mobile-nav-label { color: #9ca3af; }
+
+    .sp-mobile-nav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-mobile-nav-btn:hover {
+        border-color: #9ca3af;
+    }
+    .sp-mobile-nav-btn:focus, .sp-mobile-nav-btn.is-open {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .sp-mobile-nav-btn {
+        background: #111827;
+        border-color: #374151;
+        color: #f9fafb;
+    }
+    .dark .sp-mobile-nav-btn:hover {
+        border-color: #6b7280;
+    }
+    .dark .sp-mobile-nav-btn:focus, .dark .sp-mobile-nav-btn.is-open {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+
+    .sp-mobile-nav-current {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sp-mobile-nav-arrow {
+        font-size: 20px;
+        color: #6b7280;
+        transition: transform .15s ease;
+        flex-shrink: 0;
+    }
+    .dark .sp-mobile-nav-arrow { color: #9ca3af; }
+
+    .sp-mobile-nav-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 100%;
+        max-height: 360px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        padding: 6px;
+        z-index: 50;
+        box-sizing: border-box;
+    }
+    .dark .sp-mobile-nav-menu {
+        background: #111827;
+        border-color: #374151;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .sp-mobile-nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        text-decoration: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .12s, color .12s;
+        text-align: left;
+    }
+    .sp-mobile-nav-item:hover {
+        background: #f3f4f6;
+        color: #111827;
+    }
+    .sp-mobile-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-mobile-nav-item {
+        color: #9ca3af;
+    }
+    .dark .sp-mobile-nav-item:hover {
+        background: #1f2937;
+        color: #fff;
+    }
+    .dark .sp-mobile-nav-item.is-active {
+        background: rgba(126, 34, 206, 0.2);
+        color: #d8b4fe;
+    }
+
+    .sp-nav {
+        width: 275px; flex-shrink: 0; padding: 10px;
+        border: 1px solid #e5e7eb; border-radius: 12px; background: #fff;
+        display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
+    }
+    .dark .sp-nav { background: #111827; border-color: #374151; }
+    .sp-nav-title {
+        font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+        color: #6b7280; padding: 10px 12px 4px; margin: 4px 0 0;
+    }
+    .sp-nav-title:first-child { margin-top: 0; padding-top: 6px; }
+    .dark .sp-nav-title { color: #9ca3af; }
+
+    .sp-nav-item {
+        display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px;
+        font-size: 13.5px; font-weight: 500; text-align: left; color: #4b5563;
+        background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .sp-nav-item:hover { background: #f3f4f6; }
+    .sp-nav-item.is-active { background: #faf5ff; color: #7e22ce; font-weight: 600; }
+    .dark .sp-nav-item { color: #9ca3af; }
+    .dark .sp-nav-item:hover { background: #1f2937; }
+    .dark .sp-nav-item.is-active { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+    .sp-nav-item .material-symbols-outlined { font-size: 19px; }
+    .sp-nav-chevron { margin-left: auto; opacity: .5; font-size: 18px !important; }
+    .sp-nav-divider { height: 1px; background: #e5e7eb; margin: 6px 8px; }
+    .dark .sp-nav-divider { background: #374151; }
+
+    .sp-panel {
+        flex: 1; min-width: 0; padding: 24px; border: 1px solid #e5e7eb;
+        border-radius: 12px; background: #fff; box-sizing: border-box;
+    }
+    .dark .sp-panel { background: #111827; border-color: #374151; }
+
+    .sp-stack { display: flex; flex-direction: column; gap: 20px; }
+    .sp-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap;
+    }
+    .dark .sp-head { border-color: #374151; }
+    .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
+    .dark .sp-title { color: #fff; }
+
+    .sp-page-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sp-page-badge {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 9999px;
+        background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff;
+    }
+    .dark .sp-page-badge { background: rgba(126, 34, 206, 0.2); color: #e9d5ff; border-color: #7e22ce; }
+
+    .sp-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 720px) { .sp-grid-2 { grid-template-columns: 1fr; } }
+
+    .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sp-label { font-size: 13px; font-weight: 600; color: #1f2937; }
+    .dark .sp-label { color: #e5e7eb; }
+    .sp-help { font-size: 12px; color: #6b7280; margin: 0; }
+    .dark .sp-help { color: #9ca3af; }
+
+    .sp-input, .sp-textarea, .sp-select {
+        width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.5;
+        color: #111827; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+        padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-input, .sp-select { height: 40px; padding-top: 0; padding-bottom: 0; }
+    .sp-select, .sp-select option { font-size: 13px !important; font-family: inherit; }
+    @media (max-width: 640px) {
+        .sp-select, .sp-select option { font-size: 12.5px !important; }
+    }
+    .sp-textarea { min-height: 76px; resize: vertical; }
+    .dark .sp-input, .dark .sp-textarea, .dark .sp-select {
+        background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .dark .sp-select option {
+        background: #1f2937;
+        color: #f9fafb;
+    }
+    .sp-input:focus, .sp-textarea:focus, .sp-select:focus {
+        border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+
+    .sp-item {
+        position: relative; display: flex; flex-direction: column; gap: 14px;
+        padding: 18px; border: 1px solid #e5e7eb;
+        border-radius: 10px; background: #f9fafb;
+    }
+    .dark .sp-item { background: rgba(31, 41, 55, .5); border-color: #374151; }
+    .sp-item.is-removed { opacity: .5; background: #fef2f2; }
+    .dark .sp-item.is-removed { background: rgba(220, 38, 38, .12); }
+
+    .sp-item-bar {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        padding-bottom: 10px; border-bottom: 1px solid #e5e7eb;
+    }
+    @media (max-width: 640px) {
+        .sp-page { padding: 0 12px 24px; }
+        .sp-panel, .sp-item { padding: 16px; }
+    }
+    .dark .sp-item-bar { border-color: #374151; }
+
+    .sp-primary {
+        display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px;
+        font-size: 13px; font-weight: 600; color: #fff; background: #7e22ce;
+        border: 0; border-radius: 8px; cursor: pointer; transition: background .15s; text-decoration: none;
+    }
+    .sp-primary:hover { background: #6b21a8; }
+
+    .sp-add-btn {
+        display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+        font-size: 13px; font-weight: 600; color: #7e22ce; background: transparent;
+        border: 1px dashed #d8b4fe; border-radius: 8px; cursor: pointer; text-decoration: none;
+    }
+    .sp-add-btn:hover { background: #faf5ff; border-color: #7e22ce; }
+    .dark .sp-add-btn { color: #d8b4fe; border-color: #7e22ce; }
+
+    .sp-tool-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 6px; border: 1px solid #e5e7eb;
+        background: #fff; color: #4b5563; cursor: pointer;
+    }
+    .sp-tool-btn:hover:not(:disabled) { background: #f3f4f6; }
+    .sp-tool-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .dark .sp-tool-btn { background: #1f2937; border-color: #4b5563; color: #d1d5db; }
+
+    .sp-table-wrap { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 10px; margin-top: 16px; }
+    .dark .sp-table-wrap { border-color: #374151; }
+    .sp-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    .sp-table th {
+        background: #f9fafb; padding: 10px 14px; font-size: 11px; text-transform: uppercase;
+        letter-spacing: .04em; color: #6b7280; border-bottom: 1px solid #e5e7eb;
+    }
+    .dark .sp-table th { background: #1f2937; color: #9ca3af; border-color: #374151; }
+    .sp-table td { padding: 12px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .dark .sp-table td { border-color: #374151; }
+    .sp-table tr:last-child td { border-bottom: 0; }
+</style>
+
+<div class="sp-page" x-data="contactDashboard('{{ active_tab|default:"global"|escapejs }}')">
+
+    <header class="sp-page-head">
+        <div>
+            <h1 class="sp-page-title">Contact Settings &amp; Management</h1>
+            <p class="sp-sub">All contact settings organized by where they appear across the website, plus the inquiry inbox.</p>
+        </div>
+        <button type="button" @click="submitActiveForm()" class="sp-primary" x-show="currentTab !== 'messages'" x-cloak>
+            <span class="material-symbols-outlined">save</span>
+            <span>Save</span>
+        </button>
+    </header>
+
+    <div class="sp-layout">
+        <!-- Mobile Navigation Dropdown -->
+        <div class="sp-mobile-nav" @click.outside="mobileNavOpen = false" @keydown.escape.window="mobileNavOpen = false">
+            <p class="sp-mobile-nav-label">Section</p>
+            <button
+                type="button"
+                class="sp-mobile-nav-btn"
+                :class="{ 'is-open': mobileNavOpen }"
+                @click="mobileNavOpen = !mobileNavOpen"
+                aria-label="Select section"
+            >
+                <span class="sp-mobile-nav-current">
+                    <span class="material-symbols-outlined" style="font-size: 20px; color: #7e22ce;" x-text="currentTabInfo.icon"></span>
+                    <span x-text="currentTabInfo.label"></span>
+                </span>
+                <span class="material-symbols-outlined sp-mobile-nav-arrow" :style="mobileNavOpen ? 'transform: rotate(180deg);' : ''">expand_more</span>
+            </button>
+            <div
+                x-show="mobileNavOpen"
+                x-transition:enter="transition ease-out duration-100"
+                x-transition:enter-start="opacity-0 transform -translate-y-1 scale-98"
+                x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-75"
+                x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 transform -translate-y-1 scale-98"
+                class="sp-mobile-nav-menu"
+                x-cloak
+            >
+                <template x-for="t in tabs" :key="t.id">
+                    <button
+                        type="button"
+                        class="sp-mobile-nav-item"
+                        :class="{ 'is-active': currentTab === t.id }"
+                        @click="setTab(t.id); mobileNavOpen = false"
+                    >
+                        <span style="display: flex; align-items: center; gap: 10px;">
+                            <span class="material-symbols-outlined" style="font-size: 19px;" x-text="t.icon"></span>
+                            <span x-text="t.label"></span>
+                        </span>
+                        <span x-show="currentTab === t.id" class="material-symbols-outlined" style="font-size: 18px; color: #7e22ce;">check</span>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <nav class="sp-nav sp-desktop-nav" role="tablist">
+            <!-- GROUP 1: ALL PAGES / SHARED -->
+            <h2 class="sp-nav-title">All Pages (Shared)</h2>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'global' }" @click="setTab('global')">
+                <span class="material-symbols-outlined">public</span>
+                <span>Shared Contact &amp; Channels</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'navbar' }" @click="setTab('navbar')">
+                <span class="material-symbols-outlined">web_asset</span>
+                <span>Header Button &amp; Search</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <div class="sp-nav-divider"></div>
+
+            <!-- GROUP 2: /contact PAGE -->
+            <h2 class="sp-nav-title">Contact Us Page (/contact)</h2>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'hero' }" @click="setTab('hero')">
+                <span class="material-symbols-outlined">view_carousel</span>
+                <span>Hero Banner</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'offices' }" @click="setTab('offices')">
+                <span class="material-symbols-outlined">apartment</span>
+                <span>Office Cards</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'directory' }" @click="setTab('directory')">
+                <span class="material-symbols-outlined">groups</span>
+                <span>Department Directory</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'locations' }" @click="setTab('locations')">
+                <span class="material-symbols-outlined">pin_drop</span>
+                <span>Map &amp; Locations</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'faqs' }" @click="setTab('faqs')">
+                <span class="material-symbols-outlined">quiz</span>
+                <span>Contact FAQs</span>
+                <span class="material-symbols-outlined sp-nav-chevron">chevron_right</span>
+            </button>
+
+            <div class="sp-nav-divider"></div>
+
+            <!-- GROUP 3: SUBMISSIONS INBOX -->
+            <h2 class="sp-nav-title">Inbox (/contact &amp; /investor)</h2>
+
+            <button type="button" class="sp-nav-item" :class="{ 'is-active': currentTab === 'messages' }" @click="setTab('messages')">
+                <span class="material-symbols-outlined">contact_mail</span>
+                <span>Contact Messages</span>
+                <span class="sp-nav-chevron" style="font-size: 11px; font-weight: 700; opacity: .8;">{{ submissions|length }}</span>
+            </button>
+        </nav>
+
+        <main class="sp-panel">
+
+            <!-- TAB A: SHARED CONTACT & OFFICES (Home, About, Investor, Contact Form) -->
+            <section x-show="currentTab === 'global'" x-cloak>
+                <form id="form-global" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_global_contact">
+                    <input type="hidden" name="tab" value="global">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Shared Offices, Contact Lines &amp; Social Channels</h2>
+                            <p class="sp-sub">Shared company addresses, primary contact lines, and official social media handles displayed across the website.</p>
+                        </div>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <div class="sp-item">
+                            <h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 6px;">
+                                <span class="material-symbols-outlined" style="font-size: 17px; color: #7e22ce;">call</span>
+                                Direct Phone &amp; Email Lines
+                            </h3>
+                            <div class="sp-grid-2">
+                                <div class="sp-field">
+                                    <label class="sp-label">Official Contact Number(s)</label>
+                                    <input type="text" name="contact_number" value="{{ site_settings.contact_number }}" class="sp-input" placeholder="+977-1-6638120 / 6638121">
+                                    <p class="sp-help">Shown on Home (Find Us), Investor Contact, and Contact Form Direct Line.</p>
+                                </div>
+                                <div class="sp-field">
+                                    <label class="sp-label">Official Contact Email</label>
+                                    <input type="email" name="contact_email" value="{{ site_settings.contact_email }}" class="sp-input" placeholder="info@silkpower.com.np">
+                                    <p class="sp-help">Shown on Home (Find Us), Investor Contact, and Contact Form Direct Line.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sp-item">
+                            <h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 6px;">
+                                <span class="material-symbols-outlined" style="font-size: 17px; color: #7e22ce;">location_on</span>
+                                Official Physical Locations
+                            </h3>
+                            <div class="sp-field">
+                                <label class="sp-label">Registered Headquarters Address</label>
+                                <textarea name="registered_office" class="sp-textarea" rows="2" maxlength="255" required>{{ site_settings.registered_office }}</textarea>
+                                <p class="sp-help">Used by Home (Find Us) and About Us (Our Presence).</p>
+                            </div>
+
+                            <div class="sp-field">
+                                <label class="sp-label">Primary Project Site Address</label>
+                                <textarea name="project_site" class="sp-textarea" rows="2" maxlength="255" required>{{ site_settings.project_site }}</textarea>
+                                <p class="sp-help">Used by Home (Find Us) and About Us (Our Presence).</p>
+                            </div>
+                        </div>
+
+                        <div class="sp-item">
+                            <h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 6px;">
+                                <span class="material-symbols-outlined" style="font-size: 17px; color: #7e22ce;">share</span>
+                                Official Social Media Channels (Website Footer &amp; Outlets)
+                            </h3>
+                            <div class="sp-grid-2">
+                                <div class="sp-field">
+                                    <label class="sp-label">LinkedIn Profile URL</label>
+                                    <input type="url" name="linkedin_url" value="{{ site_settings.linkedin_url }}" class="sp-input" placeholder="https://www.linkedin.com/company/silk-power">
+                                    <p class="sp-help">LinkedIn page link for professional updates and careers.</p>
+                                </div>
+                                <div class="sp-field">
+                                    <label class="sp-label">Facebook Page URL</label>
+                                    <input type="url" name="facebook_url" value="{{ site_settings.facebook_url }}" class="sp-input" placeholder="https://www.facebook.com/silkpower">
+                                    <p class="sp-help">Official Facebook community page.</p>
+                                </div>
+                                <div class="sp-field">
+                                    <label class="sp-label">YouTube Channel URL</label>
+                                    <input type="url" name="youtube_url" value="{{ site_settings.youtube_url }}" class="sp-input" placeholder="https://www.youtube.com/@silkpower">
+                                    <p class="sp-help">Official video channel for project progress and documentaries.</p>
+                                </div>
+                                <div class="sp-field">
+                                    <label class="sp-label">X / Twitter URL (Optional)</label>
+                                    <input type="url" name="x_twitter_url" value="{{ site_settings.x_twitter_url }}" class="sp-input" placeholder="https://x.com/silkpower">
+                                    <p class="sp-help">Official X account for real-time announcements.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB B: TOP NAVBAR CONTACT CTA & SEARCH (All Pages) -->
+            <section x-show="currentTab === 'navbar'" x-cloak>
+                <form id="form-navbar" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_navbar_contact">
+                    <input type="hidden" name="tab" value="navbar">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Top Header Contact Button &amp; Search Icon</h2>
+                            <p class="sp-sub">Controls the right-side CTA button and magnifying-glass search icon shown in the header bar.</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">All Website Pages (Navbar Header)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <div class="sp-item">
+                            <div class="sp-grid-2">
+                                <div class="sp-field">
+                                    <label class="sp-label">Navbar Button Text</label>
+                                    <input type="text" name="navbar_cta_text" value="{{ site_settings.navbar_cta_text }}" class="sp-input" maxlength="80" placeholder="Contact Us">
+                                </div>
+                                <div class="sp-field">
+                                    <label class="sp-label">Navbar Button Link / Path</label>
+                                    <input type="text" name="navbar_cta_url" value="{{ site_settings.navbar_cta_url }}" class="sp-input" maxlength="255" placeholder="/contact">
+                                </div>
+                            </div>
+
+                            <div class="sp-grid-2" style="margin-top: 6px;">
+                                <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; cursor: pointer; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;">
+                                    <input type="checkbox" name="show_navbar_cta" value="1" {% if site_settings.show_navbar_cta %}checked{% endif %} style="width: 16px; height: 16px; accent-color: #7e22ce;">
+                                    <span>Show CTA pill button in header</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; cursor: pointer; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;">
+                                    <input type="checkbox" name="show_navbar_search" value="1" {% if site_settings.show_navbar_search %}checked{% endif %} style="width: 16px; height: 16px; accent-color: #7e22ce;">
+                                    <span>Show search icon beside CTA button</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 1: /contact HERO BANNER -->
+            <section x-show="currentTab === 'hero'" x-cloak>
+                <form id="form-hero" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_contact_hero">
+                    <input type="hidden" name="tab" value="hero">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Contact Page Hero Banner</h2>
+                            <p class="sp-sub">Headline, eyebrow taglines, and subtitle at the top of the Contact Us page.</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">Contact Us (/contact) → Top Banner</span>
+                            </div>
+                        </div>
+                        <a href="/dashboard/hero-slides/?page=contact" class="sp-add-btn">
+                            <span class="material-symbols-outlined">photo_library</span>
+                            <span>Manage Slides ({{ contact_slides_count }} active)</span>
+                        </a>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <div class="sp-item">
+                            <div class="sp-grid-2">
+                                <div class="sp-field">
+                                    <label class="sp-label">Top Tagline (Left / Green)</label>
+                                    <input type="text" name="tagline_left" value="{{ contact_hero.tagline_left }}" class="sp-input" placeholder="Get In Touch">
+                                </div>
+                                <div class="sp-field">
+                                    <label class="sp-label">Top Tagline (Right / White)</label>
+                                    <input type="text" name="tagline_right" value="{{ contact_hero.tagline_right }}" class="sp-input" placeholder="Silk Power Limited">
+                                </div>
+                            </div>
+
+                            <div class="sp-field">
+                                <label class="sp-label">Hero Main Title</label>
+                                <input type="text" name="title" value="{{ contact_hero.title }}" class="sp-input" required placeholder="Contact Us">
+                            </div>
+
+                            <div class="sp-field">
+                                <label class="sp-label">Hero Subtitle</label>
+                                <textarea name="subtitle" class="sp-textarea" rows="3">{{ contact_hero.subtitle }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 2: OFFICE CARDS -->
+            <section x-show="currentTab === 'offices'" x-cloak>
+                <form id="form-offices" method="POST" @submit="confirmPendingDeletes($event, offices)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_offices_all">
+                    <input type="hidden" name="tab" value="offices">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Office &amp; Liaison Cards</h2>
+                            <p class="sp-sub">Manage all cards shown on Contact Us (Corporate Office, Project Site, Shareholder &amp; Liaison Desk).</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">Contact Us (/contact) → Office Cards Grid</span>
+                            </div>
+                        </div>
+                        <button type="button" @click="addOffice()" class="sp-add-btn">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Office Card</span>
+                        </button>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <template x-for="(item, index) in offices" :key="item.key">
+                            <div class="sp-item" :class="{ 'is-removed': item.deleted }">
+                                <input type="hidden" name="row_id" :value="item.id">
+                                <input type="hidden" name="row_delete" :value="item.deleted ? '1' : '0'">
+                                <input type="hidden" name="is_active" :value="item.is_active ? '1' : '0'">
+
+                                <div class="sp-item-bar">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 13px; font-weight: 700; color: #7e22ce;" x-text="'Card #' + (index + 1)"></span>
+                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;">
+                                            <input type="checkbox" x-model="item.is_active" style="accent-color: #7e22ce;">
+                                            <span>Active</span>
+                                        </label>
+                                    </div>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(offices, index, -1)" :disabled="index === 0" title="Move Up">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(offices, index, 1)" :disabled="index === offices.length - 1" title="Move Down">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_downward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="toggleDelete(offices, index)" :title="item.deleted ? 'Restore' : 'Delete'" style="color: #dc2626;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;" x-text="item.deleted ? 'undo' : 'delete'"></span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Office / Desk Title</label>
+                                        <input type="text" name="office_type" x-model="item.office_type" class="sp-input" placeholder="e.g. Shareholder & Liaison Desk" required>
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Badge Label</label>
+                                        <input type="text" name="badge" x-model="item.badge" class="sp-input" placeholder="e.g. Capital Markets">
+                                    </div>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Card Icon</label>
+                                        <select name="icon" x-model="item.icon" class="sp-select">
+                                            {% for val, lbl in icon_choices %}
+                                            <option value="{{ val }}">{{ lbl }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Office Hours</label>
+                                        <input type="text" name="hours" x-model="item.hours" class="sp-input" placeholder="e.g. Sunday – Friday: 10:00 AM – 4:00 PM (NPT)">
+                                    </div>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Phone Number(s)</label>
+                                        <input type="text" name="phone" x-model="item.phone" class="sp-input" placeholder="+977-1-4782290">
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Email Address</label>
+                                        <input type="email" name="email" x-model="item.email" class="sp-input" placeholder="investor@silkpower.com.np">
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Address</label>
+                                    <textarea name="address" x-model="item.address" class="sp-textarea" rows="2" required></textarea>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 3: DIRECT DEPARTMENT DIRECTORY -->
+            <section x-show="currentTab === 'directory'" x-cloak>
+                <form id="form-directory" method="POST" @submit="confirmPendingDeletes($event, departments)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_directory_all">
+                    <input type="hidden" name="tab" value="directory">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Direct Department Directory</h2>
+                            <p class="sp-sub">Edit the directory heading, response-time pill, and department contact desks.</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">Contact Us (/contact) → Department Directory</span>
+                            </div>
+                        </div>
+                        <button type="button" @click="addDepartment()" class="sp-add-btn">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Department</span>
+                        </button>
+                    </div>
+
+                    <div class="sp-item" style="margin-top: 20px;">
+                        <div class="sp-grid-2">
+                            <div class="sp-field">
+                                <label class="sp-label">Section Heading</label>
+                                <input type="text" name="directory_title" x-model="directorySettings.directory_title" class="sp-input" required>
+                            </div>
+                            <div class="sp-field">
+                                <label class="sp-label">Response Pill Text</label>
+                                <input type="text" name="response_badge" x-model="directorySettings.response_badge" class="sp-input" placeholder="Avg. Response: 24–48 Business Hours">
+                            </div>
+                        </div>
+                        <div class="sp-field">
+                            <label class="sp-label">Section Subtitle</label>
+                            <input type="text" name="directory_subtitle" x-model="directorySettings.directory_subtitle" class="sp-input">
+                        </div>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <template x-for="(item, index) in departments" :key="item.key">
+                            <div class="sp-item" :class="{ 'is-removed': item.deleted }">
+                                <input type="hidden" name="row_id" :value="item.id">
+                                <input type="hidden" name="row_delete" :value="item.deleted ? '1' : '0'">
+                                <input type="hidden" name="is_active" :value="item.is_active ? '1' : '0'">
+
+                                <div class="sp-item-bar">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 13px; font-weight: 700; color: #7e22ce;" x-text="'Desk #' + (index + 1)"></span>
+                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;">
+                                            <input type="checkbox" x-model="item.is_active" style="accent-color: #7e22ce;">
+                                            <span>Active</span>
+                                        </label>
+                                    </div>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(departments, index, -1)" :disabled="index === 0" title="Move Up">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(departments, index, 1)" :disabled="index === departments.length - 1" title="Move Down">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_downward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="toggleDelete(departments, index)" :title="item.deleted ? 'Restore' : 'Delete'" style="color: #dc2626;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;" x-text="item.deleted ? 'undo' : 'delete'"></span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Department Name</label>
+                                        <input type="text" name="name" x-model="item.name" class="sp-input" placeholder="e.g. Investor Relations & Shares" required>
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Department Email</label>
+                                        <input type="email" name="email" x-model="item.email" class="sp-input" placeholder="investor@silkpower.com.np" required>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Purpose / Description</label>
+                                    <textarea name="purpose" x-model="item.purpose" class="sp-textarea" rows="2" required></textarea>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 4: MAP LOCATIONS -->
+            <section x-show="currentTab === 'locations'" x-cloak>
+                <form id="form-locations" method="POST" @submit="confirmPendingDeletes($event, locations)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_locations_all">
+                    <input type="hidden" name="tab" value="locations">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Map Locations &amp; Coordinates</h2>
+                            <p class="sp-sub">Details displayed alongside the interactive Nepal map.</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">Contact Us (/contact) → Find Us Across Nepal</span>
+                            </div>
+                        </div>
+                        <button type="button" @click="addLocation()" class="sp-add-btn">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Location</span>
+                        </button>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <template x-for="(item, index) in locations" :key="item.key">
+                            <div class="sp-item" :class="{ 'is-removed': item.deleted }">
+                                <input type="hidden" name="row_id" :value="item.id">
+                                <input type="hidden" name="row_delete" :value="item.deleted ? '1' : '0'">
+                                <input type="hidden" name="is_active" :value="item.is_active ? '1' : '0'">
+
+                                <div class="sp-item-bar">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 13px; font-weight: 700; color: #7e22ce;" x-text="'Location #' + (index + 1)"></span>
+                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;">
+                                            <input type="checkbox" x-model="item.is_active" style="accent-color: #7e22ce;">
+                                            <span>Active</span>
+                                        </label>
+                                    </div>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(locations, index, -1)" :disabled="index === 0">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(locations, index, 1)" :disabled="index === locations.length - 1">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_downward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="toggleDelete(locations, index)" style="color: #dc2626;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;" x-text="item.deleted ? 'undo' : 'delete'"></span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Tab Key ID</label>
+                                        <input type="text" name="location_id" x-model="item.location_id" class="sp-input" placeholder="bhaktapur or solukhumbu" required>
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Location Name</label>
+                                        <input type="text" name="name" x-model="item.name" class="sp-input" required>
+                                    </div>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">District &amp; Province</label>
+                                        <input type="text" name="district" x-model="item.district" class="sp-input" required>
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Coordinates</label>
+                                        <input type="text" name="coords" x-model="item.coords" class="sp-input" required>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Elevation</label>
+                                    <input type="text" name="elevation" x-model="item.elevation" class="sp-input" required>
+                                </div>
+
+                                <div class="sp-grid-2">
+                                    <div class="sp-field">
+                                        <label class="sp-label">Access Route</label>
+                                        <textarea name="access" x-model="item.access" class="sp-textarea" rows="2" required></textarea>
+                                    </div>
+                                    <div class="sp-field">
+                                        <label class="sp-label">Visiting Notes</label>
+                                        <textarea name="visiting_notes" x-model="item.visiting_notes" class="sp-textarea" rows="2" required></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 5: CONTACT FAQS -->
+            <section x-show="currentTab === 'faqs'" x-cloak>
+                <form id="form-faqs" method="POST" @submit="confirmPendingDeletes($event, faqs)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_faqs_all">
+                    <input type="hidden" name="tab" value="faqs">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Contact Page FAQs</h2>
+                            <p class="sp-sub">Common answers shown at the bottom of the Contact Us page.</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">Contact Us (/contact) → Bottom FAQ Accordion</span>
+                            </div>
+                        </div>
+                        <button type="button" @click="addFaq()" class="sp-add-btn">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add FAQ</span>
+                        </button>
+                    </div>
+
+                    <div class="sp-stack" style="margin-top: 20px;">
+                        <template x-for="(item, index) in faqs" :key="item.key">
+                            <div class="sp-item" :class="{ 'is-removed': item.deleted }">
+                                <input type="hidden" name="row_id" :value="item.id">
+                                <input type="hidden" name="row_delete" :value="item.deleted ? '1' : '0'">
+                                <input type="hidden" name="is_active" :value="item.is_active ? '1' : '0'">
+
+                                <div class="sp-item-bar">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 13px; font-weight: 700; color: #7e22ce;" x-text="'FAQ #' + (index + 1)"></span>
+                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;">
+                                            <input type="checkbox" x-model="item.is_active" style="accent-color: #7e22ce;">
+                                            <span>Active</span>
+                                        </label>
+                                    </div>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(faqs, index, -1)" :disabled="index === 0">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="moveItem(faqs, index, 1)" :disabled="index === faqs.length - 1">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">arrow_downward</span>
+                                        </button>
+                                        <button type="button" class="sp-tool-btn" @click="toggleDelete(faqs, index)" style="color: #dc2626;">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;" x-text="item.deleted ? 'undo' : 'delete'"></span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Question</label>
+                                    <input type="text" name="question" x-model="item.question" class="sp-input" required>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label">Answer</label>
+                                    <textarea name="answer" x-model="item.answer" class="sp-textarea" rows="3" required></textarea>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 6: CONTACT MESSAGES INBOX -->
+            <section x-show="currentTab === 'messages'" x-cloak>
+                <form id="form-messages" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_messages_status">
+                    <input type="hidden" name="tab" value="messages">
+
+                    <div class="sp-head">
+                        <div>
+                            <h2 class="sp-title">Contact Messages Inbox</h2>
+                            <p class="sp-sub">Inquiries submitted from Contact Us and Investor Relations contact forms.</p>
+                            <div class="sp-page-badges">
+                                <span class="sp-page-badge">Contact Us (/contact) → Inquiry Form</span>
+                                <span class="sp-page-badge">Investor Relations (/investor-relations) → Contact Form</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'admin:contact_contactsubmission_changelist' %}" class="sp-add-btn">
+                            <span class="material-symbols-outlined">open_in_new</span>
+                            <span>Full Admin Table</span>
+                        </a>
+                    </div>
+
+                    <div class="sp-table-wrap">
+                        <table class="sp-table">
+                            <thead>
+                                <tr>
+                                    <th>Ref No.</th>
+                                    <th>Sender</th>
+                                    <th>Department</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for msg in submissions %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin:contact_contactsubmission_change' msg.pk %}" style="color: #7e22ce; font-weight: 600; text-decoration: none;">
+                                            {{ msg.reference_number }}
+                                        </a>
+                                        <input type="hidden" name="msg_id" value="{{ msg.pk }}">
+                                    </td>
+                                    <td>
+                                        <div style="font-weight: 600;">{{ msg.first_name }} {{ msg.last_name }}</div>
+                                        <div style="font-size: 11.5px; color: #6b7280;">{{ msg.email }}{% if msg.phone %} · {{ msg.phone }}{% endif %}</div>
+                                    </td>
+                                    <td>{{ msg.department }}</td>
+                                    <td style="max-width: 280px;">
+                                        {% if msg.subject %}<div style="font-weight: 600; margin-bottom: 2px;">{{ msg.subject }}</div>{% endif %}
+                                        <div style="font-size: 12px; color: #6b7280;">{{ msg.message|truncatechars:100 }}</div>
+                                    </td>
+                                    <td>
+                                        <select name="msg_status" class="sp-select" style="height: 32px; font-size: 12.5px; min-width: 120px;">
+                                            {% for val, lbl in submission_status_choices %}
+                                            <option value="{{ val }}" {% if msg.status == val %}selected{% endif %}>{{ lbl }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td style="white-space: nowrap; font-size: 12px; color: #6b7280;">{{ msg.submitted_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 32px; color: #6b7280;">
+                                        No contact form submissions yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script id="sp-offices-data" type="application/json">{{ offices_json|safe }}</script>
+<script id="sp-dir-settings-data" type="application/json">{{ directory_settings_json|safe }}</script>
+<script id="sp-departments-data" type="application/json">{{ departments_json|safe }}</script>
+<script id="sp-locations-data" type="application/json">{{ locations_json|safe }}</script>
+<script id="sp-faqs-data" type="application/json">{{ faqs_json|safe }}</script>
+
+<script>
+    function contactDashboard(initialTab) {
+        const readJson = (id, fallback) => {
+            try {
+                const el = document.getElementById(id);
+                return el ? JSON.parse(el.textContent) : fallback;
+            } catch {
+                return fallback;
+            }
+        };
+        const withKeys = (arr, prefix) => arr.map((item, idx) => ({
+            ...item,
+            key: item.id ? prefix + '_' + item.id : prefix + '_new_' + idx + '_' + Date.now()
+        }));
+
+        return {
+            currentTab: initialTab || 'global',
+            tabs: [
+                { id: 'global', label: 'Shared Contact & Channels', icon: 'public' },
+                { id: 'navbar', label: 'Header Button & Search', icon: 'web_asset' },
+                { id: 'hero', label: 'Hero Banner', icon: 'view_carousel' },
+                { id: 'offices', label: 'Office Cards', icon: 'apartment' },
+                { id: 'directory', label: 'Department Directory', icon: 'groups' },
+                { id: 'locations', label: 'Map & Locations', icon: 'pin_drop' },
+                { id: 'faqs', label: 'Contact FAQs', icon: 'quiz' },
+                { id: 'messages', label: 'Contact Messages ({{ submissions|length }})', icon: 'contact_mail' }
+            ],
+            mobileNavOpen: false,
+            get currentTabInfo() {
+                return this.tabs.find(t => t.id === this.currentTab) || this.tabs[0];
+            },
+            offices: withKeys(readJson('sp-offices-data', []), 'off'),
+            directorySettings: readJson('sp-dir-settings-data', {
+                directory_title: 'Direct Department Directory',
+                directory_subtitle: '',
+                response_badge: ''
+            }),
+            departments: withKeys(readJson('sp-departments-data', []), 'dept'),
+            locations: withKeys(readJson('sp-locations-data', []), 'loc'),
+            faqs: withKeys(readJson('sp-faqs-data', []), 'faq'),
+
+            setTab(tab) {
+                this.currentTab = tab;
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', tab);
+                window.history.replaceState({}, '', url.toString());
+            },
+            submitActiveForm() {
+                const form = document.getElementById('form-' + this.currentTab);
+                if (form) {
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else if (form.reportValidity()) {
+                        form.submit();
+                    }
+                }
+            },
+            moveItem(list, idx, delta) {
+                const target = idx + delta;
+                if (target < 0 || target >= list.length) return;
+                const tmp = list[idx];
+                list[idx] = list[target];
+                list[target] = tmp;
+            },
+            toggleDelete(list, idx) {
+                if (!list[idx].id) {
+                    list.splice(idx, 1);
+                } else {
+                    list[idx].deleted = !list[idx].deleted;
+                }
+            },
+            confirmPendingDeletes(e, list) {
+                const count = list.filter(item => item.id && item.deleted).length;
+                window.spConfirmFormSubmit(
+                    e,
+                    count,
+                    'Are you sure you want to remove ' + count + (count === 1 ? ' item' : ' items') + '? This cannot be undone.',
+                    'Confirm Removal'
+                );
+            },
+            addOffice() {
+                this.offices.push({
+                    key: 'off_new_' + Date.now() + '_' + Math.random(),
+                    id: '', office_type: '', badge: '', icon: 'office',
+                    address: '', phone: '', email: '', hours: '',
+                    is_active: true, deleted: false
+                });
+            },
+            addDepartment() {
+                this.departments.push({
+                    key: 'dept_new_' + Date.now() + '_' + Math.random(),
+                    id: '', name: '', email: '', purpose: '',
+                    is_active: true, deleted: false
+                });
+            },
+            addLocation() {
+                this.locations.push({
+                    key: 'loc_new_' + Date.now() + '_' + Math.random(),
+                    id: '', location_id: '', name: '', district: '',
+                    coords: '', elevation: '', access: '', visiting_notes: '',
+                    is_active: true, deleted: false
+                });
+            },
+            addFaq() {
+                this.faqs.push({
+                    key: 'faq_new_' + Date.now() + '_' + Math.random(),
+                    id: '', question: '', answer: '',
+                    is_active: true, deleted: false
+                });
+            }
+        };
+    }
+</script>
+{% endblock %}

@@ -1,6 +1,17 @@
 from django.db import models
+from django.utils.text import slugify
 
-# Create your models here.
+
+class NoticeCategory(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "Notice Categories"
+
+    def __str__(self):
+        return self.name
+
 
 class Notice(models.Model):
     STATUS_CHOICES = [
@@ -11,7 +22,13 @@ class Notice(models.Model):
     title = models.CharField(max_length=300)
     slug = models.SlugField(max_length=350, unique=True, blank=True)
 
-    category = models.CharField(max_length=100)
+    category = models.ForeignKey(
+        NoticeCategory,
+        on_delete=models.SET_NULL,
+        related_name="notices",
+        blank=True,
+        null=True,
+    )
     published_date = models.DateField()
 
     reference_number = models.CharField(
@@ -70,7 +87,15 @@ class Notice(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            base_slug = slugify(self.title)[:330] or "notice"
+            slug = base_slug
+            counter = 1
+            qs = Notice.objects.exclude(pk=self.pk) if self.pk else Notice.objects.all()
+            while qs.filter(slug=slug).exists():
+                suffix = f"-{counter}"
+                slug = f"{base_slug[:350 - len(suffix)]}{suffix}"
+                counter += 1
+            self.slug = slug
 
         super().save(*args, **kwargs)
 
@@ -108,3 +133,78 @@ class NoticeSubscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class NoticePageSettings(models.Model):
+    """Singleton configuration for Notices Alert Service, Verification Desk, and Letterhead."""
+
+    alert_eyebrow = models.CharField(max_length=100, default="Stay Updated", blank=True)
+    alert_title = models.CharField(
+        max_length=200,
+        default="Notice & Regulatory Alert Service",
+    )
+    alert_description = models.TextField(
+        default=(
+            "Subscribe to receive automated statutory alerts whenever new Annual General Meeting "
+            "notices, audited financial disclosures, or procurement tenders are officially gazetted."
+        ),
+        blank=True,
+    )
+    alert_privacy_note = models.CharField(
+        max_length=255,
+        default="We respect your privacy. Unsubscribe at any time with a single click.",
+        blank=True,
+    )
+
+    desk_title = models.CharField(max_length=200, default="Notice Verification Desk")
+    desk_subtitle = models.CharField(
+        max_length=200,
+        default="Office of the Company Secretary",
+        blank=True,
+    )
+    desk_description = models.TextField(
+        default=(
+            "To verify the authenticity of any tender circular or shareholder notice issued under "
+            "the seal of Silk Power Limited, contact compliance directly:"
+        ),
+        blank=True,
+    )
+    desk_email = models.EmailField(max_length=150, default="compliance@silkpower.com.np", blank=True)
+    desk_hotline = models.CharField(
+        max_length=120,
+        default="+977-1-6638120 (Ext. 104)",
+        blank=True,
+    )
+    desk_location = models.CharField(
+        max_length=200,
+        default="Registered Office, Bhaktapur",
+        blank=True,
+    )
+
+    letterhead_company = models.CharField(
+        max_length=200,
+        default="Silk Power Limited",
+    )
+    letterhead_address = models.CharField(
+        max_length=255,
+        default="Madhyapur Thimi Municipality - 3, Bhaktapur, Nepal",
+        blank=True,
+    )
+    letterhead_registration = models.CharField(
+        max_length=255,
+        default="Reg. No: 284192/078/079 | PAN: 610283912",
+        blank=True,
+    )
+    letterhead_email = models.EmailField(max_length=150, default="info@silkpower.com.np", blank=True)
+    letterhead_phone = models.CharField(max_length=120, default="+977-1-6638120", blank=True)
+    stamp_title = models.CharField(max_length=100, default="Silk Power Ltd.", blank=True)
+    stamp_location = models.CharField(max_length=100, default="Bhaktapur, Nepal", blank=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Notices Page Settings"
+        verbose_name_plural = "Notices Page Settings"
+
+    def __str__(self):
+        return self.alert_title

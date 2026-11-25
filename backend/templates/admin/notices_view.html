@@ -1,0 +1,1896 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+    [x-cloak] { display: none !important; }
+
+    .nm-wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 4px 16px 40px;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .nm-shell {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        box-sizing: border-box;
+    }
+    .dark .nm-shell { background: #111827; border-color: #374151; }
+    @media (max-width: 640px) {
+        .nm-wrap { padding: 4px 8px 28px; }
+        .nm-shell { padding: 16px; border-radius: 12px; }
+    }
+
+    /* Header & Metrics */
+    .nm-header-block {
+        padding-bottom: 24px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+    .dark .nm-header-block { border-color: #374151; }
+
+    .nm-header-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .nm-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+    }
+    .dark .nm-title { color: #f9fafb; }
+    .nm-subtitle {
+        font-size: 13px;
+        color: #6b7280;
+        margin: 4px 0 0;
+    }
+    .dark .nm-subtitle { color: #9ca3af; }
+
+    .nm-top-badges {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .nm-settings-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px dashed #d8b4fe;
+        background: transparent;
+        color: #7e22ce;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+    .nm-settings-btn:hover { background: #faf5ff; border-color: #7e22ce; color: #6b21a8; }
+    .dark .nm-settings-btn { background: transparent; border-color: #7e22ce; color: #d8b4fe; }
+    .dark .nm-settings-btn:hover { background: rgba(126, 34, 206, 0.2); }
+
+    .nm-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        max-width: 760px;
+        align-items: start;
+    }
+    @media (max-width: 640px) {
+        .nm-stats-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .nm-stat-label {
+            font-size: 12px;
+            margin: 0 0 4px;
+        }
+        .nm-stat-val {
+            font-size: 24px;
+        }
+    }
+    @media (max-width: 480px) {
+        .nm-stats-grid {
+            gap: 8px;
+        }
+        .nm-stat-label {
+            font-size: 11px;
+            margin: 0 0 3px;
+        }
+        .nm-stat-val {
+            font-size: 20px;
+        }
+    }
+    .nm-stat-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        min-width: 0;
+    }
+    .nm-stat-label {
+        font-size: 12.5px;
+        color: #6b7280;
+        margin: 0 0 6px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.25;
+    }
+    .dark .nm-stat-label { color: #9ca3af; }
+    .nm-stat-val {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #111827;
+        margin: 0;
+    }
+    .dark .nm-stat-val { color: #f9fafb; }
+    .nm-stat-val.is-green { color: #15803d; }
+    .dark .nm-stat-val.is-green { color: #4ade80; }
+
+    /* Section Head */
+    .nm-list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .nm-section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+    .dark .nm-section-title { color: #f9fafb; }
+
+    /* Unified Notice Management Navbar */
+    .nm-navbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    @media (max-width: 640px) {
+        .nm-navbar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+    }
+    .nm-nav-search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex: 0 1 240px;
+        min-width: 170px;
+    }
+    @media (max-width: 640px) {
+        .nm-nav-search-wrap { flex: 1 1 100%; width: 100%; }
+    }
+    .nm-nav-search-icon {
+        position: absolute;
+        left: 11px;
+        font-size: 18px;
+        color: #9ca3af;
+        pointer-events: none;
+    }
+    .nm-nav-search-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 14px 0 34px;
+        font-size: 13px;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+        box-sizing: border-box;
+    }
+    .nm-nav-search-input::placeholder { color: #9ca3af; }
+    .nm-nav-search-input:focus {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .nm-nav-search-input {
+        background: #1f2937;
+        border-color: #4b5563;
+        color: #f9fafb;
+    }
+
+    .nm-dropdown-wrap {
+        position: relative;
+        display: inline-block;
+        min-width: 140px;
+    }
+    .nm-dropdown-wrap.is-open {
+        z-index: 50;
+    }
+    @media (max-width: 640px) {
+        .nm-dropdown-wrap { width: 100%; min-width: 0; }
+    }
+    .nm-nav-select {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        cursor: pointer;
+        transition: border-color .15s, box-shadow .15s;
+        box-sizing: border-box;
+        text-align: left;
+    }
+    .nm-nav-select:hover {
+        border-color: #9ca3af;
+    }
+    .nm-nav-select:focus, .nm-nav-select.is-open {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .nm-nav-select {
+        background: #1f2937;
+        border-color: #4b5563;
+        color: #e5e7eb;
+    }
+    .dark .nm-nav-select:hover {
+        border-color: #6b7280;
+    }
+    .dark .nm-nav-select:focus, .dark .nm-nav-select.is-open {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+    .nm-select-arrow {
+        font-size: 18px;
+        color: #6b7280;
+        transition: transform .15s ease;
+        flex-shrink: 0;
+    }
+    .dark .nm-select-arrow { color: #9ca3af; }
+    .nm-select-arrow.is-rotated {
+        transform: rotate(180deg);
+    }
+    .nm-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 100%;
+        min-width: 170px;
+        max-height: 240px;
+        overflow-y: auto;
+        font-family: inherit;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        padding: 4px;
+        z-index: 100;
+        box-sizing: border-box;
+    }
+    .dark .nm-dropdown-menu {
+        background: #1f2937;
+        border-color: #374151;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .nm-dropdown-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: background .12s, color .12s;
+        user-select: none;
+    }
+    @media (max-width: 640px) {
+        .nm-dropdown-item {
+            font-size: 12.5px;
+            padding: 8px 10px;
+        }
+    }
+    .dark .nm-dropdown-item {
+        color: #e5e7eb;
+    }
+    .nm-dropdown-item:hover {
+        background: #f3f4f6;
+        color: #111827;
+    }
+    .dark .nm-dropdown-item:hover {
+        background: #374151;
+        color: #ffffff;
+    }
+    .nm-dropdown-item.is-active {
+        background: rgba(126, 34, 206, 0.08);
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .nm-dropdown-item.is-active {
+        background: rgba(168, 85, 247, 0.15);
+        color: #c084fc;
+    }
+    .nm-item-check {
+        font-size: 16px;
+        color: #7e22ce;
+        flex-shrink: 0;
+    }
+    .dark .nm-item-check {
+        color: #c084fc;
+    }
+
+    .nm-manage-cat-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #7e22ce;
+        background: rgba(126, 34, 206, 0.08);
+        border: 1px solid rgba(126, 34, 206, 0.2);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+    .nm-manage-cat-btn:hover {
+        background: rgba(126, 34, 206, 0.16);
+        border-color: #7e22ce;
+    }
+    .dark .nm-manage-cat-btn {
+        color: #c084fc;
+        background: rgba(168, 85, 247, 0.12);
+        border-color: rgba(168, 85, 247, 0.25);
+    }
+    .dark .nm-manage-cat-btn:hover {
+        background: rgba(168, 85, 247, 0.22);
+        border-color: #a855f7;
+    }
+
+    .nm-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 13px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7e22ce;
+        background: #faf5ff;
+        border: 1px solid #d8b4fe;
+        border-radius: 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+        box-sizing: border-box;
+    }
+    @media (max-width: 640px) {
+        .nm-nav-btn { width: 100%; }
+    }
+    .nm-nav-btn:hover {
+        background: #f3e8ff;
+        border-color: #a855f7;
+        color: #6b21a8;
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.12);
+    }
+    .dark .nm-nav-btn {
+        background: rgba(126, 34, 206, 0.15);
+        border-color: rgba(168, 85, 247, 0.4);
+        color: #d8b4fe;
+    }
+    .dark .nm-nav-btn:hover {
+        background: rgba(126, 34, 206, 0.25);
+        border-color: rgba(168, 85, 247, 0.6);
+        color: #f3e8ff;
+    }
+    .nm-nav-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 6px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 9999px;
+        background: #ede9fe;
+        color: #6b21a8;
+        line-height: 1;
+    }
+    .dark .nm-nav-count {
+        background: rgba(168, 85, 247, 0.35);
+        color: #f3e8ff;
+    }
+
+    .nm-add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #fff;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        margin-left: auto;
+        box-shadow: 0 1px 3px rgba(126, 34, 206, 0.3);
+        transition: background .15s, transform .1s;
+    }
+    @media (max-width: 640px) {
+        .nm-navbar .nm-add-btn { margin-left: 0; width: 100%; }
+    }
+    .nm-add-btn:hover { background: #6b21a8; }
+    .nm-add-btn:active { transform: translateY(1px); }
+    .dark .nm-add-btn { background: #7e22ce; color: #fff; }
+    .dark .nm-add-btn:hover { background: #6b21a8; }
+
+    .nm-cat-add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: 0 0 auto;
+        width: auto !important;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #7e22ce;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background .15s, transform .1s;
+    }
+    .nm-cat-add-btn:hover { background: #6b21a8; }
+    .nm-cat-add-btn:active { transform: translateY(1px); }
+    .dark .nm-cat-add-btn { background: #7e22ce; color: #fff; }
+    .dark .nm-cat-add-btn:hover { background: #6b21a8; }
+    .nm-filter-label {
+        font-size: 12.5px;
+        color: #6b7280;
+        font-weight: 500;
+    }
+    .dark .nm-filter-label { color: #9ca3af; }
+
+    .nm-filter-pills {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .nm-filter-pill {
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6b7280;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .nm-filter-pill:hover { color: #111827; background: #f3f4f6; }
+    .nm-filter-pill.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .nm-filter-pill { color: #9ca3af; }
+    .dark .nm-filter-pill:hover { color: #f9fafb; background: #1f2937; }
+    .dark .nm-filter-pill.is-active { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+
+    /* Notice Cards */
+    .nm-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .nm-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 18px 20px;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .nm-card:hover {
+        border-color: #d1d5db;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .dark .nm-card { background: #111827; border-color: #374151; }
+
+    .nm-card-row1 {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+    .nm-card-title {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+        line-height: 1.4;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .dark .nm-card-title { color: #f9fafb; }
+
+    .nm-status-label {
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        flex-shrink: 0;
+    }
+    .nm-status-label.is-active {
+        color: #15803d;
+    }
+    .nm-status-label.is-archived {
+        color: #6b7280;
+    }
+    .dark .nm-status-label.is-active { color: #4ade80; }
+    .dark .nm-status-label.is-archived { color: #9ca3af; }
+
+    .nm-card-row2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 12px;
+    }
+    .nm-card-meta {
+        font-size: 12.5px;
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .dark .nm-card-meta { color: #9ca3af; }
+
+    .nm-urgent-tag {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #b91c1c;
+    }
+    .dark .nm-urgent-tag { color: #f87171; }
+
+    .nm-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+    .nm-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 0;
+        background: transparent;
+        color: #4b5563;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .nm-icon-btn:hover { background: #f3f4f6; color: #111827; }
+    .nm-icon-btn.is-danger { color: #ef4444; }
+    .nm-icon-btn.is-danger:hover { background: #fef2f2; color: #dc2626; }
+    .dark .nm-icon-btn { color: #9ca3af; }
+    .dark .nm-icon-btn:hover { background: #1f2937; color: #f9fafb; }
+    .dark .nm-icon-btn.is-danger:hover { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .nm-icon-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* Pagination Footer */
+    .nm-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+        padding-top: 4px;
+    }
+    .nm-showing {
+        font-size: 12.5px;
+        color: #6b7280;
+    }
+    .dark .nm-showing { color: #9ca3af; }
+    .nm-pager {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .nm-page-btn {
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 9999px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #111827;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+    .nm-page-btn:hover:not(:disabled) { background: #faf5ff; border-color: #7e22ce; color: #7e22ce; }
+    .nm-page-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .dark .nm-page-btn { background: #1f2937; border-color: #4b5563; color: #f9fafb; }
+    .dark .nm-page-btn:hover:not(:disabled) { background: rgba(126, 34, 206, 0.2); border-color: #7e22ce; color: #d8b4fe; }
+
+    /* Modals */
+    .nm-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+    }
+    .nm-modal {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 760px;
+        max-height: 90vh;
+        max-height: min(90vh, calc(100dvh - 20px));
+        overflow: hidden;
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        box-sizing: border-box;
+    }
+    .dark .nm-modal { background: #111827; border-color: #374151; color: #f9fafb; }
+
+    .nm-modal > form {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: 90vh;
+        max-height: min(90vh, calc(100dvh - 20px));
+        overflow: hidden;
+        margin: 0;
+    }
+
+    .nm-modal-head {
+        flex-shrink: 0;
+        position: relative;
+        z-index: 5;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .nm-modal-head > div { min-width: 0; }
+    .dark .nm-modal-head { background: #111827; border-color: #374151; }
+
+    .nm-modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .nm-modal-body > * {
+        flex-shrink: 0;
+    }
+    .nm-modal-foot {
+        flex-shrink: 0;
+        position: relative;
+        z-index: 5;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 24px;
+        border-top: 1px solid #e5e7eb;
+        margin-top: auto;
+    }
+    .dark .nm-modal-foot { background: #111827; border-color: #374151; }
+    @media (max-width: 640px) {
+        .nm-card { padding: 14px 16px; }
+        .nm-backdrop { padding: 10px; }
+        .nm-modal { border-radius: 14px; }
+        .nm-modal-head { padding: 14px 16px; }
+        .nm-modal-body { padding: 16px; }
+        .nm-modal-foot { padding: 12px 16px; }
+    }
+
+    .nm-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .nm-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 720px) { .nm-grid-2, .nm-grid-3 { grid-template-columns: 1fr; } }
+
+    .nm-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .nm-label { font-size: 12.5px; font-weight: 600; color: #374151; }
+    .dark .nm-label { color: #e5e7eb; }
+    .nm-input, .nm-textarea, .nm-select {
+        width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; font-size: 13.5px;
+        color: #111827; background: #fff; border: 1px solid #d1d5db;
+        border-radius: 10px; padding: 8px 12px; outline: none;
+    }
+    .nm-input, .nm-select { height: 38px; padding-top: 0; padding-bottom: 0; }
+    .nm-select, .nm-select option { font-size: 13px !important; font-family: inherit; }
+    @media (max-width: 640px) {
+        .nm-select, .nm-select option { font-size: 12.5px !important; }
+    }
+    .nm-textarea { min-height: 74px; resize: vertical; }
+    .nm-input:focus, .nm-textarea:focus, .nm-select:focus {
+        border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .nm-input, .dark .nm-textarea, .dark .nm-select {
+        background: #1f2937; border-color: #4b5563; color: #f9fafb;
+    }
+    .dark .nm-select option {
+        background: #1f2937;
+        color: #f9fafb;
+    }
+
+    .nm-box {
+        padding: 14px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f9fafb;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .dark .nm-box { background: rgba(31, 41, 55, 0.5); border-color: #374151; }
+
+    .nm-box-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+    .dark .nm-box-title { color: #f9fafb; }
+
+    .nm-btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9999px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #374151;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .nm-btn-secondary:hover { background: #faf5ff; border-color: #7e22ce; color: #7e22ce; }
+    .dark .nm-btn-secondary { background: #1f2937; border-color: #4b5563; color: #e5e7eb; }
+    .dark .nm-btn-secondary:hover { background: rgba(126, 34, 206, 0.2); border-color: #7e22ce; color: #d8b4fe; }
+
+    .nm-settings-tabs {
+        display: flex;
+        gap: 6px;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 12px;
+        flex-wrap: wrap;
+    }
+    .dark .nm-settings-tabs { border-color: #374151; }
+</style>
+
+<div class="nm-wrap" x-data="noticeManagement()" @keydown.escape.window="closeAllModals()">
+    <div class="nm-shell">
+
+    <!-- TOP HEADER & SUMMARY METRICS -->
+    <section class="nm-header-block">
+        <div class="nm-header-top">
+            <div>
+                <h1 class="nm-title">Notice Management</h1>
+                <p class="nm-subtitle">Manage website announcements and notices.</p>
+            </div>
+            <div class="nm-top-badges">
+                <button type="button" @click="openSettingsModal('desk')" class="nm-settings-btn" title="Configure Notice Page Settings & Subscribers">
+                    <span class="material-symbols-outlined" style="font-size: 15px;">tune</span>
+                    <span>Page Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="nm-stats-grid">
+            <div class="nm-stat-item">
+                <p class="nm-stat-label">Total Notices</p>
+                <p class="nm-stat-val" x-text="notices.length"></p>
+            </div>
+            <div class="nm-stat-item">
+                <p class="nm-stat-label">Published</p>
+                <p class="nm-stat-val is-green" x-text="activeCount"></p>
+            </div>
+            <div class="nm-stat-item">
+                <p class="nm-stat-label" title="Drafts / Archived">Drafts</p>
+                <p class="nm-stat-val" x-text="archivedCount"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALL NOTICES TOOLBAR -->
+    <section>
+        <div class="nm-list-head">
+            <h2 class="nm-section-title">All Notices</h2>
+        </div>
+
+        <!-- Unified Control Navbar: Search, Category, Status, Add Notice on same line -->
+        <div class="nm-navbar">
+            <div class="nm-nav-search-wrap">
+                <span class="material-symbols-outlined nm-nav-search-icon">search</span>
+                <input
+                    type="text"
+                    x-model="searchQuery"
+                    @input="currentPage = 1"
+                    placeholder="Search notices..."
+                    class="nm-nav-search-input"
+                >
+            </div>
+
+            <!-- Category Filter Dropdown -->
+            <div class="nm-dropdown-wrap" @click.outside="categoryDropdownOpen = false">
+                <button
+                    type="button"
+                    @click="categoryDropdownOpen = !categoryDropdownOpen; statusDropdownOpen = false"
+                    class="nm-nav-select"
+                    :class="{ 'is-open': categoryDropdownOpen }"
+                    title="Filter by category"
+                >
+                    <span class="truncate" x-text="categoryFilter === 'All' ? 'All Categories' : categoryFilter"></span>
+                    <span class="material-symbols-outlined nm-select-arrow" :class="{ 'is-rotated': categoryDropdownOpen }">expand_more</span>
+                </button>
+                <div
+                    x-show="categoryDropdownOpen"
+                    x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 transform -translate-y-1 scale-95"
+                    x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                    x-transition:leave="transition ease-in duration-75"
+                    x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                    x-transition:leave-end="opacity-0 transform -translate-y-1 scale-95"
+                    class="nm-dropdown-menu"
+                    x-cloak
+                >
+                    <div
+                        @click="setCategoryFilter('All'); categoryDropdownOpen = false"
+                        class="nm-dropdown-item"
+                        :class="{ 'is-active': categoryFilter === 'All' }"
+                    >
+                        <span>All Categories</span>
+                        <span x-show="categoryFilter === 'All'" class="material-symbols-outlined nm-item-check">check</span>
+                    </div>
+                    <template x-for="cat in categories" :key="cat">
+                        <div
+                            @click="setCategoryFilter(cat); categoryDropdownOpen = false"
+                            class="nm-dropdown-item"
+                            :class="{ 'is-active': categoryFilter === cat }"
+                        >
+                            <span x-text="cat" class="truncate"></span>
+                            <span x-show="categoryFilter === cat" class="material-symbols-outlined nm-item-check">check</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Status Filter Dropdown -->
+            <div class="nm-dropdown-wrap" @click.outside="statusDropdownOpen = false">
+                <button
+                    type="button"
+                    @click="statusDropdownOpen = !statusDropdownOpen; categoryDropdownOpen = false"
+                    class="nm-nav-select"
+                    :class="{ 'is-open': statusDropdownOpen }"
+                    title="Filter by status"
+                >
+                    <span class="truncate" x-text="statusFilter === 'All' ? 'All Status' : (statusFilter === 'Active' ? 'Published' : 'Drafts')"></span>
+                    <span class="material-symbols-outlined nm-select-arrow" :class="{ 'is-rotated': statusDropdownOpen }">expand_more</span>
+                </button>
+                <div
+                    x-show="statusDropdownOpen"
+                    x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 transform -translate-y-1 scale-95"
+                    x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                    x-transition:leave="transition ease-in duration-75"
+                    x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                    x-transition:leave-end="opacity-0 transform -translate-y-1 scale-95"
+                    class="nm-dropdown-menu"
+                    x-cloak
+                >
+                    <div
+                        @click="setStatusFilter('All'); statusDropdownOpen = false"
+                        class="nm-dropdown-item"
+                        :class="{ 'is-active': statusFilter === 'All' }"
+                    >
+                        <span>All Status</span>
+                        <span x-show="statusFilter === 'All'" class="material-symbols-outlined nm-item-check">check</span>
+                    </div>
+                    <div
+                        @click="setStatusFilter('Active'); statusDropdownOpen = false"
+                        class="nm-dropdown-item"
+                        :class="{ 'is-active': statusFilter === 'Active' }"
+                    >
+                        <span>Published</span>
+                        <span x-show="statusFilter === 'Active'" class="material-symbols-outlined nm-item-check">check</span>
+                    </div>
+                    <div
+                        @click="setStatusFilter('Archived'); statusDropdownOpen = false"
+                        class="nm-dropdown-item"
+                        :class="{ 'is-active': statusFilter === 'Archived' }"
+                    >
+                        <span>Drafts</span>
+                        <span x-show="statusFilter === 'Archived'" class="material-symbols-outlined nm-item-check">check</span>
+                    </div>
+                </div>
+            </div>
+
+
+            <button type="button" @click="openCreateModal()" class="nm-add-btn">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                <span>Add Notice</span>
+            </button>
+        </div>
+
+        <!-- NOTICE CARDS -->
+        <div class="nm-cards">
+            <template x-for="n in paginatedNotices" :key="n.id">
+                <article class="nm-card">
+                    <div class="nm-card-row1">
+                        <h3 class="nm-card-title" x-text="n.title"></h3>
+                        <span
+                            class="nm-status-label"
+                            :class="n.status === 'Active' ? 'is-active' : 'is-archived'"
+                            x-text="n.status === 'Active' ? 'Published' : 'Draft'"
+                        ></span>
+                    </div>
+
+                    <div class="nm-card-row2">
+                        <div class="nm-card-meta">
+                            <span x-text="n.published_display || n.published_date"></span>
+                            <span>&middot;</span>
+                            <span x-text="n.category"></span>
+                            <template x-if="n.reference_number">
+                                <span>&middot; <span x-text="n.reference_number"></span></span>
+                            </template>
+                            <template x-if="n.urgent">
+                                <span>&middot; <span class="nm-urgent-tag">Urgent</span></span>
+                            </template>
+                        </div>
+
+                        <div class="nm-card-actions">
+                            <button type="button" @click="openViewModal(n)" class="nm-icon-btn" title="Preview notice">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                            <button type="button" @click="openEditModal(n)" class="nm-icon-btn" title="Edit notice">
+                                <span class="material-symbols-outlined">edit</span>
+                            </button>
+                            <button type="button" @click="deleteNotice(n)" class="nm-icon-btn is-danger" title="Delete notice">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </template>
+
+            <div x-show="filteredNotices.length === 0" class="nm-card" style="text-align: center; padding: 36px 20px; color: #6b7280;">
+                No notices match your current search or filter.
+            </div>
+        </div>
+
+        <!-- PAGINATION FOOTER -->
+        <div class="nm-footer">
+            <span class="nm-showing" x-text="showingLabel"></span>
+            <div class="nm-pager">
+                <button type="button" class="nm-page-btn" @click="prevPage()" :disabled="currentPage <= 1">Previous</button>
+                <button type="button" class="nm-page-btn" @click="nextPage()" :disabled="currentPage >= totalPages">Next</button>
+            </div>
+        </div>
+    </section>
+
+    </div><!-- /.nm-shell -->
+
+    <!-- HIDDEN DELETE FORM -->
+    <form id="nm-delete-form" method="POST" style="display: none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_notice">
+        <input type="hidden" name="tab" value="notices">
+        <input type="hidden" name="notice_id" id="nm-delete-id" value="">
+    </form>
+
+    <!-- MODAL 1: PREVIEW / VIEW NOTICE -->
+    <div x-show="viewingNotice !== null" x-cloak class="nm-backdrop" @click.self="viewingNotice = null">
+        <div class="nm-modal" @click.stop>
+            <div class="nm-modal-head">
+                <div>
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 4px; font-size: 12.5px;">
+                        <span class="nm-status-label" :class="viewingNotice && viewingNotice.status === 'Active' ? 'is-active' : 'is-archived'" x-text="viewingNotice && viewingNotice.status === 'Active' ? 'Published' : 'Draft'"></span>
+                        <span style="color: #9ca3af;">&middot;</span>
+                        <span style="color: #6b7280;" x-text="viewingNotice ? viewingNotice.category : ''"></span>
+                        <template x-if="viewingNotice && viewingNotice.urgent">
+                            <span style="display: inline-flex; align-items: center; gap: 8px;">
+                                <span style="color: #9ca3af;">&middot;</span>
+                                <span class="nm-urgent-tag">Urgent</span>
+                            </span>
+                        </template>
+                    </div>
+                    <h2 class="nm-title" style="font-size: 17px; overflow-wrap: anywhere;" x-text="viewingNotice ? viewingNotice.title : ''"></h2>
+                </div>
+                <button type="button" class="nm-icon-btn" @click="viewingNotice = null">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <template x-if="viewingNotice">
+                <div class="nm-modal-body" style="font-size: 13.5px;">
+                    <div class="nm-grid-2" style="font-size: 12.5px; color: #6b7280;">
+                        <div><strong>Published:</strong> <span x-text="viewingNotice.published_display || viewingNotice.published_date"></span></div>
+                        <div><strong>Reference No:</strong> <span x-text="viewingNotice.reference_number || '—'"></span></div>
+                    </div>
+
+                    <div class="nm-box">
+                        <p class="nm-box-title">Summary</p>
+                        <p style="margin: 0; line-height: 1.6; overflow-wrap: anywhere;" x-text="viewingNotice.summary"></p>
+                    </div>
+
+                    <template x-if="viewingNotice.venue || viewingNotice.meeting_time">
+                        <div class="nm-box">
+                            <template x-if="viewingNotice.venue">
+                                <div><strong>Venue / Channel:</strong> <span x-text="viewingNotice.venue"></span></div>
+                            </template>
+                            <template x-if="viewingNotice.meeting_time">
+                                <div><strong>Date &amp; Time / Window:</strong> <span x-text="viewingNotice.meeting_time"></span></div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template x-if="viewingNotice.agendas && viewingNotice.agendas.length">
+                        <div class="nm-box">
+                            <p class="nm-box-title">Agendas / Key Terms</p>
+                            <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;">
+                                <template x-for="(ag, idx) in viewingNotice.agendas" :key="idx">
+                                    <li x-text="ag.text"></li>
+                                </template>
+                            </ol>
+                        </div>
+                    </template>
+
+                    <template x-if="viewingNotice.book_closure_note">
+                        <div class="nm-box">
+                            <p class="nm-box-title">Notice Note</p>
+                            <p style="margin: 0;" x-text="viewingNotice.book_closure_note"></p>
+                        </div>
+                    </template>
+
+                    <div class="nm-grid-2" style="font-size: 12.5px; color: #6b7280;">
+                        <div><strong>Signatory:</strong> <span x-text="viewingNotice.signatory || '—'"></span></div>
+                        <div><strong>Officer:</strong> <span x-text="viewingNotice.officer || '—'"></span></div>
+                    </div>
+
+                    <template x-if="viewingNotice.document_url">
+                        <div>
+                            <a :href="viewingNotice.document_url" target="_blank" class="nm-btn-secondary">
+                                <span class="material-symbols-outlined" style="font-size: 17px; color: #dc2626;">picture_as_pdf</span>
+                                <span x-text="viewingNotice.document_name || 'Open Attached PDF'"></span>
+                            </a>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <div class="nm-modal-foot">
+                <button type="button" class="nm-btn-secondary" @click="viewingNotice = null">Close</button>
+                <button type="button" class="nm-add-btn" style="height: 36px;" @click="const target = viewingNotice; viewingNotice = null; openEditModal(target);">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                    <span>Edit Notice</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD / EDIT NOTICE -->
+    <div x-show="editingNotice !== null" x-cloak class="nm-backdrop" @click.self="editingNotice = null">
+        <div class="nm-modal" @click.stop>
+            <form method="POST" enctype="multipart/form-data" @submit="confirmAgendaDeletes($event)">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_notice">
+                <input type="hidden" name="tab" value="notices">
+                <input type="hidden" name="notice_id" :value="editingNotice ? editingNotice.id : ''">
+
+                <div class="nm-modal-head">
+                    <h2 class="nm-title" style="font-size: 17px;" x-text="editingNotice && editingNotice.id ? 'Edit Notice' : 'Add Notice'"></h2>
+                    <button type="button" class="nm-icon-btn" @click="editingNotice = null">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <template x-if="editingNotice">
+                    <div class="nm-modal-body">
+                        <div class="nm-box">
+                            <p class="nm-box-title">Notice Details</p>
+                            <div class="nm-field">
+                                <label class="nm-label">Notice Title *</label>
+                                <input type="text" name="title" x-model="editingNotice.title" class="nm-input" maxlength="300" required placeholder="e.g. Notice of 6th Annual General Meeting">
+                            </div>
+
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                        <label class="nm-label" style="margin: 0;">Category *</label>
+                                        <button
+                                            type="button"
+                                            @click="openCategoriesModal()"
+                                            class="nm-manage-cat-btn"
+                                            title="Add, edit, or remove categories"
+                                        >
+                                            <span class="material-symbols-outlined" style="font-size: 14px;">tune</span>
+                                            <span>Manage Categories</span>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="category" :value="editingNotice ? editingNotice.category : ''" required>
+
+                                    <!-- Custom Modal Category Dropdown -->
+                                    <div class="nm-dropdown-wrap" :class="{ 'is-open': modalCategoryDropdownOpen }" style="width: 100%;" @click.outside="modalCategoryDropdownOpen = false">
+                                        <button
+                                            type="button"
+                                            @click="modalCategoryDropdownOpen = !modalCategoryDropdownOpen; modalStatusDropdownOpen = false"
+                                            class="nm-nav-select"
+                                            :class="{ 'is-open': modalCategoryDropdownOpen }"
+                                            style="width: 100%;"
+                                        >
+                                            <span class="truncate" x-text="editingNotice && editingNotice.category ? editingNotice.category : 'Select Category'"></span>
+                                            <span class="material-symbols-outlined nm-select-arrow" :class="{ 'is-rotated': modalCategoryDropdownOpen }">expand_more</span>
+                                        </button>
+                                        <div
+                                            x-show="modalCategoryDropdownOpen"
+                                            x-transition:enter="transition ease-out duration-100"
+                                            x-transition:enter-start="opacity-0 transform -translate-y-1 scale-95"
+                                            x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                                            x-transition:leave="transition ease-in duration-75"
+                                            x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                                            x-transition:leave-end="opacity-0 transform -translate-y-1 scale-95"
+                                            class="nm-dropdown-menu"
+                                            style="width: 100%; max-width: 100%;"
+                                            x-cloak
+                                        >
+                                            <template x-for="cat in categories" :key="cat">
+                                                <div
+                                                    @click="chooseCategory(cat)"
+                                                    class="nm-dropdown-item"
+                                                    :class="{ 'is-active': editingNotice && editingNotice.category === cat }"
+                                                >
+                                                    <span x-text="cat" class="truncate"></span>
+                                                    <span x-show="editingNotice && editingNotice.category === cat" class="material-symbols-outlined nm-item-check">check</span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Status</label>
+                                    <input type="hidden" name="status" :value="editingNotice ? editingNotice.status : 'Active'">
+
+                                    <!-- Custom Modal Status Dropdown -->
+                                    <div class="nm-dropdown-wrap" :class="{ 'is-open': modalStatusDropdownOpen }" style="width: 100%;" @click.outside="modalStatusDropdownOpen = false">
+                                        <button
+                                            type="button"
+                                            @click="modalStatusDropdownOpen = !modalStatusDropdownOpen; modalCategoryDropdownOpen = false"
+                                            class="nm-nav-select"
+                                            :class="{ 'is-open': modalStatusDropdownOpen }"
+                                            style="width: 100%;"
+                                        >
+                                            <span class="truncate" x-text="editingNotice && editingNotice.status === 'Active' ? 'Published (Active)' : 'Draft / Archived'"></span>
+                                            <span class="material-symbols-outlined nm-select-arrow" :class="{ 'is-rotated': modalStatusDropdownOpen }">expand_more</span>
+                                        </button>
+                                        <div
+                                            x-show="modalStatusDropdownOpen"
+                                            x-transition:enter="transition ease-out duration-100"
+                                            x-transition:enter-start="opacity-0 transform -translate-y-1 scale-95"
+                                            x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                                            x-transition:leave="transition ease-in duration-75"
+                                            x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                                            x-transition:leave-end="opacity-0 transform -translate-y-1 scale-95"
+                                            class="nm-dropdown-menu"
+                                            style="width: 100%; max-width: 100%;"
+                                            x-cloak
+                                        >
+                                            <div
+                                                @click="chooseStatus('Active')"
+                                                class="nm-dropdown-item"
+                                                :class="{ 'is-active': editingNotice && editingNotice.status === 'Active' }"
+                                            >
+                                                <span>Published (Active)</span>
+                                                <span x-show="editingNotice && editingNotice.status === 'Active'" class="material-symbols-outlined nm-item-check">check</span>
+                                            </div>
+                                            <div
+                                                @click="chooseStatus('Archived')"
+                                                class="nm-dropdown-item"
+                                                :class="{ 'is-active': editingNotice && editingNotice.status === 'Archived' }"
+                                            >
+                                                <span>Draft / Archived</span>
+                                                <span x-show="editingNotice && editingNotice.status === 'Archived'" class="material-symbols-outlined nm-item-check">check</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nm-grid-3">
+                                <div class="nm-field">
+                                    <label class="nm-label">Published Date *</label>
+                                    <input type="date" name="published_date" x-model="editingNotice.published_date" class="nm-input" required>
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Reference Number</label>
+                                    <input type="text" name="reference_number" x-model="editingNotice.reference_number" class="nm-input" placeholder="e.g. SPL/AGM/2083/01">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">URL Slug (optional)</label>
+                                    <input type="text" name="slug" x-model="editingNotice.slug" class="nm-input" placeholder="Auto if blank">
+                                </div>
+                            </div>
+
+                            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                                <input type="checkbox" name="urgent" value="1" x-model="editingNotice.urgent" style="width: 15px; height: 15px; accent-color: #dc2626;">
+                                <span>Mark as <strong>Urgent</strong> notice</span>
+                            </label>
+                        </div>
+
+                        <div class="nm-box">
+                            <p class="nm-box-title">Summary &amp; PDF Circular</p>
+                            <div class="nm-field">
+                                <label class="nm-label">Summary *</label>
+                                <textarea name="summary" x-model="editingNotice.summary" class="nm-textarea" rows="3" required></textarea>
+                            </div>
+
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Upload PDF</label>
+                                    <input type="file" name="document" accept=".pdf,.doc,.docx" class="nm-input" style="padding: 6px 10px; height: auto;">
+                                </div>
+                                <div class="nm-field" style="justify-content: center;">
+                                    <template x-if="editingNotice.document_url">
+                                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                                            <a :href="editingNotice.document_url" target="_blank" style="font-size: 12.5px; color: #7e22ce; text-decoration: none; font-weight: 600; overflow-wrap: anywhere;" x-text="'Current: ' + (editingNotice.document_name || 'PDF')"></a>
+                                            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #dc2626; cursor: pointer;">
+                                                <input type="checkbox" name="remove_document" value="1" x-model="editingNotice.remove_document">
+                                                <span>Remove current PDF</span>
+                                            </label>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nm-box">
+                            <p class="nm-box-title">Logistics &amp; Signatories (Optional)</p>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Date &amp; Time / Window</label>
+                                    <input type="text" name="meeting_time" x-model="editingNotice.meeting_time" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Venue / Channel</label>
+                                    <input type="text" name="venue" x-model="editingNotice.venue" class="nm-input">
+                                </div>
+                            </div>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Signatory</label>
+                                    <input type="text" name="signatory" x-model="editingNotice.signatory" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Officer</label>
+                                    <input type="text" name="officer" x-model="editingNotice.officer" class="nm-input">
+                                </div>
+                            </div>
+                            <div class="nm-field">
+                                <label class="nm-label">Notice / Book Closure Note</label>
+                                <textarea name="book_closure_note" x-model="editingNotice.book_closure_note" class="nm-textarea" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="nm-box">
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                                <p class="nm-box-title">Agendas / Key Terms</p>
+                                <button type="button" @click="addAgenda()" class="nm-btn-secondary" style="height: 30px; font-size: 12px; padding: 0 10px;">+ Add Item</button>
+                            </div>
+                            <template x-for="(ag, idx) in editingNotice.agendas" :key="ag.key">
+                                <div style="display: flex; align-items: flex-start; gap: 8px;" :style="ag.deleted ? 'opacity: 0.45;' : ''">
+                                    <input type="hidden" name="agenda_id" :value="ag.id">
+                                    <input type="hidden" name="agenda_delete" :value="ag.deleted ? '1' : '0'">
+                                    <span style="font-size: 12px; font-weight: 700; color: #6b7280; padding-top: 8px;" x-text="(idx + 1) + '.'"></span>
+                                    <textarea name="agenda_text" x-model="ag.text" class="nm-textarea" rows="2" style="min-height: 48px; flex: 1;" placeholder="Agenda item..."></textarea>
+                                    <button type="button" class="nm-icon-btn is-danger" @click="toggleAgendaDelete(idx)" title="Remove agenda">
+                                        <span class="material-symbols-outlined" x-text="ag.deleted ? 'undo' : 'delete'"></span>
+                                    </button>
+                                </div>
+                            </template>
+                            <p x-show="editingNotice && editingNotice.agendas.length === 0" style="font-size: 12px; color: #6b7280; margin: 0;">No agenda items added.</p>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="nm-modal-foot">
+                    <button type="button" class="nm-btn-secondary" @click="editingNotice = null">Cancel</button>
+                    <button type="submit" class="nm-add-btn" style="height: 36px;">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: NOTICE PAGE SETTINGS (DESK/LETTERHEAD, SUBSCRIBERS) -->
+    <div x-show="settingsModalOpen" x-cloak class="nm-backdrop" @click.self="settingsModalOpen = false">
+        <div class="nm-modal" @click.stop>
+            <div class="nm-modal-head">
+                <h2 class="nm-title" style="font-size: 17px;">Notice Page Settings</h2>
+                <button type="button" class="nm-icon-btn" @click="settingsModalOpen = false">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="nm-modal-body">
+                <div class="nm-settings-tabs">
+                    <button type="button" class="nm-filter-pill" :class="{ 'is-active': settingsTab === 'desk' }" @click="settingsTab = 'desk'">Alert &amp; Verification Desk</button>
+                    <button type="button" class="nm-filter-pill" :class="{ 'is-active': settingsTab === 'subscribers' }" @click="settingsTab = 'subscribers'">Subscribers ({{ subscribers|length }})</button>
+                </div>
+
+                <!-- Alert Service, Verification Desk & Letterhead -->
+                <form x-show="settingsTab === 'desk'" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_notice_settings">
+                    <input type="hidden" name="tab" value="notices">
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        <div class="nm-box">
+                            <p class="nm-box-title">Alert Service</p>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Eyebrow</label>
+                                    <input type="text" name="alert_eyebrow" value="{{ page_settings.alert_eyebrow }}" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Title</label>
+                                    <input type="text" name="alert_title" value="{{ page_settings.alert_title }}" class="nm-input" required>
+                                </div>
+                            </div>
+                            <div class="nm-field">
+                                <label class="nm-label">Description</label>
+                                <textarea name="alert_description" class="nm-textarea" rows="2">{{ page_settings.alert_description }}</textarea>
+                            </div>
+                            <div class="nm-field">
+                                <label class="nm-label">Privacy Note</label>
+                                <input type="text" name="alert_privacy_note" value="{{ page_settings.alert_privacy_note }}" class="nm-input">
+                            </div>
+                        </div>
+
+                        <div class="nm-box">
+                            <p class="nm-box-title">Notice Verification Desk</p>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Desk Title</label>
+                                    <input type="text" name="desk_title" value="{{ page_settings.desk_title }}" class="nm-input" required>
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Desk Subtitle</label>
+                                    <input type="text" name="desk_subtitle" value="{{ page_settings.desk_subtitle }}" class="nm-input">
+                                </div>
+                            </div>
+                            <div class="nm-field">
+                                <label class="nm-label">Description</label>
+                                <textarea name="desk_description" class="nm-textarea" rows="2">{{ page_settings.desk_description }}</textarea>
+                            </div>
+                            <div class="nm-grid-3">
+                                <div class="nm-field">
+                                    <label class="nm-label">Email</label>
+                                    <input type="email" name="desk_email" value="{{ page_settings.desk_email }}" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Hotline</label>
+                                    <input type="text" name="desk_hotline" value="{{ page_settings.desk_hotline }}" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Location</label>
+                                    <input type="text" name="desk_location" value="{{ page_settings.desk_location }}" class="nm-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nm-box">
+                            <p class="nm-box-title">Modal Letterhead &amp; Seal</p>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Company Name</label>
+                                    <input type="text" name="letterhead_company" value="{{ page_settings.letterhead_company }}" class="nm-input" required>
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Reg. / PAN Line</label>
+                                    <input type="text" name="letterhead_registration" value="{{ page_settings.letterhead_registration }}" class="nm-input">
+                                </div>
+                            </div>
+                            <div class="nm-field">
+                                <label class="nm-label">Address</label>
+                                <input type="text" name="letterhead_address" value="{{ page_settings.letterhead_address }}" class="nm-input">
+                            </div>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Email</label>
+                                    <input type="email" name="letterhead_email" value="{{ page_settings.letterhead_email }}" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Phone</label>
+                                    <input type="text" name="letterhead_phone" value="{{ page_settings.letterhead_phone }}" class="nm-input">
+                                </div>
+                            </div>
+                            <div class="nm-grid-2">
+                                <div class="nm-field">
+                                    <label class="nm-label">Seal Title</label>
+                                    <input type="text" name="stamp_title" value="{{ page_settings.stamp_title }}" class="nm-input">
+                                </div>
+                                <div class="nm-field">
+                                    <label class="nm-label">Seal Location</label>
+                                    <input type="text" name="stamp_location" value="{{ page_settings.stamp_location }}" class="nm-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+                        <button type="submit" class="nm-add-btn" style="height: 36px;">Save</button>
+                    </div>
+                </form>
+
+                <!-- Alert Subscribers -->
+                <form x-show="settingsTab === 'subscribers'" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_subscribers_all">
+                    <input type="hidden" name="tab" value="notices">
+                    <div class="nm-box">
+                        <div class="nm-field">
+                            <label class="nm-label">Add Subscriber Email</label>
+                            <input type="email" name="new_subscriber_email" class="nm-input" placeholder="investor@example.com">
+                        </div>
+                        {% for sub in subscribers %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 8px 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px;">
+                            <div style="min-width: 0; overflow-wrap: anywhere;">
+                                <strong>{{ sub.email }}</strong>
+                                <span style="font-size: 11.5px; color: #6b7280; margin-left: 6px;">{{ sub.subscribed_at|date:"M d, Y" }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                                <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;">
+                                    <input type="checkbox" name="sub_active" value="{{ sub.pk }}" {% if sub.is_active %}checked{% endif %}>
+                                    <span>Active</span>
+                                </label>
+                                <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #dc2626; cursor: pointer;">
+                                    <input type="checkbox" name="sub_delete" value="{{ sub.pk }}">
+                                    <span>Delete</span>
+                                </label>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p style="font-size: 12.5px; color: #6b7280; margin: 0;">No subscribers registered yet.</p>
+                        {% endfor %}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+                        <a href="{% url 'admin:notices_noticesubscriber_changelist' %}" class="nm-btn-secondary">Full Admin List</a>
+                        <button type="submit" class="nm-add-btn" style="height: 36px;">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORIES MANAGEMENT MODAL -->
+    <div x-show="categoriesModalOpen" x-cloak class="nm-backdrop" style="z-index: 110;" @click.self="categoriesModalOpen = false">
+        <div class="nm-modal" style="max-width: 520px;" @click.stop>
+            <div class="nm-modal-head">
+                <div>
+                    <h2 class="nm-title" style="font-size: 17px;">Manage Notice Categories</h2>
+                </div>
+                <button type="button" class="nm-icon-btn" @click="categoriesModalOpen = false">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="nm-modal-body" style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- Add New Category Form -->
+                <form method="POST" style="display: flex; gap: 8px; align-items: center; width: 100%;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_category">
+                    <input
+                        type="text"
+                        name="category_name"
+                        placeholder="New category name..."
+                        class="nm-input"
+                        required
+                        maxlength="100"
+                        style="flex: 1 1 auto; min-width: 0; height: 38px;"
+                    >
+                    <button type="submit" class="nm-cat-add-btn" title="Add category">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+                        <span>Add</span>
+                    </button>
+                </form>
+
+                <!-- List of existing categories -->
+                <div>
+                    <p class="nm-stat-label" style="margin-bottom: 8px;">Existing Categories (<span x-text="categoriesList.length"></span>)</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; padding-right: 4px;">
+                        <template x-for="cat in categoriesList" :key="cat.id">
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                                    <span style="font-weight: 600; font-size: 13.5px; color: #111827;" x-text="cat.name"></span>
+                                    <span style="font-size: 11.5px; color: #6b7280; background: #e5e7eb; padding: 2px 8px; border-radius: 9999px;" x-text="cat.count + ' notice' + (cat.count === 1 ? '' : 's')"></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    @click="deleteCategory(cat)"
+                                    class="nm-icon-btn is-danger"
+                                    title="Remove this category"
+                                    style="width: 32px; height: 32px; color: #ef4444;"
+                                >
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                                </button>
+                            </div>
+                        </template>
+                        <template x-if="categoriesList.length === 0">
+                            <p style="font-size: 13px; color: #6b7280; text-align: center; padding: 16px 0;">No categories found. Add one above.</p>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nm-modal-foot">
+                <button type="button" class="nm-btn" @click="categoriesModalOpen = false">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden form for category deletion -->
+    <form id="nm-delete-category-form" method="POST" style="display: none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_category">
+        <input type="hidden" name="category_id" id="nm-delete-category-id">
+    </form>
+
+</div>
+
+<script id="nm-notices-data" type="application/json">{{ notices_json|safe }}</script>
+<script id="nm-categories-data" type="application/json">{{ categories_json|safe }}</script>
+<script id="nm-categories-full-data" type="application/json">{{ categories_full_json|safe }}</script>
+
+<script>
+    function noticeManagement() {
+        const readJson = (id, fallback) => {
+            try {
+                const el = document.getElementById(id);
+                return el ? JSON.parse(el.textContent) : fallback;
+            } catch {
+                return fallback;
+            }
+        };
+
+        const notices = readJson('nm-notices-data', []);
+        const categories = readJson('nm-categories-data', [
+            'Corporate & AGM',
+            'Financial Results',
+            'Procurement & Tenders',
+            'Public & Shareholder'
+        ]);
+        const categoriesList = readJson('nm-categories-full-data', []);
+
+        return {
+            notices: notices,
+            categories: categories,
+            categoriesList: categoriesList,
+            searchQuery: '',
+            statusFilter: 'All',
+            categoryFilter: 'All',
+            pageSize: 3,
+            currentPage: 1,
+            viewingNotice: null,
+            editingNotice: null,
+            addingCategory: false,
+            newCategoryName: '',
+            settingsModalOpen: false,
+            categoriesModalOpen: false,
+            categoryDropdownOpen: false,
+            statusDropdownOpen: false,
+            modalCategoryDropdownOpen: false,
+            modalStatusDropdownOpen: false,
+            settingsTab: 'desk',
+
+            get activeCount() {
+                return this.notices.filter(n => n.status === 'Active').length;
+            },
+
+            get archivedCount() {
+                return this.notices.filter(n => n.status !== 'Active').length;
+            },
+
+            get filteredNotices() {
+                const q = (this.searchQuery || '').toLowerCase().trim();
+                return this.notices.filter((n) => {
+                    const matchStatus = this.statusFilter === 'All' || n.status === this.statusFilter;
+                    const matchCategory = this.categoryFilter === 'All' || n.category === this.categoryFilter;
+                    const matchQuery = !q ||
+                        (n.title || '').toLowerCase().includes(q) ||
+                        (n.category || '').toLowerCase().includes(q) ||
+                        (n.reference_number || '').toLowerCase().includes(q) ||
+                        (n.summary || '').toLowerCase().includes(q);
+                    return matchStatus && matchCategory && matchQuery;
+                });
+            },
+
+            get totalPages() {
+                return Math.max(1, Math.ceil(this.filteredNotices.length / this.pageSize));
+            },
+
+            get paginatedNotices() {
+                const safePage = Math.min(this.currentPage, this.totalPages);
+                const start = (safePage - 1) * this.pageSize;
+                return this.filteredNotices.slice(start, start + this.pageSize);
+            },
+
+            get showingLabel() {
+                const total = this.filteredNotices.length;
+                if (total === 0) return 'Showing 0 notices';
+                const safePage = Math.min(this.currentPage, this.totalPages);
+                const start = (safePage - 1) * this.pageSize + 1;
+                const end = Math.min(safePage * this.pageSize, total);
+                return 'Showing ' + start + '–' + end + ' of ' + total + ' notice' + (total === 1 ? '' : 's');
+            },
+
+            setStatusFilter(status) {
+                this.statusFilter = status;
+                this.currentPage = 1;
+            },
+
+            setCategoryFilter(cat) {
+                this.categoryFilter = cat;
+                this.currentPage = 1;
+            },
+
+            prevPage() {
+                if (this.currentPage > 1) this.currentPage--;
+            },
+
+            nextPage() {
+                if (this.currentPage < this.totalPages) this.currentPage++;
+            },
+
+            openViewModal(n) {
+                this.viewingNotice = n;
+            },
+
+            openCreateModal() {
+                this.addingCategory = false;
+                this.newCategoryName = '';
+                this.modalCategoryDropdownOpen = false;
+                this.modalStatusDropdownOpen = false;
+                const today = new Date().toISOString().slice(0, 10);
+                this.editingNotice = {
+                    id: '',
+                    title: '',
+                    slug: '',
+                    category: this.categories[0] || 'Corporate & AGM',
+                    published_date: today,
+                    reference_number: '',
+                    status: 'Active',
+                    urgent: false,
+                    summary: '',
+                    meeting_time: '',
+                    venue: '',
+                    book_closure_note: '',
+                    signatory: 'By Order of the Board of Directors',
+                    officer: 'Company Secretary',
+                    document_url: '',
+                    document_name: '',
+                    remove_document: false,
+                    agendas: []
+                };
+            },
+
+            openEditModal(n) {
+                this.addingCategory = false;
+                this.newCategoryName = '';
+                this.modalCategoryDropdownOpen = false;
+                this.modalStatusDropdownOpen = false;
+                if (n && n.category && !this.categories.includes(n.category)) {
+                    this.categories.push(n.category);
+                }
+                this.editingNotice = {
+                    ...n,
+                    remove_document: false,
+                    agendas: (n.agendas || []).map((a, idx) => ({
+                        ...a,
+                        key: a.id ? 'ag_' + a.id : 'ag_new_' + idx + '_' + Date.now()
+                    }))
+                };
+            },
+
+            chooseCategory(val) {
+                if (this.editingNotice) {
+                    this.editingNotice.category = val;
+                    this.modalCategoryDropdownOpen = false;
+                }
+            },
+
+            chooseStatus(val) {
+                if (this.editingNotice) {
+                    this.editingNotice.status = val;
+                    this.modalStatusDropdownOpen = false;
+                }
+            },
+
+            onCategorySelect(e) {
+                const val = e.target.value;
+                this.chooseCategory(val);
+            },
+
+            confirmNewCategory() {
+                const clean = (this.newCategoryName || '').trim();
+                if (!clean) {
+                    if (this.$refs.newCategoryInput) this.$refs.newCategoryInput.focus();
+                    return;
+                }
+                const existing = this.categories.find(
+                    c => c.toLowerCase() === clean.toLowerCase()
+                );
+                const finalCat = existing || clean;
+                if (!existing) {
+                    this.categories.push(finalCat);
+                }
+                if (this.editingNotice) {
+                    this.editingNotice.category = finalCat;
+                }
+                this.addingCategory = false;
+                this.newCategoryName = '';
+            },
+
+            cancelNewCategory() {
+                this.addingCategory = false;
+                this.newCategoryName = '';
+            },
+
+            addAgenda() {
+                if (!this.editingNotice) return;
+                this.editingNotice.agendas.push({
+                    key: 'ag_new_' + Date.now() + '_' + Math.random(),
+                    id: '',
+                    text: '',
+                    deleted: false
+                });
+            },
+
+            toggleAgendaDelete(idx) {
+                if (!this.editingNotice) return;
+                const ag = this.editingNotice.agendas[idx];
+                if (!ag.id) {
+                    this.editingNotice.agendas.splice(idx, 1);
+                } else {
+                    ag.deleted = !ag.deleted;
+                }
+            },
+
+            confirmAgendaDeletes(e) {
+                if (!this.editingNotice) return;
+                const count = (this.editingNotice.agendas || []).filter(a => a.id && a.deleted).length;
+                window.spConfirmFormSubmit(
+                    e,
+                    count,
+                    'Are you sure you want to remove ' + count + ' agenda item' + (count === 1 ? '' : 's') + '?',
+                    'Remove Agenda Items'
+                );
+            },
+
+            deleteNotice(n) {
+                if (!n || !n.id) return;
+                window.spConfirm({
+                    title: 'Remove Notice',
+                    message: 'Are you sure you want to remove "' + n.title + '"? This cannot be undone.',
+                    confirmLabel: 'Remove',
+                    onConfirm: () => {
+                        const input = document.getElementById('nm-delete-id');
+                        const form = document.getElementById('nm-delete-form');
+                        if (input && form) {
+                            input.value = n.id;
+                            form.submit();
+                        }
+                    }
+                });
+            },
+
+            openSettingsModal(tab) {
+                this.settingsTab = tab || 'desk';
+                this.settingsModalOpen = true;
+            },
+
+            openCategoriesModal() {
+                this.categoriesModalOpen = true;
+            },
+
+            deleteCategory(cat) {
+                if (!cat || !cat.id) return;
+                const countText = cat.count > 0
+                    ? ' (' + cat.count + ' notice' + (cat.count === 1 ? '' : 's') + ' will have category unlinked).'
+                    : '.';
+                window.spConfirm({
+                    title: 'Remove Category',
+                    message: 'Are you sure you want to remove category "' + cat.name + '"?' + countText,
+                    confirmLabel: 'Remove',
+                    onConfirm: () => {
+                        const input = document.getElementById('nm-delete-category-id');
+                        const form = document.getElementById('nm-delete-category-form');
+                        if (input && form) {
+                            input.value = cat.id;
+                            form.submit();
+                        }
+                    }
+                });
+            },
+
+            closeAllModals() {
+                this.viewingNotice = null;
+                this.editingNotice = null;
+                this.addingCategory = false;
+                this.newCategoryName = '';
+                this.settingsModalOpen = false;
+                this.categoriesModalOpen = false;
+                this.categoryDropdownOpen = false;
+                this.statusDropdownOpen = false;
+                this.modalCategoryDropdownOpen = false;
+                this.modalStatusDropdownOpen = false;
+            }
+        };
+    }
+</script>
+{% endblock %}

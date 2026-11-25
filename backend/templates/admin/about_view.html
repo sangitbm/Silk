@@ -13,7 +13,147 @@
     .sp-page-title { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0; color: #111827; }
     .dark .sp-page-title { color: #fff; }
     .sp-layout { display: flex; gap: 24px; align-items: flex-start; }
-    @media (max-width: 900px) { .sp-layout { flex-direction: column; } .sp-nav { width: 100% !important; } }
+    .sp-mobile-nav { display: none; }
+    .sp-desktop-nav { display: flex; }
+    @media (max-width: 900px) {
+        .sp-layout { flex-direction: column; }
+        .sp-desktop-nav { display: none !important; }
+        .sp-mobile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            position: relative;
+            z-index: 30;
+            margin-bottom: 6px;
+        }
+    }
+    .sp-mobile-nav-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        margin: 0;
+    }
+    .dark .sp-mobile-nav-label { color: #9ca3af; }
+
+    .sp-mobile-nav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .sp-mobile-nav-btn:hover {
+        border-color: #9ca3af;
+    }
+    .sp-mobile-nav-btn:focus, .sp-mobile-nav-btn.is-open {
+        border-color: #7e22ce;
+        box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.15);
+    }
+    .dark .sp-mobile-nav-btn {
+        background: #111827;
+        border-color: #374151;
+        color: #f9fafb;
+    }
+    .dark .sp-mobile-nav-btn:hover {
+        border-color: #6b7280;
+    }
+    .dark .sp-mobile-nav-btn:focus, .dark .sp-mobile-nav-btn.is-open {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+
+    .sp-mobile-nav-current {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sp-mobile-nav-arrow {
+        font-size: 20px;
+        color: #6b7280;
+        transition: transform .15s ease;
+        flex-shrink: 0;
+    }
+    .dark .sp-mobile-nav-arrow { color: #9ca3af; }
+
+    .sp-mobile-nav-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 100%;
+        max-height: 360px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        padding: 6px;
+        z-index: 50;
+        box-sizing: border-box;
+    }
+    .dark .sp-mobile-nav-menu {
+        background: #111827;
+        border-color: #374151;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .sp-mobile-nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #4b5563;
+        background: transparent;
+        border: 0;
+        text-decoration: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .12s, color .12s;
+        text-align: left;
+    }
+    .sp-mobile-nav-item:hover {
+        background: #f3f4f6;
+        color: #111827;
+    }
+    .sp-mobile-nav-item.is-active {
+        background: #faf5ff;
+        color: #7e22ce;
+        font-weight: 600;
+    }
+    .dark .sp-mobile-nav-item {
+        color: #9ca3af;
+    }
+    .dark .sp-mobile-nav-item:hover {
+        background: #1f2937;
+        color: #fff;
+    }
+    .dark .sp-mobile-nav-item.is-active {
+        background: rgba(126, 34, 206, 0.2);
+        color: #d8b4fe;
+    }
 
     .sp-nav { width: 260px; flex-shrink: 0; padding: 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; }
     .dark .sp-nav { background: #111827; border-color: #374151; }
@@ -33,7 +173,7 @@
 
     /* ---------- tab header ---------- */
     .sp-stack { display: flex; flex-direction: column; gap: 24px; }
-    .sp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+    .sp-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
     .dark .sp-head { border-color: #374151; }
     .sp-title { font-size: 18px; font-weight: 600; color: #111827; margin: 0; }
     .dark .sp-title { color: #fff; }
@@ -121,14 +261,19 @@
     .sp-row-x .material-symbols-outlined { font-size: 18px; }
 
     /* ---------- cards, rows, grids ---------- */
-    .sp-cards-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-    .sp-cards-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .sp-cards-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+    .sp-cards-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+    .sp-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .sp-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 640px) {
+        .sp-page { padding: 0 12px 24px; }
+        .sp-panel { padding: 16px; }
+        .sp-grid-2, .sp-grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
     .sp-item { display: flex; flex-direction: column; gap: 14px; padding: 16px; padding-top: 20px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; min-width: 0; }
     .dark .sp-item { background: rgba(31,41,55,.5); border-color: #374151; }
     .sp-item-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
     .dark .sp-item-foot { border-color: #374151; }
-    .sp-item.is-accent-purple { border-left: 4px solid #9333ea; }
-    .sp-item.is-accent-green { border-left: 4px solid #16a34a; }
 
     .sp-add { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px dashed #cbd5e1; border-radius: 10px; background: transparent; }
     .dark .sp-add { border-color: #4b5563; }
@@ -202,6 +347,22 @@
     function aboutPage(initialTab) {
         return {
             currentTab: initialTab,
+            tabs: [
+                { id: 'about-hero', label: 'About Hero', icon: 'image' },
+                { id: 'who-we-are', label: 'Who We Are', icon: 'info' },
+                { id: 'founding-principles', label: 'Founding Principles', icon: 'lightbulb' },
+                { id: 'vision-mission', label: 'Vision & Mission', icon: 'visibility' },
+                { id: 'our-history', label: 'Our History', icon: 'timeline' },
+                { id: 'board-of-directors', label: 'Board of Directors', icon: 'groups' },
+                { id: 'leadership', label: 'Leadership', icon: 'badge' },
+                { id: 'ownership', label: 'Ownership', icon: 'pie_chart' },
+                { id: 'governance', label: 'Governance', icon: 'shield' },
+                { id: 'our-presence', label: 'Our Presence', icon: 'place' }
+            ],
+            mobileNavOpen: false,
+            get currentTabInfo() {
+                return this.tabs.find(t => t.id === this.currentTab) || this.tabs[0];
+            },
             grow(el) {
                 if (!el || !el.offsetParent) return;
                 el.style.height = 'auto';
@@ -211,6 +372,18 @@
                 this.$nextTick(() => setTimeout(() => {
                     document.querySelectorAll('.sp-page .sp-textarea').forEach(t => this.grow(t));
                 }, 0));
+            },
+            submitActiveForm() {
+                const panel = document.querySelector('.sp-panel');
+                if (!panel) return;
+                const form = Array.from(panel.querySelectorAll('form')).find(f => f.offsetParent !== null) || panel.querySelector('form');
+                if (form) {
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
+                }
             }
         };
     }
@@ -230,7 +403,12 @@
             dropNew(n) { this.newRows = this.newRows.filter(x => x !== n); },
             confirmSubmit(e) {
                 const n = [...e.target.querySelectorAll('input[name="row_delete"]')].filter(i => i.value === '1').length;
-                if (n && !confirm('Remove ' + n + (n === 1 ? ' item' : ' items') + '? This cannot be undone.')) e.preventDefault();
+                window.spConfirmFormSubmit(
+                    e,
+                    n,
+                    'Are you sure you want to remove ' + n + (n === 1 ? ' item' : ' items') + '? This cannot be undone.',
+                    'Confirm Removal'
+                );
             }
         };
     }
@@ -299,15 +477,61 @@
 <div class="sp-page" x-data="aboutPage('{{ active_tab|default:'about-hero'|escapejs }}')" x-init="growAll(); $watch('currentTab', () => growAll())">
 
     <!-- Page header -->
-    <div class="sp-page-head">
-        <h1 class="sp-page-title">About Us Management</h1>
-        <p class="sp-sub" style="margin-top: 4px;">Manage all content for the website's About Us page and homepage summary.</p>
+    <div class="sp-page-head" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h1 class="sp-page-title">About Us Management</h1>
+            <p class="sp-sub" style="margin-top: 4px;">Manage all content for the website's About Us page and homepage summary.</p>
+        </div>
     </div>
 
     <div class="sp-layout">
 
-        <!-- Navigation -->
-        <nav class="sp-nav" role="tablist" aria-label="About Us sections">
+        <!-- Mobile Navigation Dropdown -->
+        <div class="sp-mobile-nav" @click.outside="mobileNavOpen = false" @keydown.escape.window="mobileNavOpen = false">
+            <p class="sp-mobile-nav-label">Section</p>
+            <button
+                type="button"
+                class="sp-mobile-nav-btn"
+                :class="{ 'is-open': mobileNavOpen }"
+                @click="mobileNavOpen = !mobileNavOpen"
+                aria-label="Select section"
+            >
+                <span class="sp-mobile-nav-current">
+                    <span class="material-symbols-outlined" style="font-size: 20px; color: #7e22ce;" x-text="currentTabInfo.icon"></span>
+                    <span x-text="currentTabInfo.label"></span>
+                </span>
+                <span class="material-symbols-outlined sp-mobile-nav-arrow" :style="mobileNavOpen ? 'transform: rotate(180deg);' : ''">expand_more</span>
+            </button>
+            <div
+                x-show="mobileNavOpen"
+                x-transition:enter="transition ease-out duration-100"
+                x-transition:enter-start="opacity-0 transform -translate-y-1 scale-98"
+                x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-75"
+                x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 transform -translate-y-1 scale-98"
+                class="sp-mobile-nav-menu"
+                x-cloak
+            >
+                <template x-for="t in tabs" :key="t.id">
+                    <button
+                        type="button"
+                        class="sp-mobile-nav-item"
+                        :class="{ 'is-active': currentTab === t.id }"
+                        @click="currentTab = t.id; mobileNavOpen = false; growAll()"
+                    >
+                        <span style="display: flex; align-items: center; gap: 10px;">
+                            <span class="material-symbols-outlined" style="font-size: 19px;" x-text="t.icon"></span>
+                            <span x-text="t.label"></span>
+                        </span>
+                        <span x-show="currentTab === t.id" class="material-symbols-outlined" style="font-size: 18px; color: #7e22ce;">check</span>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Navigation (Desktop) -->
+        <nav class="sp-nav sp-desktop-nav" role="tablist" aria-label="About Us sections">
             <p class="sp-nav-title">About Us</p>
 
             <button type="button" role="tab" class="sp-nav-item" :class="{ 'is-active': currentTab === 'about-hero' }" :aria-selected="currentTab === 'about-hero'" @click="currentTab = 'about-hero'">
@@ -354,19 +578,32 @@
 
                     <div class="sp-head">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
                                 <h2 class="sp-title">About Hero (Banner Header)</h2>
                                 <span x-show="isDirty" x-cloak class="sp-badge">Unsaved changes</span>
                             </div>
                             <p class="sp-sub">Controls the full-width banner at the top of the About Us page.</p>
                         </div>
-                        <button type="submit" class="sp-primary">
-                            <span class="material-symbols-outlined">save</span><span>Save changes</span>
-                        </button>
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <a href="/dashboard/hero-slides/?page=about" class="sp-add-btn" style="text-decoration: none;">
+                                <span class="material-symbols-outlined">photo_library</span>
+                                <span>Manage Slides ({{ about_slides_count }} active)</span>
+                            </a>
+                            <button type="submit" class="sp-primary">
+                                <span class="material-symbols-outlined">save</span><span>Save</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Title -->
+                    <div class="sp-field">
+                        <label class="sp-label">Hero Main Title</label>
+                        <input type="text" name="hero_title" value="{{ about_hero.title|default:'About Us' }}" class="sp-input" placeholder="About Us">
+                        <p class="sp-help">Large heading displayed inside the hero banner.</p>
                     </div>
 
                     <!-- Top Taglines -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="sp-grid-2">
                         <div class="sp-field">
                             <label class="sp-label">Tagline Left (Green)</label>
                             <input type="text" name="hero_tagline_left" value="{{ company.hero_tagline_left|default:'Clean Energy' }}" class="sp-input" placeholder="Clean Energy">
@@ -383,7 +620,14 @@
                     <div class="sp-field">
                         <label class="sp-label">Subtitle</label>
                         <textarea name="hero_subtitle" class="sp-textarea is-sm" placeholder="Harnessing Nepal's rivers...">{{ company.hero_subtitle|default:"Harnessing Nepal's rivers for a cleaner, stronger and brighter tomorrow." }}</textarea>
-                        <p class="sp-help">Descriptive sentence displayed below 'About Us'.</p>
+                        <p class="sp-help">Descriptive sentence displayed below the hero title.</p>
+                    </div>
+
+                    <!-- Vertical Side Tagline -->
+                    <div class="sp-field">
+                        <label class="sp-label">Vertical Badge Text (Newline separated)</label>
+                        <textarea name="hero_side_tagline" class="sp-textarea is-sm" rows="3" placeholder="Rivers&#10;People&#10;Progress">{{ about_hero.side_tagline|default:"Rivers&#10;People&#10;Progress" }}</textarea>
+                        <p class="sp-help">Vertical words shown in the top-right corner of the banner.</p>
                     </div>
 
                     <!-- Background Image -->
@@ -392,14 +636,18 @@
                         {% if company.hero_background_image %}
                             <div style="margin-bottom: 8px;">
                                 <img src="{{ company.hero_background_image.url }}" alt="Hero Background" style="max-height: 140px; border-radius: 8px; border: 1px solid #e5e7eb; object-fit: cover; width: 100%;">
+                                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #dc2626; margin-top: 6px; cursor: pointer;">
+                                    <input type="checkbox" name="remove_hero_background_image" value="1">
+                                    <span>Remove fallback background image</span>
+                                </label>
                             </div>
                         {% endif %}
                         <input type="file" name="hero_background_image" accept="image/*" class="sp-input" style="padding-top: 6px;">
-                        <p class="sp-help">Landscape banner image (recommended: 1400x500px or larger).</p>
+                        <p class="sp-help">Uploading here adds the photo as the primary About Us hero slide. Manage all rotating slides in <a href="/dashboard/hero-slides/?page=about" style="color: #7e22ce; text-decoration: underline;">Hero Banners</a>.</p>
                     </div>
 
                     <!-- Bottom Right Project Info -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                    <div class="sp-grid-3">
                         <div class="sp-field">
                             <label class="sp-label">Project Name</label>
                             <input type="text" name="hero_project_name" value="{{ company.hero_project_name|default:'Luja Khola' }}" class="sp-input" placeholder="Luja Khola">
@@ -445,7 +693,7 @@
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <button type="reset" x-show="isDirty" x-cloak class="sp-link">Discard changes</button>
                             <button type="submit" class="sp-primary">
-                                <span class="material-symbols-outlined">save</span><span>Save changes</span>
+                                <span class="material-symbols-outlined">save</span><span>Save</span>
                             </button>
                         </div>
                     </div>
@@ -552,7 +800,7 @@
                             </div>
                             <p class="sp-sub">Edit, add or remove principles, then save them all with one click.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-cards-2">
@@ -565,17 +813,17 @@
                                     @click="removed = !removed; isDirty = true"
                                     :title="removed ? 'Undo remove' : 'Remove this principle'"
                                     :style="removed ? 'color:#9333ea;' : ''">
-                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'delete'">delete</span>
                                 </button>
 
-                                <div class="sp-two">
-                                    <div class="sp-field">
+                                <div style="display: flex; gap: 16px; align-items: flex-start;">
+                                    <div class="sp-field" style="flex: 1;">
                                         <label for="pr-title-{{ item.id }}" class="sp-label">Title</label>
                                         <input id="pr-title-{{ item.id }}" type="text" name="title" value="{{ item.title }}" required class="sp-input">
                                     </div>
-                                    <div class="sp-field">
-                                        <label for="pr-order-{{ item.id }}" class="sp-label">Order</label>
-                                        <input id="pr-order-{{ item.id }}" type="number" name="order" value="{{ item.order }}" class="sp-input">
+                                    <div class="sp-field" style="width: 80px; flex-shrink: 0;">
+                                        <label for="pr-order-{{ item.id }}" class="sp-label" style="text-align: center;">Order</label>
+                                        <input id="pr-order-{{ item.id }}" type="number" name="order" value="{{ item.order }}" class="sp-input" style="text-align: center;">
                                     </div>
                                 </div>
                                 <div class="sp-field">
@@ -593,17 +841,17 @@
                                 <input type="hidden" name="row_delete" value="0">
 
                                 <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
-                                    <span class="material-symbols-outlined">close</span>
+                                    <span class="material-symbols-outlined">delete</span>
                                 </button>
 
-                                <div class="sp-two">
-                                    <div class="sp-field">
+                                <div style="display: flex; gap: 16px; align-items: flex-start;">
+                                    <div class="sp-field" style="flex: 1;">
                                         <label :for="'pr-new-title-' + n" class="sp-label">Title</label>
                                         <input :id="'pr-new-title-' + n" type="text" name="title" class="sp-input">
                                     </div>
-                                    <div class="sp-field">
-                                        <label :for="'pr-new-order-' + n" class="sp-label">Order</label>
-                                        <input :id="'pr-new-order-' + n" type="number" name="order" placeholder="0" class="sp-input">
+                                    <div class="sp-field" style="width: 80px; flex-shrink: 0;">
+                                        <label :for="'pr-new-order-' + n" class="sp-label" style="text-align: center;">Order</label>
+                                        <input :id="'pr-new-order-' + n" type="number" name="order" placeholder="0" class="sp-input" style="text-align: center;">
                                     </div>
                                 </div>
                                 <div class="sp-field">
@@ -632,7 +880,7 @@
                             </div>
                             <p class="sp-sub">Edit the vision and mission statements shown on the website.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-cards-2">
@@ -675,7 +923,7 @@
                             </div>
                             <p class="sp-sub">Edit, add or remove milestones, then save them all with one click.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-rows">
@@ -694,7 +942,7 @@
                                     @click="removed = !removed; isDirty = true"
                                     :title="removed ? 'Undo remove' : 'Remove this milestone'"
                                     :style="removed ? 'color:#9333ea;' : ''">
-                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'delete'">delete</span>
                                 </button>
                             </div>
                         {% empty %}
@@ -708,7 +956,7 @@
                                 <input type="text" name="year" placeholder="2024" aria-label="Year" class="sp-input" style="font-weight: 700;">
                                 <input type="text" name="title" placeholder="What happened?" aria-label="Milestone" class="sp-input">
                                 <button type="button" class="sp-row-x" title="Remove" @click="dropNew(n)">
-                                    <span class="material-symbols-outlined">close</span>
+                                    <span class="material-symbols-outlined">delete</span>
                                 </button>
                             </div>
                         </template>
@@ -732,7 +980,7 @@
                             </div>
                             <p class="sp-sub">Edit details, upload photos, add or remove directors, then save all with one click.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-cards-3">
@@ -746,7 +994,7 @@
                                     @click="removed = !removed; isDirty = true"
                                     :title="removed ? 'Undo remove' : 'Remove this director'"
                                     :style="removed ? 'color:#9333ea;' : ''">
-                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'delete'">delete</span>
                                 </button>
 
                                 <!-- Photo upload with circular avatar preview -->
@@ -784,7 +1032,7 @@
                                 <input type="hidden" name="new_key" :value="n">
 
                                 <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
-                                    <span class="material-symbols-outlined">close</span>
+                                    <span class="material-symbols-outlined">delete</span>
                                 </button>
 
                                 <!-- Photo upload for new director -->
@@ -832,7 +1080,7 @@
                             </div>
                             <p class="sp-sub">Edit, add or remove teams, then save them all with one click.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-cards-2">
@@ -845,7 +1093,7 @@
                                     @click="removed = !removed; isDirty = true"
                                     :title="removed ? 'Undo remove' : 'Remove this team'"
                                     :style="removed ? 'color:#9333ea;' : ''">
-                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'delete'">delete</span>
                                 </button>
 
                                 <div class="sp-field">
@@ -867,7 +1115,7 @@
                                 <input type="hidden" name="row_delete" value="0">
 
                                 <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
-                                    <span class="material-symbols-outlined">close</span>
+                                    <span class="material-symbols-outlined">delete</span>
                                 </button>
 
                                 <div class="sp-field">
@@ -903,7 +1151,7 @@
                             </div>
                             <p class="sp-sub">Set each group's share and describe the ownership.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-cards-2">
@@ -956,7 +1204,7 @@
                             </div>
                             <p class="sp-sub">Edit, add or remove compliance pillars, then save them all with one click.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-cards-3">
@@ -969,7 +1217,7 @@
                                     @click="removed = !removed; isDirty = true"
                                     :title="removed ? 'Undo remove' : 'Remove this pillar'"
                                     :style="removed ? 'color:#9333ea;' : ''">
-                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'close'">close</span>
+                                    <span class="material-symbols-outlined" x-text="removed ? 'undo' : 'delete'">delete</span>
                                 </button>
 
                                 <div class="sp-field">
@@ -991,7 +1239,7 @@
                                 <input type="hidden" name="row_delete" value="0">
 
                                 <button type="button" class="sp-x-btn" title="Remove" @click="dropNew(n)">
-                                    <span class="material-symbols-outlined">close</span>
+                                    <span class="material-symbols-outlined">delete</span>
                                 </button>
 
                                 <div class="sp-field">
@@ -1023,7 +1271,7 @@
                             </div>
                             <p class="sp-sub">Edit the head office and project site details shown on the website.</p>
                         </div>
-                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save changes</span></button>
+                        <button type="submit" class="sp-primary"><span class="material-symbols-outlined">save</span><span>Save</span></button>
                     </div>
 
                     <div class="sp-field">

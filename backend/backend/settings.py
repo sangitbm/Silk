@@ -136,6 +136,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -159,12 +160,20 @@ REST_FRAMEWORK = {
 }
 
 from django.urls import reverse_lazy
+from django.templatetags.static import static
 
 UNFOLD = {
     "SITE_TITLE": "Silk Power | Admin",
     "SITE_HEADER": "SILK POWER",
     "SITE_SUBHEADER": "Management Dashboard",
-    "SITE_SYMBOL": "bolt",
+    "SITE_LOGO": lambda request: static("logo.svg"),
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "type": "image/svg+xml",
+            "href": lambda request: static("favicon.svg"),
+        },
+    ],
     "SITE_URL": "/",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
@@ -196,6 +205,11 @@ UNFOLD = {
                         "link": reverse_lazy("site-settings-view"),
                     },
                     {
+                        "title": "Hero Banners",
+                        "icon": "view_carousel",
+                        "link": reverse_lazy("hero-slides-view"),
+                    },
+                    {
                         "title": "About Us",
                         "icon": "info",
                         "link": reverse_lazy("about-view"),
@@ -215,6 +229,16 @@ UNFOLD = {
                         "icon": "eco",
                         "link": reverse_lazy("sustainability-view"),
                     },
+                    {
+                        "title": "Investor Relations",
+                        "icon": "trending_up",
+                        "link": reverse_lazy("investor-view"),
+                    },
+                    {
+                        "title": "Contact",
+                        "icon": "support_agent",
+                        "link": reverse_lazy("contact-view"),
+                    },
                 ],
             },
             {
@@ -224,7 +248,7 @@ UNFOLD = {
                     {
                         "title": "Notices",
                         "icon": "campaign",
-                        "link": reverse_lazy("admin:notices_notice_changelist"),
+                        "link": reverse_lazy("notices-view"),
                     },
                     {
                         "title": "Subscribers",
@@ -246,37 +270,10 @@ UNFOLD = {
                         "icon": "video_library",
                         "link": reverse_lazy("admin:media_app_mediavideo_changelist"),
                     },
-                ],
-            },
-            {
-                "title": "INVESTOR RELATIONS",
-                "separator": True,
-                "items": [
                     {
-                        "title": "Investor Statistics",
-                        "icon": "analytics",
-                        "link": reverse_lazy("admin:investor_investorstat_changelist"),
-                    },
-                    {
-                        "title": "Documents",
-                        "icon": "description",
-                        "link": reverse_lazy("admin:investor_investordocument_changelist"),
-                    },
-                    {
-                        "title": "FAQs",
-                        "icon": "help",
-                        "link": reverse_lazy("admin:investor_investorfaq_changelist"),
-                    },
-                ],
-            },
-            {
-                "title": "COMMUNICATION",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "Contact Messages",
-                        "icon": "contact_mail",
-                        "link": reverse_lazy("admin:contact_contactsubmission_changelist"),
+                        "title": "Media Kit Downloads",
+                        "icon": "folder_zip",
+                        "link": reverse_lazy("admin:media_app_mediakitasset_changelist"),
                     },
                 ],
             },

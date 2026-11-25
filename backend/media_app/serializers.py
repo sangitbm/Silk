@@ -5,6 +5,7 @@ from .models import (
     ArticleHighlight,
     GalleryImage,
     MediaVideo,
+    MediaKitAsset,
 )
 
 
@@ -118,3 +119,27 @@ class MediaVideoSerializer(serializers.ModelSerializer):
             return obj.thumbnail.url
 
         return obj.thumbnail_url or None
+
+
+class MediaKitAssetSerializer(serializers.ModelSerializer):
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = MediaKitAsset
+        fields = [
+            'id',
+            'title',
+            'file_format',
+            'file_size',
+            'description',
+            'download_url',
+            'order',
+        ]
+
+    def get_download_url(self, obj):
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return obj.file_url or ''

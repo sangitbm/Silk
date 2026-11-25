@@ -1,39 +1,75 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Logo from '../Logo';
 
-const downloadItems = [
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const DEFAULT_DOWNLOAD_ITEMS = [
   {
+    id: 'default-1',
     title: 'Official Logo & Brand Asset Package',
     format: 'ZIP (SVG, PNG, EPS)',
     size: '4.8 MB',
-    description: 'High-resolution full color maroon, white reverse, and monochrome logo variations for print and digital publications.'
+    description: 'High-resolution full color maroon, white reverse, and monochrome logo variations for print and digital publications.',
+    download_url: '',
   },
   {
+    id: 'default-2',
     title: 'Silk Power Corporate Factsheet 2025',
     format: 'PDF Document',
     size: '1.2 MB',
-    description: 'Concise executive summary of project specifications, financial metrics, board overview, and ESG benchmarks.'
+    description: 'Concise executive summary of project specifications, financial metrics, board overview, and ESG benchmarks.',
+    download_url: '',
   },
   {
+    id: 'default-3',
     title: 'Brand Visual Identity Guidelines',
     format: 'PDF Document',
     size: '2.5 MB',
-    description: 'Official typography rules, color swatches, logo spacing guidelines, and digital usage standards.'
+    description: 'Official typography rules, color swatches, logo spacing guidelines, and digital usage standards.',
+    download_url: '',
   },
   {
+    id: 'default-4',
     title: 'Board of Directors & Executive Profiles',
     format: 'ZIP (High-Res Photos + Bio)',
     size: '6.4 MB',
-    description: 'Editorial portraits and certified professional biographies for accredited journalists and reporters.'
+    description: 'Editorial portraits and certified professional biographies for accredited journalists and reporters.',
+    download_url: '',
   }
 ];
 
 const MediaKit = () => {
+  const [downloadItems, setDownloadItems] = useState(DEFAULT_DOWNLOAD_ITEMS);
   const [downloadSuccess, setDownloadSuccess] = useState('');
 
-  const handleDownload = (title) => {
-    setDownloadSuccess(title);
-    setTimeout(() => setDownloadSuccess(''), 3000);
+  useEffect(() => {
+    fetch(`${API_BASE}/api/media/kit/`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setDownloadItems(
+            data.map((item) => ({
+              id: item.id,
+              title: item.title,
+              format: item.file_format || 'PDF Document',
+              size: item.file_size || 'Download',
+              description: item.description,
+              download_url: item.download_url,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.error("Media kit fetch error:", err));
+  }, []);
+
+  const handleDownload = (item) => {
+    if (item.download_url) {
+      window.open(item.download_url, '_blank');
+      setDownloadSuccess(`Opened download for ${item.title}`);
+    } else {
+      setDownloadSuccess(item.title);
+    }
+    setTimeout(() => setDownloadSuccess(''), 3500);
   };
 
   return (
@@ -89,7 +125,7 @@ const MediaKit = () => {
                 </div>
 
                 <button
-                  onClick={() => handleDownload(item.title)}
+                  onClick={() => handleDownload(item)}
                   className="shrink-0 text-xs font-semibold text-brand-maroon hover:text-white hover:bg-brand-maroon border border-brand-maroon px-4 py-1.5 rounded-full transition-all cursor-pointer"
                 >
                   Download

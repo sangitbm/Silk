@@ -1,68 +1,85 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import HeroBackgroundSlider from "./common/HeroBackgroundSlider";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const Hero = () => {
   const [project, setProject] = useState(null);
+  const [header, setHeader] = useState({
+    title: "Powering Nepal with Clean, Reliable Hydropower.",
+    tagline_left: "Clean Energy",
+    tagline_right: "For a Brighter Nepal",
+    subtitle: "",
+  });
 
   useEffect(() => {
-    const fetchProject = async () => {
-      try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/projects/luja-khola-hydropower-project/"
-        );
+    // 1. Fetch Project Details
+    fetch(`${API_BASE}/api/projects/luja-khola-hydropower-project/`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setProject(data);
+      })
+      .catch((err) => console.error("Hero project error:", err));
 
-        if (!response.ok) {
-          throw new Error("Failed to load project");
+    // 2. Fetch Hero Header Content
+    fetch(`${API_BASE}/api/hero-header/?page=home`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.title) {
+          setHeader({
+            title: data.title || "Powering Nepal with Clean, Reliable Hydropower.",
+            tagline_left: data.tagline_left || "Clean Energy",
+            tagline_right: data.tagline_right || "For a Brighter Nepal",
+            subtitle: data.subtitle || "",
+          });
         }
-
-        const data = await response.json();
-        setProject(data);
-      } catch (error) {
-        console.error("Hero project error:", error);
-      }
-    };
-
-    fetchProject();
+      })
+      .catch((err) => console.error("Hero header error:", err));
   }, []);
   return (
-    <section className="relative h-[600px] lg:h-[700px] w-full overflow-hidden flex items-center">
-      {/* Background Image Placeholder */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop')",
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent"></div>
-      </div>
+    <section className="relative h-[500px] sm:h-[560px] lg:h-[700px] w-full overflow-hidden flex items-center">
+      {/* Background Image Slider with Crossfade */}
+      <HeroBackgroundSlider
+        page="home"
+        defaultImages={[
+          "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1544256718-3bcf237f3974?q=80&w=2070&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=2072&auto=format&fit=crop",
+        ]}
+        overlayGradient="bg-gradient-to-r from-black/85 via-black/55 to-black/25"
+      />
 
       <div className="container mx-auto px-4 lg:px-8 relative z-10 flex justify-between items-center h-full pt-16">
         {/* Left Content */}
         <div className="max-w-2xl text-white">
           <div className="flex items-center gap-4 mb-6">
             <span className="text-xs font-semibold tracking-widest text-brand-green uppercase">
-              Clean Energy
+              {header.tagline_left}
             </span>
             <span className="w-16 h-px bg-white/50"></span>
             <span className="text-xs font-semibold tracking-widest text-white uppercase">
-              For a Brighter Nepal
+              {header.tagline_right}
             </span>
           </div>
 
-          <h1 className="text-5xl lg:text-7xl font-serif font-bold leading-tight mb-6">
-            Powering Nepal with Clean, Reliable Hydropower.
+          <h1 className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-serif font-bold leading-tight mb-6">
+            {header.title}
           </h1>
 
-          <p className="text-lg lg:text-xl text-gray-200 mb-10 max-w-xl font-light">
-  Developing the {project?.capacity || "24.8 MW"}{" "}
-  {project?.name || "Luja Khola Hydropower Project"} in{" "}
-  {project?.location || "Solukhumbu"}, Nepal.
-</p>
+          <p className="text-sm sm:text-base lg:text-xl text-gray-200 mb-8 sm:mb-10 max-w-xl font-light">
+            {header.subtitle || (
+              <>
+                Developing the {project?.capacity || "24.8 MW"}{" "}
+                {project?.name || "Luja Khola Hydropower Project"} in{" "}
+                {project?.location || "Solukhumbu"}, Nepal.
+              </>
+            )}
+          </p>
 
           <Link
   to="/projects"
-  className="bg-brand-green text-black font-semibold px-8 py-4 rounded-full flex items-center gap-3 hover:bg-opacity-90 transition-all shadow-lg w-fit"
+  className="bg-brand-green text-black font-semibold px-6 sm:px-8 py-3 sm:py-4 rounded-full flex items-center gap-3 hover:bg-opacity-90 transition-all shadow-lg w-fit text-sm sm:text-base"
 >
             Learn More
             <svg

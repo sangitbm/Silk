@@ -1,5 +1,27 @@
 import React, { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+// --- Hardcoded Default Specifications (Luja Khola Hydropower Project) ---
+const defaultLeftSpecs = [
+  { parameter: 'Type', details: 'Run-of-the-River' },
+  { parameter: 'Location', details: 'Solukhumbu District' },
+  { parameter: 'Installed Capacity', details: '24.824 MW' },
+  { parameter: 'Design Discharge', details: '3.30 m³/s' },
+  { parameter: 'Gross Head', details: '950 m' },
+  { parameter: 'Net Head', details: '920 m' },
+];
+
+const defaultRightSpecs = [
+  { parameter: 'Offtaker', details: 'Nepal Electricity Authority' },
+  { parameter: 'Development Mechanism', details: 'BOOT (Build, Own, Operate, Transfer)' },
+  { parameter: 'Total Project Cost', details: 'NPR 4,400 million (approx.)' },
+  { parameter: 'Transmission', details: '33 km, 132kV line to national grid' },
+  { parameter: 'Construction License', details: 'Granted (January 2023)' },
+  { parameter: 'Generation License', details: '35 years (from January 2023)' },
+  { parameter: 'Target Commercial Operation Date', details: '2026' },
+];
+
 // --- Constants for the Project Overview SVG ---
 const NAVY = "#0F2A4A";
 const BLUE = "#2E7FC1";
@@ -494,7 +516,7 @@ const ProjectDetails = ({ slug }) => {
       try {
         const targetSlug = slug || 'luja-khola-hydropower-project';
         const response = await fetch(
-          `http://127.0.0.1:8000/api/projects/${targetSlug}/`
+          `${API_BASE}/api/projects/${targetSlug}/`
         );
 
         if (!response.ok) {
@@ -531,15 +553,25 @@ const ProjectDetails = ({ slug }) => {
     );
   }
 
-  const leftSpecs = (project.specifications || []).filter(
+  const backendLeft = (project.specifications || []).filter(
     (spec) => spec.column === 'left'
   );
+  const leftSpecs = backendLeft.length > 0 ? backendLeft : defaultLeftSpecs;
 
-  const rightSpecs = (project.specifications || []).filter(
+  const backendRight = (project.specifications || []).filter(
     (spec) => spec.column === 'right'
   );
+  const rightSpecs = backendRight.length > 0 ? backendRight : defaultRightSpecs;
 
-  const galleryImages = project.gallery || [];
+  const galleryImages = (project.gallery && project.gallery.length > 0)
+    ? project.gallery
+    : [
+        { id: 1, image: 'https://images.unsplash.com/photo-1544256718-3bcf237f3974?q=80&w=2070&auto=format&fit=crop', caption: 'Luja Khola Project Site' },
+        { id: 2, image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop', caption: 'Mountain Terrain' },
+        { id: 3, image: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=2072&auto=format&fit=crop', caption: 'Transmission Corridor' },
+        { id: 4, image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=2070&auto=format&fit=crop', caption: 'Water Resource Intake' },
+        { id: 5, image: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2070&auto=format&fit=crop', caption: 'Technical Team' }
+      ];
   return (
     <div className="flex flex-col gap-12">
 
@@ -602,9 +634,9 @@ const ProjectDetails = ({ slug }) => {
 
               {leftSpecs.map((spec, index) => (
                 <SpecRow
-                  key={spec.id}
-                  label={spec.parameter}
-                  value={spec.details}
+                  key={spec.id || index}
+                  label={spec.parameter || spec.label || spec.p}
+                  value={spec.details || spec.value || spec.d}
                   isEven={index % 2 === 0}
                 />
               ))}
@@ -621,9 +653,9 @@ const ProjectDetails = ({ slug }) => {
 
               {rightSpecs.map((spec, index) => (
                 <SpecRow
-                  key={spec.id}
-                  label={spec.parameter}
-                  value={spec.details}
+                  key={spec.id || index}
+                  label={spec.parameter || spec.label || spec.p}
+                  value={spec.details || spec.value || spec.d}
                   isEven={index % 2 === 0}
                 />
               ))}
@@ -670,11 +702,11 @@ const ProjectDetails = ({ slug }) => {
         >
           {galleryImages.map((img, index) => (
             <div
-              key={img.id}
+              key={img.id || index}
               className="rounded-lg overflow-hidden h-32 shadow-sm group"
             >
               <img
-                src={img.src}
+                src={img.image || img.image_url || img.src}
                 alt={img.caption || `Gallery ${index + 1}`}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />

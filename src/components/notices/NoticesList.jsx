@@ -1,19 +1,21 @@
 import React, { useState, useMemo } from 'react';
 import NoticeToast from './NoticeToast';
 
-const categories = [
-  'All Notices',
-  'Corporate & AGM',
-  'Financial Results',
-  'Procurement & Tenders',
-  'Public & Shareholder'
-];
-
-const NoticesList = ({ notices, onSelectNotice }) => {
+const NoticesList = ({ notices, availableCategories = [], onSelectNotice }) => {
   const [selectedCategory, setSelectedCategory] = useState('All Notices');
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [toast, setToast] = useState('');
+
+  const categories = useMemo(() => {
+    if (availableCategories && availableCategories.length > 0) {
+      return ['All Notices', ...availableCategories];
+    }
+    const fromNotices = notices
+      .map((n) => (n.category || '').trim())
+      .filter(Boolean);
+    return ['All Notices', ...new Set(fromNotices)];
+  }, [availableCategories, notices]);
 
   const handleDownload = (notice) => {
   if (notice.documentUrl) {
@@ -33,10 +35,11 @@ const NoticesList = ({ notices, onSelectNotice }) => {
         selectedCategory === 'All Notices' || notice.category === selectedCategory;
       const matchesStatus =
         statusFilter === 'All' || notice.status === statusFilter;
+      const q = searchQuery.toLowerCase();
       const matchesSearch =
-        notice.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        notice.refNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        notice.summary.toLowerCase().includes(searchQuery.toLowerCase());
+        (notice.title || '').toLowerCase().includes(q) ||
+        (notice.refNo || '').toLowerCase().includes(q) ||
+        (notice.summary || '').toLowerCase().includes(q);
       return matchesCategory && matchesStatus && matchesSearch;
     });
   }, [notices, selectedCategory, statusFilter, searchQuery]);
@@ -70,7 +73,7 @@ const NoticesList = ({ notices, onSelectNotice }) => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-white border border-gray-200 text-xs font-semibold rounded-full px-3 py-2 text-gray-700 focus:outline-none focus:border-brand-maroon"
+              className="bg-white border border-gray-200 text-xs font-semibold rounded-full px-3 py-2 text-gray-700 focus:outline-none focus:border-brand-maroon [&>option]:text-xs [&>option]:py-1 [&>option]:bg-white dark:[&>option]:bg-gray-800"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active Only</option>

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
@@ -7,6 +8,17 @@ const ContactForm = () => {
     email: '',
     message: '',
   });
+
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/site-settings/`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setSettings(data);
+      })
+      .catch((err) => console.error("Investor ContactForm settings error:", err));
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState('');
@@ -53,7 +65,7 @@ if (!formData.message.trim()) {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/api/contact/',
+        `${API_BASE}/api/contact/`,
         {
           method: 'POST',
           headers: {
@@ -146,10 +158,10 @@ if (!formData.message.trim()) {
 
               <div>
                 <a
-                  href="mailto:investor@silkpower.com"
+                  href={`mailto:${settings?.contact_email || 'investor@silkpower.com'}`}
                   className="text-sm font-semibold text-gray-800 hover:text-brand-maroon transition-colors"
                 >
-                  investor@silkpower.com
+                  {settings?.contact_email || 'investor@silkpower.com'}
                 </a>
 
                 <p className="text-xs text-gray-500 mt-1">
@@ -180,10 +192,10 @@ if (!formData.message.trim()) {
 
               <div>
                 <a
-                  href="tel:+9771XXXXXXX"
+                  href={`tel:${settings?.contact_number || '+977-1-XXXXXXX'}`}
                   className="text-sm font-semibold text-gray-800 hover:text-brand-maroon transition-colors"
                 >
-                  +977-1-XXXXXXX
+                  {settings?.contact_number || '+977-1-XXXXXXX'}
                 </a>
 
                 <p className="text-xs text-gray-500 mt-1">
